@@ -65,7 +65,6 @@ concept VelocitySet3D =
     VelocitySet2D<VS> &&
     std::same_as<typename decltype(VS::cz)::value_type,         int>;   // check if cz is an array of int
 
-
 } /*lbm::velocity*/
 
 

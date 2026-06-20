@@ -17,8 +17,19 @@ struct D1Q3 {
     static constexpr std::array<double, 3> weights = {
         2.0/3, 1.0/6, 1.0/6
     };
-    static constexpr std::array<int, 3> cx  = { 0, 1, -1 };   // represents a direction
-    static constexpr std::array<int, 3> opp = {  0,  2,  1 }; // represents an index
+    static constexpr std::array<int, 3> cx  = { 0, 1, -1 }; // represents a direction
+    static constexpr std::array<int, 3> opp = { 0, 2,  1 }; // represents an index
+
+    // Asserts
+    static_assert(
+        [](){
+            for(int q = 1; q < Q; ++q)
+                if(cx[opp[q]] != -cx[q])
+                    return false;
+            return true;
+        },
+        "Error: opposite velocities do not match!"
+    );
 };
 
 } /*lbm::velocity*/

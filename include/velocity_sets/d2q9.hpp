@@ -22,9 +22,20 @@ struct D2Q9 {
         1.0/36, 1.0/36, 1.0/36, 1.0/36
     };
 
-    static constexpr std::array<int, 9> cx  = { 0, 1,-1, 0, 0, 1,-1, 1,-1 };
-    static constexpr std::array<int, 9> cy  = { 0, 0, 0, 1,-1, 1,-1,-1, 1 };
-    static constexpr std::array<int, 9> opp = { 0, 2, 1, 4, 3, 6, 5, 8, 7 };
+    static constexpr std::array<int, 9> cx  = { 0, 1, 0,-1, 0, 1,-1,-1, 1 };
+    static constexpr std::array<int, 9> cy  = { 0, 0, 1, 0,-1, 1, 1,-1,-1 };
+    static constexpr std::array<int, 9> opp = { 0, 3, 4, 1, 2, 7, 8, 5, 6 };
+
+    // Asserts
+    static_assert(
+        [](){
+            for(int q = 1; q < Q; ++q)
+                if((cx[opp[q]] != -cx[q]) || (cy[opp[q]] != -cy[q]))
+                    return false;
+            return true;
+        },
+        "Error: opposite velocities do not match!"
+    );
 };
 
 } /*lbm::velocity*/
