@@ -17,7 +17,7 @@ enum class Type{
 };
 
 // Traits ______________________________________________________________________________________________________
-// For now we only have one setof velocities per dimension,
+// For now we only have one set of velocities per dimension,
 // therefore we set the traits only using template parameter D.
 // We need to introduce also parameter Q in case of an extension.
 

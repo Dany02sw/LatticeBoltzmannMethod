@@ -70,3 +70,6 @@ Testing/
 
 # vscode properties
 *.vscode/
+
+# venv
+.venv/
