@@ -1,5 +1,5 @@
 #pragma once
-// ! TO CHECK
+
 #include <array>
 
 namespace lbm::velocity {
