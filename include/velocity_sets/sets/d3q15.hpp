@@ -1,3 +1,55 @@
 #pragma once
 
-/*TODO*/
+#include <array>
+
+#include "../velocity_validation.hpp"
+
+namespace lbm::velocity{
+
+/**
+ * D3Q19 velocity set — 3D, 15 directions.
+ * 
+ * Index layout:
+ *   q= 0                      : ( 0, 0, 0)  rest
+ *   q= 1.. 6  cartesian axes  : (+x,-x,+y,-y,+z,-z)
+ *   q= 7..10  corners  cz=+1  : CCW from (+1,+1,+1)
+ *   q=11..14  corners  cz=-1  : CCW from (+1,+1,-1)
+ */
+struct [[deprecated("Use D3Q19 or D3Q27 instead")]] D3Q15 {
+    static constexpr int D = 3;
+    static constexpr int Q = 15;
+    static constexpr std::array<double, 15> weights = {
+         2.0/9,                                       // rest
+         1.0/9,  1.0/9,  1.0/9,  1.0/9, 1.0/9, 1.0/9, // cartesian
+        1.0/72, 1.0/72, 1.0/72, 1.0/72,               // corners cz=+1
+        1.0/72, 1.0/72, 1.0/72, 1.0/72                // corners
+    };
+    static constexpr std::array<int, 15> cx  = { 
+        0,                // rest
+        1, 0,-1, 0, 0, 0, // cartesian
+        1,-1,-1, 1,       // corners cz=+1
+        1,-1,-1, 1        // corners cz=-1
+    };
+    static constexpr std::array<int, 15> cy  = {
+        0,                // rest
+        0, 1, 0,-1, 0, 0, // cartesian
+        1, 1,-1,-1,       // corners cz=+1
+        1, 1,-1,-1        // corners cz=-1
+    };
+    static constexpr std::array<int, 15> cz  = {
+         0,                // rest
+         0, 0, 0, 0, 1,-1, // cartesian
+         1, 1, 1, 1,       // corners cz=+1
+        -1,-1,-1,-1        // corners cz=-1
+    };
+    static constexpr std::array<int, 15> opp = {
+         0,
+         3, 4, 1, 2, 6, 5, // cartesian 
+        13,14,11,12,       // corners cz=+1
+         9,10, 7, 8        // corners cz=-1
+    };
+
+    static_assert(detail::checkOpposite3D<Q>(cx, cy, cz, opp), "Error: opposite velocities do not match!");
+};
+
+} /*lbm::velocity*/
