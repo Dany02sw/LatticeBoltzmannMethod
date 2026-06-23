@@ -7,7 +7,7 @@
 namespace lbm::velocity{
 
 /**
- * D3Q19 velocity set — 3D, 15 directions.
+ * D3Q15 velocity set — 3D, 15 directions.
  * 
  * Index layout:
  *   q= 0                      : ( 0, 0, 0)  rest
