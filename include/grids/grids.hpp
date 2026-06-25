@@ -3,8 +3,8 @@
 #include <concepts>
 #include <utility>
 
-#include "cartesian_grid.hpp"
-#include "block_grid.hpp"
+#include "detail/cartesian_grid.hpp"
+#include "detail/block_grid.hpp"
 #include  "../velocity_sets/velocity_sets.hpp"
 
 namespace lbm::grid {

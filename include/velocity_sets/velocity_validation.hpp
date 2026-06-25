@@ -32,7 +32,7 @@ namespace lbm::velocity {
         VelocitySet2D<VS> &&
         std::same_as<typename decltype(VS::cz)::value_type,         int>;   // check if cz is an array of int
 
-        // Subnamespace for checking the opposite velocities ___________________________________________________________________________
+    // Subnamespace for checking the opposite velocities ___________________________________________________________________________
     namespace detail {
         
         // --- Opposite validation in dimension 1 ---

@@ -2,7 +2,7 @@
 
 #include <vector>
 
-#include "grids/cartesian_grid.hpp"
+#include "grid_buffer.hpp"
 
 namespace lbm::grid {
     
@@ -10,21 +10,20 @@ namespace lbm::grid {
 /// @tparam D 
 /// @tparam Q 
 template <int D, int Q>
-class BlockGrid;
+class BlockGrid : public GridBuffer {};
 
 template<int Q>
-class BlockGrid<1, Q> {
+class BlockGrid<1, Q> : public GridBuffer{
     static_assert(false, "BlockGrid<1,Q> is not supported, use CartesianGrid<1,Q> instead");
 }; 
 
 
 template <int Q>
-class BlockGrid<2, Q>{
+class BlockGrid<2, Q> : public GridBuffer{
     private:
         const int nx_, bx_;
         const int ny_, by_;
         const int block_size, block_size_squared;
-        std::vector<double> f_;
 
         int index(int x, int y, int q) const{
 
@@ -42,10 +41,10 @@ class BlockGrid<2, Q>{
         static constexpr int velocities = Q;
 
         explicit BlockGrid(int nx, int ny, int bs = 8) :
-            nx_{nx}, bx_{(nx + bs -1)/bs},
+            GridBuffer(((nx + bs -1)/bs) * ((ny + bs - 1)/bs) * (bs*bs) * Q),
+            nx_{nx}, bx_{(nx + bs - 1)/bs},
             ny_{ny}, by_{(ny + bs - 1)/bs},
-            block_size{bs}, block_size_squared{bs*bs},
-            f_(bx_*by_*block_size_squared*Q, 0.0) {}  // more memory allocation to cover cases where nx and ny are not multiple of bs and to cover therefore out of memory behaviours
+            block_size{bs}, block_size_squared{bs*bs}{}  // more memory allocation to cover cases where nx and ny are not multiple of bs and to cover therefore out of memory behaviours
 
         int nx() const { return nx_; } 
         int ny() const { return ny_; }
@@ -55,17 +54,18 @@ class BlockGrid<2, Q>{
 
         double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
         double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
+
+        double& f_new(int x, int y, int q)   { return f_new_[index(x, y, q)]; }
 };
 
 
 template <int Q>
-class BlockGrid<3, Q>{
+class BlockGrid<3, Q> : public GridBuffer{
     private:
         const int nx_, bx_;
         const int ny_, by_;
         const int nz_, bz_;
         const int block_size, block_size_cube;
-        std::vector<double> f_;
 
         int index(int x, int y, int z, int q) const{
 
@@ -85,11 +85,11 @@ class BlockGrid<3, Q>{
         static constexpr int velocities = Q;
 
         explicit BlockGrid(int nx, int ny, int nz, int bs = 8) :
-            nx_{nx}, bx_{(nx + bs -1)/bs},
+            GridBuffer(((nx + bs - 1)/bs) * ((ny + bs - 1)/bs) * ((nz + bs - 1)/bs) * (bs*bs*bs) * Q), // allocates bx*by*bz*bs³*Q to cover non-multiple nx,ny,nz
+            nx_{nx}, bx_{(nx + bs - 1)/bs},
             ny_{ny}, by_{(ny + bs - 1)/bs},
             nz_{nz}, bz_{(nz + bs - 1)/bs},
-            block_size{bs}, block_size_cube{bs*bs*bs},
-            f_(bx_*by_*bz_*block_size_cube*Q, 0.0) {}  // allocates bx*by*bz*bs³*Q to cover non-multiple nx,ny,nz
+            block_size{bs}, block_size_cube{bs*bs*bs} {}  
 
         int nx() const { return nx_; } 
         int ny() const { return ny_; }
@@ -101,6 +101,8 @@ class BlockGrid<3, Q>{
 
         double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; }
         double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }
+
+        double& f_new(int x, int y, int z, int q)   { return f_new_[index(x, y, z, q)]; }
 };
 
 } /* lbm::grid */
