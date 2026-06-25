@@ -8,15 +8,15 @@ namespace lbm::boundaryconditions {
     struct PeriodicHandler{
 
         template <lbm::grid::Grid1D G>
-        void apply(G& g, int x){
+        void apply(G& g, int x) const{
             for(int q = 0; q < VS::Q; ++q)
-                g.f(x,q) = g.f((x + VS::cx[q] + g.nx())%g.nx(), q);
+                g.f_new(x,q) = g.f((x + VS::cx[q] + g.nx())%g.nx(), q);
         }
         
         template <lbm::grid::Grid2D G>
-        void apply(G& g, int x, int y){
+        void apply(G& g, int x, int y) const{
             for(int q = 0; q < VS::Q; ++q){
-                g.f(x,y,q) = g.f(
+                g.f_new(x,y,q) = g.f(
                     (x + VS::cx[q] + g.nx())%g.nx(),
                     (y + VS::cy[q] + g.ny())%g.ny(),
                     q
@@ -25,9 +25,9 @@ namespace lbm::boundaryconditions {
         }
 
         template <lbm::grid::Grid3D G>
-        void apply(G& g, int x, int y, int z){
+        void apply(G& g, int x, int y, int z) const{
             for(int q = 0; q < VS::Q; ++q){
-                g.f(x,y,z,q) = g.f(
+                g.f_new(x,y,z,q) = g.f(
                     (x + VS::cx[q] + g.nx())%g.nx(),
                     (y + VS::cy[q] + g.ny())%g.ny(),
                     (z + VS::cz[q] + g.nz())%g.nz(),
