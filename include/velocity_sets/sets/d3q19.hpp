@@ -19,6 +19,8 @@ namespace lbm::velocity{
 struct D3Q19 {
     static constexpr int D = 3;
     static constexpr int Q = 19;
+    static constexpr double CS2 = 1.0/3.0;
+
     static constexpr std::array<double, 19> weights = {
          1.0/3,                                         // rest
         1.0/18, 1.0/18, 1.0/18, 1.0/18, 1.0/18, 1.0/18, // cartesian

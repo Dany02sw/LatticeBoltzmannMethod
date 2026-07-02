@@ -2,10 +2,10 @@
 
 #include "../../velocity_sets/velocity_sets.hpp"
 #include "../../grids/grids.hpp"
-namespace lbm::boundaryconditions {
+namespace lbm::bcs {
     
     template <lbm::velocity::VelocitySet VS>
-    struct BouncebackHandler{
+    struct Bounceback{
 
         template <lbm::grid::Grid1D G>
         void apply(G& g, int x) const{
@@ -26,4 +26,4 @@ namespace lbm::boundaryconditions {
         }
     };
     
-} /* lbm::boundaryconditions */
+} /* lbm::bcs */

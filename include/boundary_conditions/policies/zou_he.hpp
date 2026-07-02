@@ -1,10 +1,10 @@
 #pragma once
 
-namespace lbm::boundaryconditions {
+namespace lbm::bcs {
     
     template <typename T>
     class ZouHeHandler{
         /*TODO*/
     };
     
-} /* lbm::boundaryconditions */
+} /* lbm::bcs */

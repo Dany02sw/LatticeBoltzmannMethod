@@ -12,6 +12,7 @@ namespace lbm::velocity {
     concept VelocitySet = 
         std::same_as<std::remove_cvref_t<decltype(VS::D)>,          int> && // check if D is an int
         std::same_as<std::remove_cvref_t<decltype(VS::Q)>,          int> && // check if Q is an int
+        std::same_as<std::remove_cvref_t<decltype(VS::CS2)>,     double> &&
         std::same_as<typename decltype(VS::weights)::value_type, double>;   // check if weights is an array of doubles(typename because array is a template parameter dependent object)
 
     // --- Concept for 1D velocities --- 

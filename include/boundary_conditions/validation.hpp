@@ -3,7 +3,7 @@
 #include <concepts>
 
 #include "../grids/grids.hpp"
-namespace lbm::boundaryconditions {
+namespace lbm::bcs {
     
     template <typename H, typename G>
     concept BCHandler1D = 
@@ -28,4 +28,4 @@ namespace lbm::boundaryconditions {
     template <typename H, typename G>
     concept BCHandler = BCHandler1D<H, G> || BCHandler2D<H, G> || BCHandler3D<H, G>;
 
-} /* lbm::boundaryconditions */
+} /* lbm::bcs */

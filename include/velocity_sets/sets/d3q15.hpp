@@ -18,6 +18,8 @@ namespace lbm::velocity{
 struct [[deprecated("Use D3Q19 or D3Q27 instead")]] D3Q15 {
     static constexpr int D = 3;
     static constexpr int Q = 15;
+    static constexpr double CS2 = 1.0/3.0;
+
     static constexpr std::array<double, 15> weights = {
          2.0/9,                                       // rest
          1.0/9,  1.0/9,  1.0/9,  1.0/9, 1.0/9, 1.0/9, // cartesian

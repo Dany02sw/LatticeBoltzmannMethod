@@ -23,6 +23,7 @@ namespace lbm::velocity {
 struct D3Q27 {
     static constexpr int D = 3;
     static constexpr int Q = 27;
+    static constexpr double CS2 = 1.0/3.0;
 
     static constexpr std::array<double, 27> weights = {
          8.0/27,                                            // rest
