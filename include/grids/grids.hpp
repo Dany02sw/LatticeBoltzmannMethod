@@ -9,24 +9,22 @@
 
 namespace lbm::grid {
     
-    // --- Enum ---
     enum class Type{
         CARTESIAN,
         BLOCK
     };
 
 
-    // --- Traits ---
     template <Type GT, int D, int Q> struct Traits;
     template<int D, int Q> struct Traits<Type::CARTESIAN, D, Q> { using type = CartesianGrid<D, Q>; };
     template<int D, int Q> struct Traits<Type::BLOCK,     D, Q> { using type = BlockGrid<D, Q>; };
 
 
-    // --- Concepts ---
     template <typename G>
     concept Grid = requires(G& g){
         G::velocities;
         { g.swapBuffers() } -> std::same_as<void>;
+        { g.size() }        -> std::same_as<int>;
     };
 
     template <typename G>

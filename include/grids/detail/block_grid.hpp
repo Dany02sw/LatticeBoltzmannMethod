@@ -50,7 +50,8 @@ class BlockGrid<2, Q> : public GridBuffer{
         int ny() const { return ny_; }
         int bx() const { return bx_; }
         int by() const { return by_; }
-        int bs() const { return block_size; }
+
+        int blockSize() const { return block_size; }
 
         double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
         double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
@@ -97,7 +98,8 @@ class BlockGrid<3, Q> : public GridBuffer{
         int bx() const { return bx_; }
         int by() const { return by_; }
         int bz() const { return bz_; }
-        int bs() const { return block_size; }
+
+        int blockSize() const { return block_size; }
 
         double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; }
         double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }

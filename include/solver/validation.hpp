@@ -16,4 +16,10 @@ namespace lbm::solver {
         (grid::Grid3D<G> && velocity::VelocitySet3D<VS>)
     ) && G::velocities == VS::Q;
 
+
+    template <typename BCs, int D>
+    concept DimensionAndBoundaryConditions = 
+        requires { typename BCs::policies_tuple; } &&
+        (std::tuple_size_v<typename BCs::policies_tuple> == 2*D);
+
 } /* lbm::solver */
