@@ -2,13 +2,12 @@
 
 #include <vector>
 
-#include "detail/grid_buffer.hpp"
+#include "partitioned_grid_buffer.hpp"
+#include "grid_buffer.hpp"
 
 namespace lbm::grid {
 
-    /// @brief Declaration of the template class for cartesian grid. Row major storage.
-    /// @tparam D dimension
-    /// @tparam Q number of velocities
+    
     template <int D, int Q>
     class CartesianGrid;
 
@@ -23,8 +22,8 @@ namespace lbm::grid {
             static constexpr int velocities = Q;
 
             explicit CartesianGrid(int nx) :
-                GridBuffer(nx*Q),
-                nx_{nx}, f_(nx*Q, 0.0){}
+                GridBuffer(nx*Q, nx),
+                nx_{nx} {}
 
             int nx() const { return nx_; }
 
@@ -35,7 +34,7 @@ namespace lbm::grid {
     };
 
     template <int Q>
-    class CartesianGrid<2, Q> : public GridBuffer{
+    class CartesianGrid<2, Q> : public PartitionedGridBuffer<Q>{
         private:
             const int nx_;
             const int ny_;
@@ -46,8 +45,8 @@ namespace lbm::grid {
             static constexpr int velocities = Q; 
 
             explicit CartesianGrid(int nx, int ny) :
-                GridBuffer(nx*ny*Q),
-                nx_{nx}, ny_{ny}{}
+                PartitionedGridBuffer<Q>(nx*ny*Q, nx*ny),
+                nx_{nx}, ny_{ny} {}
 
             int nx() const { return nx_; }
             int ny() const { return ny_; }
@@ -59,7 +58,7 @@ namespace lbm::grid {
     };
 
     template <int Q>
-    class CartesianGrid<3, Q> : public GridBuffer{
+    class CartesianGrid<3, Q> : public PartitionedGridBuffer<Q>{
         private:
             const int nx_;
             const int ny_;
@@ -71,8 +70,8 @@ namespace lbm::grid {
             static constexpr int velocities = Q;
 
             explicit CartesianGrid(int nx, int ny, int nz) :
-                GridBuffer(nx*ny*nz*Q),
-                nx_{nx}, ny_{ny}, nz_{nz}{}
+                PartitionedGridBuffer<Q>(nx*ny*nz*Q, nx*ny*nz),
+                nx_{nx}, ny_{ny}, nz_{nz} {}
 
             int nx() const { return nx_; }
             int ny() const { return ny_; }
