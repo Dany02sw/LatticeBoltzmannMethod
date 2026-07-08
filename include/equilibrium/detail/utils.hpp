@@ -30,4 +30,13 @@ namespace lbm::equilibrium {
         return result;
     }
 
+    template <int N, typename T>
+    constexpr std::array<T, N> addArray(const std::array<T, N>& a, const std::array<T, N>& b){
+        std::array<T, N> result;
+        for(int i = 0; i < N; ++i)
+            result[i] = a[i] + b[i];
+            
+        return result;
+    }
+
 } /* lbm::equilibrium */

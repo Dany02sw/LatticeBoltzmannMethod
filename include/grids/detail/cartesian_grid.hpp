@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <array>
 
 #include "partitioned_grid_buffer.hpp"
 #include "grid_buffer.hpp"
@@ -27,10 +28,14 @@ namespace lbm::grid {
 
             int nx() const { return nx_; }
 
+            std::array<int, 1> idxToCoords(int flat_node_idx) const { return {flat_node_idx}; }
+
             double  f(int x, int q) const { return f_[index(x, q)]; }
             double& f(int x, int q)       { return f_[index(x, q)]; }
 
-            double& f_new(int x, int q)       { return f_new_[index(x, q)]; }
+            double& f_new(std::array<int,1> coords, int q) { 
+                return f_new_[index(coords[0], q)];
+            } 
     };
 
     template <int Q>
@@ -51,10 +56,16 @@ namespace lbm::grid {
             int nx() const { return nx_; }
             int ny() const { return ny_; }
 
+            std::array<int,2> idxToCoords(int flat_node_idx) const {
+                return {flat_node_idx / nx_, flat_node_idx % ny_};
+            }
+
             double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
             double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
 
-            double& f_new(int x, int y, int q)       { return f_new_[index(x, y, q)]; }
+            double& f_new(std::array<int,2> coords, int q) { 
+                return f_new_[index(coords[0], coords[1], q)];
+            } 
     };
 
     template <int Q>
@@ -77,10 +88,16 @@ namespace lbm::grid {
             int ny() const { return ny_; }
             int nz() const { return nz_; }
 
+            std::array<int, 3> idxToCoords(int flat_node_idx) const{
+                return {flat_node_idx / (nz_*ny_), (flat_node_idx / nz_) % ny_, flat_node_idx % nz_};
+            }
+
             double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; } 
             double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }
             
-            double& f_new(int x, int y, int z, int q)       { return f_new_[index(x, y, z, q)]; } 
+            double& f_new(std::array<int,3> coords, int q) { 
+                return f_new_[index(coords[0], coords[1], coords[2], q)];
+            } 
         
     };
 

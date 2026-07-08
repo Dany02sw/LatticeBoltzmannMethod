@@ -1,6 +1,7 @@
 #pragma once
 
 #include <solver/validation.hpp>
+#include <equilibrium/detail/utils.hpp>
 
 namespace lbm::solver {
 
@@ -21,13 +22,14 @@ namespace lbm::solver {
                     collision.collide(grid, idx);
             }
 
-            void streamingStep(){
-                /* TODO:
-                 * si può far in questo caso un loop su coordinate fisiche, prima
-                 * si calcola la direzione corrispondente al nodo della griglia e alla velocotà
-                 * e poi si scrive nel punto corrispondente, magari scrivendo una helper che aggiorna gli 
-                 * indici sommando due array e che sia templatizzata;
-                 */
+            void streamingStep(){ // can be simplified if we compute how c_q influences the flat index
+                for(int idx : grid.fluidNodes())
+                    for(int q = 0; q < VS::Q; ++q){
+                        const auto c_q            = equilibrium::velocityVector<VS::D>(q);
+                        const auto current_coords = grid.idxToCoords(idx);
+                        const auto new_coords     = equilibrium::addArray(current_coords, c_q);
+                        grid.f_new(new_coords, q) = grid.f(idx, q);
+                    }
             }
 
         public:
@@ -38,8 +40,8 @@ namespace lbm::solver {
 
             void solve(int timesteps){
                 for(int t = 0; t < timesteps; ++t){
-                    collisionStep(idx);
-                    streamingStep(idx);
+                    collisionStep();
+                    streamingStep();
                     bcs.apply(grid);
                     grid.swapBuffer();
                 }

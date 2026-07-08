@@ -1,6 +1,7 @@
 #pragma once
 
 #include <vector>
+#include <array>
 
 #include "partitioned_grid_buffer.hpp"
 
@@ -11,7 +12,7 @@ namespace lbm::grid {
 
     template<int Q>
     class BlockGrid<1, Q> : public PartitionedGridBuffer<Q>{
-        static_assert(false, "BlockGrid<1,Q> is not supported, use CartesianGrid<1,Q> instead");
+        static_assert(Q =! Q, "BlockGrid<1,Q> is not supported, use CartesianGrid<1,Q> instead");
     }; 
 
 
@@ -53,6 +54,23 @@ namespace lbm::grid {
 
             int blockSize() const { return block_size; }
 
+            std::array<int, 2> idxToCoords(int flat_node_idx) const{
+
+                const int block_idx = flat_node_idx / block_size_squared;
+                const int local_idx = flat_node_idx % block_size_squared;
+
+                const int block_idx_x = block_idx / by_;
+                const int block_idx_y = block_idx % by_;
+
+                const int local_x = local_idx / block_size;
+                const int local_y = local_idx % block_size;
+                
+                return {
+                    block_idx_x*block_size + local_x,
+                    block_idx_y*block_size + local_y
+                };
+            }
+
             double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
             double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
 
@@ -66,7 +84,7 @@ namespace lbm::grid {
             const int nx_, bx_;
             const int ny_, by_;
             const int nz_, bz_;
-            const int block_size, block_size_cube;
+            const int block_size, block_size_squared, block_size_cube;
 
             int index(int x, int y, int z, int q) const{
 
@@ -93,7 +111,7 @@ namespace lbm::grid {
                 nx_{nx}, bx_{(nx + bs - 1)/bs},
                 ny_{ny}, by_{(ny + bs - 1)/bs},
                 nz_{nz}, bz_{(nz + bs - 1)/bs},
-                block_size{bs}, block_size_cube{bs*bs*bs} {}  
+                block_size{bs}, block_size_squared{bs*bs}, block_size_cube{bs*bs*bs} {}  
 
             int nx() const { return nx_; } 
             int ny() const { return ny_; }
@@ -103,6 +121,26 @@ namespace lbm::grid {
             int bz() const { return bz_; }
 
             int blockSize() const { return block_size; }
+
+            std::array<int, 3> idxToCoords(int flat_node_idx) const{
+
+                const int block_idx = flat_node_idx / block_size_cube;
+                const int local_idx = flat_node_idx % block_size_cube;
+
+                const int block_idx_x = block_idx / (bz_*by_);
+                const int block_idx_y = (block_idx / bz_) % by_;
+                const int block_idx_z = block_idx % bz_;
+
+                const int local_x = local_idx / block_size_squared;
+                const int local_y = (local_idx / block_size) % block_size;
+                const int local_z = local_idx % block_size;
+                
+                return {
+                    block_idx_x*block_size + local_x,
+                    block_idx_y*block_size + local_y,
+                    block_idx_z*block_size + local_z
+                };
+            }
 
             double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; }
             double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }

@@ -9,7 +9,7 @@ namespace lbm::collision {
     
     using namespace lbm;
     
-    template <velocity::VelocitySet VS, grid::Grid1D G>
+    template <velocity::VelocitySet VS, grid::Grid G>
     auto computeMoments(const G& g, int idx){
         double rho = 0.0;
         std::array<double, VS::D> u{0.0};
