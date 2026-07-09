@@ -1,6 +1,6 @@
 #pragma once
 
-#include "grid_buffer.hpp"
+#include <grids/detail/grid_buffer.hpp>
 
 namespace lbm::grid {
     
@@ -32,4 +32,4 @@ namespace lbm::grid {
         private:
             int flatIndex(int node_idx, int q) const { return node_idx*Q + q; }
     };
-} /* lbm::grid */
+} // namespace lbm::grid

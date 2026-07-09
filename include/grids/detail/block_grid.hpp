@@ -3,22 +3,25 @@
 #include <vector>
 #include <array>
 
-#include "partitioned_grid_buffer.hpp"
+#include <velocity/validation.hpp>
+#include <grids/detail/partitioned_grid_buffer.hpp>
 
 namespace lbm::grid {
     
-    template <int D, int Q>
-    class BlockGrid : public GridBuffer {};
+    template <velocity::VelocitySet VS, int D = VS::D>
+    class BlockGrid;
 
-    template<int Q>
-    class BlockGrid<1, Q> : public PartitionedGridBuffer<Q>{
-        static_assert(Q =! Q, "BlockGrid<1,Q> is not supported, use CartesianGrid<1,Q> instead");
+    template<velocity::VelocitySet1D VS>
+    class BlockGrid<VS, 1>{
+        static_assert(sizeof(VS) == 0, "BlockGrid<1,Q> is not supported, use CartesianGrid<1,Q> instead");
     }; 
 
 
-    template <int Q>
-    class BlockGrid<2, Q> : public PartitionedGridBuffer<Q>{
+    template <velocity::VelocitySet2D VS>
+    class BlockGrid<VS, 2> : public PartitionedGridBuffer<VS::Q>{
         private:
+            static constexpr int Q = VS::Q;
+
             const int nx_, bx_;
             const int ny_, by_;
             const int block_size, block_size_squared;
@@ -36,7 +39,6 @@ namespace lbm::grid {
             }
 
         public:
-            static constexpr int velocities = Q;
 
             explicit BlockGrid(int nx, int ny, int bs = 8) :
                 PartitionedGridBuffer<Q>(
@@ -74,13 +76,17 @@ namespace lbm::grid {
             double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
             double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
 
-            double& f_new(int x, int y, int q)   { return f_new_[index(x, y, q)]; }
+            double& f_new(std::array<int,2> coords, int q) { 
+                return f_new_[index(coords[0], coords[1], q)];
+            } 
     };
 
 
-    template <int Q>
-    class BlockGrid<3, Q> : public PartitionedGridBuffer<Q>{
+    template <velocity::VelocitySet3D VS>
+    class BlockGrid<VS, 3> : public PartitionedGridBuffer<VS::Q>{
         private:
+            static constexpr int Q = VS::Q;
+
             const int nx_, bx_;
             const int ny_, by_;
             const int nz_, bz_;
@@ -101,7 +107,6 @@ namespace lbm::grid {
             }
 
         public:
-            static constexpr int velocities = Q;
 
             explicit BlockGrid(int nx, int ny, int nz, int bs = 8) :
                 PartitionedGridBuffer<Q>(
@@ -145,7 +150,9 @@ namespace lbm::grid {
             double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; }
             double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }
 
-            double& f_new(int x, int y, int z, int q)   { return f_new_[index(x, y, z, q)]; }
+            double& f_new(std::array<int,3> coords, int q) { 
+                return f_new_[index(coords[0], coords[1], coords[2], q)];
+            } 
     };
 
-} /* lbm::grid */
+} // namespace lbm::grid

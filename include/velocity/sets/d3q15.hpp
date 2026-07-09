@@ -2,7 +2,7 @@
 
 #include <array>
 
-#include "../velocity_validation.hpp"
+#include <velocity/validation.hpp>
 
 namespace lbm::velocity{
 

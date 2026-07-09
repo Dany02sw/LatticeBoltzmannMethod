@@ -3,27 +3,29 @@
 #include <vector>
 #include <array>
 
-#include "partitioned_grid_buffer.hpp"
-#include "grid_buffer.hpp"
+#include <velocity/validation.hpp>
+#include <grids/detail/partitioned_grid_buffer.hpp>
+#include <grids/detail/grid_buffer.hpp>
 
 namespace lbm::grid {
 
     
-    template <int D, int Q>
+    template <velocity::VelocitySet VS, int D = VS::D>
     class CartesianGrid;
 
-    template <int Q>
-    class CartesianGrid<1, Q> : public GridBuffer{
+    template <velocity::VelocitySet1D VS>
+    class CartesianGrid<VS, 1> : public GridBuffer{
         private:
+            static constexpr int Q = VS::Q;
+
             const int nx_;
 
             int index(int x, int q) const { return x*Q + q; }
 
         public:
-            static constexpr int velocities = Q;
-
+            
             explicit CartesianGrid(int nx) :
-                GridBuffer(nx*Q, nx),
+                GridBuffer(nx*Q),
                 nx_{nx} {}
 
             int nx() const { return nx_; }
@@ -38,16 +40,17 @@ namespace lbm::grid {
             } 
     };
 
-    template <int Q>
-    class CartesianGrid<2, Q> : public PartitionedGridBuffer<Q>{
+    template <velocity::VelocitySet2D VS>
+    class CartesianGrid<VS, 2> : public PartitionedGridBuffer<VS::Q>{
         private:
+            static constexpr int Q = VS::Q; 
+
             const int nx_;
             const int ny_;
 
             int index(int x, int y, int q) const { return (x*ny_ + y)*Q + q; }
 
         public:
-            static constexpr int velocities = Q; 
 
             explicit CartesianGrid(int nx, int ny) :
                 PartitionedGridBuffer<Q>(nx*ny*Q, nx*ny),
@@ -57,7 +60,7 @@ namespace lbm::grid {
             int ny() const { return ny_; }
 
             std::array<int,2> idxToCoords(int flat_node_idx) const {
-                return {flat_node_idx / nx_, flat_node_idx % ny_};
+                return {flat_node_idx / ny_, flat_node_idx % ny_};
             }
 
             double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
@@ -68,9 +71,11 @@ namespace lbm::grid {
             } 
     };
 
-    template <int Q>
-    class CartesianGrid<3, Q> : public PartitionedGridBuffer<Q>{
+    template <velocity::VelocitySet3D VS>
+    class CartesianGrid<VS, 3> : public PartitionedGridBuffer<VS::Q>{
         private:
+            static constexpr int Q = VS::Q; 
+
             const int nx_;
             const int ny_;
             const int nz_;
@@ -78,7 +83,6 @@ namespace lbm::grid {
             int index(int x, int y, int z, int q) const { return ((x*ny_ + y)*nz_ + z)*Q + q; } // clear recursive pattern over dimensions
 
         public:
-            static constexpr int velocities = Q;
 
             explicit CartesianGrid(int nx, int ny, int nz) :
                 PartitionedGridBuffer<Q>(nx*ny*nz*Q, nx*ny*nz),
@@ -101,4 +105,4 @@ namespace lbm::grid {
         
     };
 
-} /* lbm::grid */
+} // namespace lbm::grid
