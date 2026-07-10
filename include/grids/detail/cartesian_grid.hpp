@@ -35,6 +35,7 @@ namespace lbm::grid {
             double  f(int x, int q) const { return f_[index(x, q)]; }
             double& f(int x, int q)       { return f_[index(x, q)]; }
 
+            double& f_new(int x, int q)   { return f_new_[index(x, q)]; }
             double& f_new(std::array<int,1> coords, int q) { 
                 return f_new_[index(coords[0], q)];
             } 
@@ -66,6 +67,7 @@ namespace lbm::grid {
             double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
             double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
 
+            double& f_new(int x, int y, int q)   { return f_new_[index(x, y, q)]; }
             double& f_new(std::array<int,2> coords, int q) { 
                 return f_new_[index(coords[0], coords[1], q)];
             } 
@@ -99,6 +101,7 @@ namespace lbm::grid {
             double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; } 
             double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }
             
+            double& f_new(int x, int y, int z, int q)   { return f_new_[index(x, y, z, q)]; }
             double& f_new(std::array<int,3> coords, int q) { 
                 return f_new_[index(coords[0], coords[1], coords[2], q)];
             } 

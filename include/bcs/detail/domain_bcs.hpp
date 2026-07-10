@@ -1,9 +1,9 @@
 #pragma once
 
-#include "detail/apply_sides_1d.hpp"
-#include "detail/apply_sides_2d.hpp"
-#include "detail/apply_sides_3d.hpp"
-#include "../grids/grids.hpp"
+#include <bcs/detail/apply_sides_1d.hpp>
+#include <bcs/detail/apply_sides_2d.hpp>
+#include <bcs/detail/apply_sides_3d.hpp>
+#include <grids/grids.hpp>
 
 namespace lbm::bcs {
 
@@ -18,7 +18,7 @@ namespace lbm::bcs {
         using policies_tuple = std::tuple<Right, Left>;
         policies_tuple policies;
 
-        template<lbm::grid::Grid1D G>
+        template<grid::Grid1D G>
         void apply(G& g) const{
             applyRight(g, std::get<0>(policies));
             applyLeft( g, std::get<1>(policies));
@@ -30,7 +30,7 @@ namespace lbm::bcs {
         using policies_tuple = std::tuple<Right, Top, Left, Bottom>;
         policies_tuple policies;
 
-        template<lbm::grid::Grid2D G>
+        template<grid::Grid2D G>
         void apply(G& g) const{
             applyRight( g, std::get<0>(policies));
             applyTop(   g, std::get<1>(policies));
@@ -44,7 +44,7 @@ namespace lbm::bcs {
         using policies_tuple = std::tuple<Right, Top, Left, Bottom, Front, Back>;
         policies_tuple policies;
 
-        template<lbm::grid::Grid3D G>
+        template<grid::Grid3D G>
         void apply(G& g) const{
             applyRight( g, std::get<0>(policies));
             applyTop(   g, std::get<1>(policies));
@@ -55,4 +55,4 @@ namespace lbm::bcs {
         }
     };
 
-} /* lbm::bcs */
+} // namespace lbm::bcs
