@@ -3,11 +3,9 @@
 #include <array>
 
 #include <grids/grids.hpp>
-#include <velocity_sets/velocity_validation.hpp>
+#include <velocity/validation.hpp>
 
 namespace lbm::collision {
-    
-    using namespace lbm;
     
     template <velocity::VelocitySet VS, grid::Grid G>
     auto computeMoments(const G& g, int idx){
@@ -28,4 +26,4 @@ namespace lbm::collision {
         return std::pair{rho, u};
     }
     
-} /* lbm::collision */
+} // namespace lbm::collision

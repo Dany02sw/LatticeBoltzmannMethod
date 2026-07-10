@@ -1,10 +1,8 @@
 #pragma once
 
 #include <grids/grids.hpp>
-#include <velocity_sets/velocity_validation.hpp>
+#include <velocity/validation.hpp>
 namespace lbm::collision {
-
-    using namespace lbm;
 
     template <velocity::VelocitySet VS>
     class BGKOperator{
@@ -22,4 +20,4 @@ namespace lbm::collision {
 
     };
     
-} /* lbm::collision */
+} // namespace lbm::collision
