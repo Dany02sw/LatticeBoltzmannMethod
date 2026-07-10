@@ -75,5 +75,4 @@ Testing/
 .venv/
 
 # python cache
-**/__pycache__/
-*.py[cod]
+*__pycache__/
