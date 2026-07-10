@@ -1,20 +1,23 @@
 #pragma once
 
-#include <concepts>
+#include <velocity/velocity.hpp>
+#include <equilibrium/validation.hpp>
+#include <equilibrium/models/bgk.hpp>
+#include <equilibrium/models/incompressible.hpp>
 
-#include "../velocity_sets/velocity_validation.hpp"
-#include "models/bgk.hpp"
+namespace lbm::equilibrium::detail {
 
-namespace lbm::equilibrium {
+    using VS1 = velocity::D1Q3;
+    using VS2 = velocity::D2Q9;
+    using VS3 = velocity::D3Q19;
 
-    using namespace lbm;
+    static_assert(EquilibriumModel<BGKEquilibrium<VS1>, VS1>);
+    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS1>, VS1>);
 
-    template <typename EQ, typename VS>
-    concept EquilibriumModel = 
-        velocity::VelocitySet<VS> &&
-        requires(EQ eq, double rho, std::array<double, VS::D> u, std::array<double, VS::Q>& f_eq){
-            { eq(rho, u, f_eq) } -> std::same_as<void>;
-        };
+    static_assert(EquilibriumModel<BGKEquilibrium<VS2>, VS2>);
+    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS2>, VS2>);
 
-    
-} /* lbm::equilibrium */
+    static_assert(EquilibriumModel<BGKEquilibrium<VS3>, VS3>);
+    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS3>, VS3>);
+
+} // namespace lbm::equilibrium

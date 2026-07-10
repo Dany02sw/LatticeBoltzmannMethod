@@ -4,7 +4,6 @@
 #include <grids/detail/block_grid.hpp>
 #include <grids/validation.hpp>
 #include <velocity/velocity.hpp>
-#include <velocity/validation.hpp>
 
 namespace lbm::grid::detail {
     

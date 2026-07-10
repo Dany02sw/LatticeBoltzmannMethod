@@ -1,7 +1,7 @@
 #pragma once
 
-#include <velocity_sets/velocity_validation.hpp>
-#include <detail/utils.hpp>
+#include <velocity/validation.hpp>
+#include <equilibrium/detail/utils.hpp>
 
 namespace lbm::equilibrium {
     
@@ -24,4 +24,4 @@ namespace lbm::equilibrium {
 
     };
 
-} /* lbm::equilibrium */
+} // namespace lbm::equilibrium

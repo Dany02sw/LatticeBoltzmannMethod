@@ -2,7 +2,7 @@
 
 #include <type_traits>
 
-#include "../../velocity_sets/velocity_validation.hpp"
+#include <velocity/validation.hpp>
 
 namespace lbm::equilibrium {
     
@@ -22,21 +22,22 @@ namespace lbm::equilibrium {
 
     template<int N, typename A, typename B>
         requires std::is_arithmetic_v<A> && std::is_arithmetic_v<B>
-    constexpr double dot(const std::array<A,N>& a, const std::array<B,N>& b){
-        double result = 0.0;
+    constexpr std::common_type_t<A,B,double> dot(const std::array<A,N>& a, const std::array<B,N>& b){
+        std::common_type_t<A,B> result = 0.0;
         for(int i = 0; i < N; ++i)
             result += a[i]*b[i];
 
         return result;
     }
 
-    template <int N, typename T>
-    constexpr std::array<T, N> addArray(const std::array<T, N>& a, const std::array<T, N>& b){
-        std::array<T, N> result;
+    template <int N, typename A, typename B>
+        requires std::is_arithmetic_v<A> && std::is_arithmetic_v<B>
+    constexpr std::array<std::common_type_t<A,B>, N> addArray(const std::array<A, N>& a, const std::array<B, N>& b){
+        std::array<std::common_type_t<A,B>, N> result;
         for(int i = 0; i < N; ++i)
             result[i] = a[i] + b[i];
             
         return result;
     }
 
-} /* lbm::equilibrium */
+} // namespace lbm::equilibrium
