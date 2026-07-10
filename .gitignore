@@ -73,3 +73,7 @@ Testing/
 
 # venv
 .venv/
+
+# python cache
+**/__pycache__/
+*.py[cod]
