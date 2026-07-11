@@ -1,19 +1,83 @@
 #!/usr/bin/env python3
 import sys
 import argparse
+import re
 import sympy as sp
+
+from pathlib import Path
 
 from mrt_matrices import LATTICES
 
+# Root of the repo, relative to this script (tools/generate_mrt.py -> root/)
+REPO_ROOT = Path(__file__).resolve().parent.parent
+VELOCITY_SETS_DIR = REPO_ROOT / "velocity" / "sets"
+
+# Maps each lattice name to its header filename and which M-row corresponds to jx/jy/jz.
+# Populate this as you add lattices; row indices depend on the monomial ordering chosen for M.
+LATTICE_INFO = {
+    "d3q19": {
+        "header": "d3q19.hpp",
+        "row_map": {"cx": 3, "cy": 5, "cz": 7},
+    },
+    # "d2q9": { "header": "d2q9.hpp", "row_map": {"cx": ..., "cy": ...} },
+    # ...
+}
+
+
+def extract_array(header_path, name):
+    text = header_path.read_text()
+    pattern = rf'std::array<int,\s*\d+>\s*{name}\s*=\s*\{{(.*?)\}};'
+    match = re.search(pattern, text, re.DOTALL)
+    if not match:
+        return None  # e.g. cz doesn't exist in a 2D set
+    body = re.sub(r'//.*', '', match.group(1))
+    return [int(x) for x in body.split(',') if x.strip() != '']
+
+
+def extract_velocity_components(header_path, dim):
+    names = ['cx', 'cy', 'cz'][:dim]
+    return {name: extract_array(header_path, name) for name in names}
+
+
+def validate_row_alignment(lattice_name, M):
+    info = LATTICE_INFO.get(lattice_name)
+    if info is None:
+        print(f"Warning: no LATTICE_INFO entry for '{lattice_name}', skipping row alignment check.", file=sys.stderr)
+        return
+
+    header_path = VELOCITY_SETS_DIR / info["header"]
+    if not header_path.exists():
+        print(f"Warning: header '{header_path}' not found, skipping row alignment check.", file=sys.stderr)
+        return
+
+    dim = len(info["row_map"])   # number of components (cx, cy[, cz]) tells us D
+    components = extract_velocity_components(header_path, dim)
+
+    for name, values in components.items():
+        if values is None:
+            continue
+        row = info["row_map"][name]
+        m_row = M.row(row).tolist()[0]
+        assert m_row == values, (
+            f"{lattice_name}: M row {row} ({name}) does not match {info['header']}::{name}\n"
+            f"  M row : {m_row}\n"
+            f"  header: {values}"
+        )
+
+    print(f"// Row alignment check passed for {lattice_name} against {info['header']}", file=sys.stderr)
+
+
 def generate_mrt_cpp_code(lattice_name):
-    # Retrieve the selected matrix from the dedicated module
     if lattice_name not in LATTICES:
         print(f"Error: Lattice '{lattice_name}' not found in database.", file=sys.stderr)
         sys.exit(1)
-        
+
     M = LATTICES[lattice_name]
     Q = M.rows
-    M_inv = M.inv() # SymPy computes the exact analytical inverse
+
+    validate_row_alignment(lattice_name, M)
+
+    M_inv = M.inv()
 
     print("// ===============================================")
     print(f"// AUTOMATICALLY GENERATED FOR {lattice_name.upper()} - DO NOT EDIT")
