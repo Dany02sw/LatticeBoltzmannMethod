@@ -60,4 +60,4 @@ struct D3Q19 {
     static_assert(detail::checkOpposite3D<Q>(cx, cy, cz, opp), "Error: opposite velocities do not match!");
 };
 
-} /*lbm::velocity*/
+} // namespace lbm::velocity

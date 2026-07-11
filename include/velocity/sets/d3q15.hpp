@@ -54,4 +54,4 @@ struct [[deprecated("Use D3Q19 or D3Q27 instead")]] D3Q15 {
     static_assert(detail::checkOpposite3D<Q>(cx, cy, cz, opp), "Error: opposite velocities do not match!");
 };
 
-} /*lbm::velocity*/
+} // namespace lbm::velocity

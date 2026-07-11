@@ -28,4 +28,4 @@ namespace lbm::velocity{
         static_assert(detail::checkOpposite1D<Q>(cx, opp), "Error: opposite velocities do not match!");
     };
 
-} /*lbm::velocity*/
+} // namespace lbm::velocity

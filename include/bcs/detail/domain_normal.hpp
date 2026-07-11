@@ -9,4 +9,4 @@ namespace lbm::bcs::side {
     struct Front  { static constexpr int nx = 0, ny = 0, nz = 1; };
     struct Back   { static constexpr int nx = 0, ny = 0, nz =-1; };
 
-} /* lbm::bcs::side */
+} // namespace lbm::bcs::side 
