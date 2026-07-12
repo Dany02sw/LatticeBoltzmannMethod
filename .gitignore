@@ -76,3 +76,6 @@ Testing/
 
 # python cache
 *__pycache__/
+
+# .inc for automatic generated code
+*.inc

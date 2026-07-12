@@ -2,8 +2,8 @@
 
 #include <concepts>
 
-#include "../grids/grids.hpp"
-#include "../velocity_sets/velocity_validation.hpp"
+#include <grids/grids.hpp>
+#include <velocity/validation.hpp>
 
 namespace lbm::solver {
 

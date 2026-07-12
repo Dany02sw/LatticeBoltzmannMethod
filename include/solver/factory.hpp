@@ -1,6 +1,6 @@
 #pragma once
 
-#include "validation.hpp"
+#include <solver/validation.hpp>
 
 #include <solver/detail/solver.hpp>
 
