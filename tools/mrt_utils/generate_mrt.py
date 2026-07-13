@@ -5,9 +5,9 @@ Runs the velocity-set/matrix consistency check first (see mrt_consistency.py),
 then writes the generated code to mrt_cpp_codes_output/<lattice>_mrt.inc.
 
 CLI usage (after `pip install -e .` from the repo root):
-    lbm-mrtgen d3q15                  # check, generate, save to file
-    lbm-mrtgen d3q15 --stdout          # also print the generated code
-    lbm-mrtgen d3q15 --skip-check      # skip the consistency check
+    lbm mrtgen d3q15                  # check, generate, save to file
+    lbm mrtgen d3q15 --stdout          # also print the generated code
+    lbm mrtgen d3q15 --skip-check      # skip the consistency check
 """
 
 import argparse
@@ -15,9 +15,10 @@ import sys
 
 import sympy as sp
 
-from tools._paths import OUTPUT_DIR
-from tools.mrt_consistency import check_lattice
-from tools.mrt_matrices import LATTICES
+from .._cli_common import command_parser
+from ._paths import OUTPUT_DIR
+from .mrt_consistency import check_lattice
+from .mrt_matrices import LATTICES
 
 
 def _field_widths(M, Q):
@@ -93,12 +94,18 @@ def _ensure_output_dir():
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate unrolled C++ MRT collision code.")
+    run(_build_parser().parse_args())
+
+
+def _build_parser(subparsers=None):
+    parser = command_parser(subparsers, "mrtgen", __doc__)
     parser.add_argument("lattice", choices=sorted(LATTICES.keys()), help="the velocity set to generate code for")
     parser.add_argument("--stdout", action="store_true", help="also print the generated code")
     parser.add_argument("--skip-check", action="store_true", help="skip the velocity-set consistency check")
-    args = parser.parse_args()
+    return parser
 
+
+def run(args):
     if not args.skip_check:
         result = check_lattice(args.lattice)
         if result is False:
@@ -114,6 +121,11 @@ def main():
 
     if args.stdout:
         print(code)
+
+
+def add_subparser(subparsers):
+    """Register this command under the aggregated `lbm` parser."""
+    _build_parser(subparsers).set_defaults(func=run)
 
 
 if __name__ == "__main__":

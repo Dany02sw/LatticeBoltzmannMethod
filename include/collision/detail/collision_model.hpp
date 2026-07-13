@@ -2,7 +2,7 @@
 
 #include <grids/grids.hpp>
 #include <velocity/validation.hpp>
-#include <utils.hpp>
+#include <collision/detail/utils.hpp>
 
 namespace lbm::collision {
 
@@ -18,7 +18,7 @@ namespace lbm::collision {
 
             template<lbm::Grid G>
             void collide(G& g, int idx){
-                auto [rho, u] = computeMoments(g, idx);
+                auto [rho, u] = computeMoments<VS>(g, idx);
                 std::array<double, VS::Q> f_eq;
                 eq(rho, u, f_eq);
                 op.apply(g, idx, f_eq);

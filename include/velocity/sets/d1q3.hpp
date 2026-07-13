@@ -2,7 +2,7 @@
 
 #include <array>
 
-#include <velocity/validation.hpp>
+#include <velocity/detail/check_opposite.hpp>
 
 namespace lbm::velocity{
 

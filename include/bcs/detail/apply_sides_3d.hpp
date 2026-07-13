@@ -46,4 +46,4 @@ namespace lbm::bcs {
                 p.apply(g, i, j, 0);
     }
 
-} /* lbm::bcs */
+} // namespace lbm::bcs

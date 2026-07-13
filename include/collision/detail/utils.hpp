@@ -12,7 +12,7 @@ namespace lbm::collision {
         double rho = 0.0;
         std::array<double, VS::D> u{0.0};
 
-        for(int q = 0; q < VS::Q; ++Q){
+        for(int q = 0; q < VS::Q; ++q){
             rho  += g.f(idx, q);
             u[0] += g.f(idx, q)*VS::cx[q];
             if constexpr(VS::D >= 2) u[1] += g.f(idx, q)*VS::cy[q];

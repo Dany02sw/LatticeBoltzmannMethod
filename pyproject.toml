@@ -7,12 +7,13 @@ name = "lbm-mrt-tools"
 version = "0.1.0"
 description = "Code generation and consistency checking for LBM MRT collision matrices"
 requires-python = ">=3.8"
-dependencies = ["sympy"]
+dependencies = ["sympy", "numpy", "pandas", "matplotlib"]
+
+[project.optional-dependencies]
+vtk = ["pyevtk"]
 
 [project.scripts]
-lbm-mrtgen = "tools.generate_mrt:main"
-lbm-mrt-check = "tools.mrt_consistency:main"
-lbm-mrt-clear = "tools.mrt_clear:main"
+lbm = "tools.cli:main"
 
 [tool.setuptools]
-packages = ["tools"]
+packages = ["tools", "tools.mrt_utils", "tools.viz_utils", "tools.validation_utils"]

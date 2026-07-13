@@ -29,7 +29,7 @@ endif()
 # ─── Sources ─────────────────────────────────────────────────────────────────
 set(LBM_TESTS
     # poiseuille_1d
-    # poiseuille_2d
+    poiseuille_2d
     # poiseuille_3d
     # lid_cavity
 )

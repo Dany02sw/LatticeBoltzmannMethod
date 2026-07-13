@@ -1,6 +1,7 @@
 #pragma once
 
 #include <type_traits>
+#include <array>
 
 #include <velocity/validation.hpp>
 
@@ -8,7 +9,7 @@ namespace lbm::equilibrium {
 
     /// @brief Build a std::array with the components of the velocity index q, with dimension dispatch
     /// @tparam VS : velocity set
-    /// @param q : velocity index
+    /// @param q   : velocity index
     /// @return std::array<int, Dimension>  
     template <velocity::VelocitySet VS>
     constexpr std::array<int, VS::D> velocityVector(int q){

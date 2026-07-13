@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <array>
 
 #include <velocity/validation.hpp>
 

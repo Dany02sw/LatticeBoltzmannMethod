@@ -7,18 +7,18 @@ Row positions are not assumed: momentum rows are located by content, so the
 check is independent of how a matrix orders its moments.
 
 CLI usage (after `pip install -e .` from the repo root):
-    lbm-mrt-check d3q15       # check a single lattice
-    lbm-mrt-check --all       # check every lattice in LATTICES
+    lbm mrt-check d3q15       # check a single lattice
+    lbm mrt-check --all       # check every lattice in LATTICES
 """
 
-import argparse
 import re
 import sys
 
 import sympy as sp
 
-from tools._paths import VELOCITY_SETS_DIR
-from tools.mrt_matrices import LATTICES
+from .._cli_common import command_parser
+from ._paths import VELOCITY_SETS_DIR
+from .mrt_matrices import LATTICES
 
 # Only needed when a lattice's header filename doesn't follow the "<name>.hpp" convention.
 HEADER_OVERRIDES = {}
@@ -142,13 +142,20 @@ def check_lattice(name):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Check MRT matrix vs velocity-set header consistency.")
+    run(_build_parser().parse_args())
+
+
+def _build_parser(subparsers=None):
+    parser = command_parser(subparsers, "mrt-check", __doc__)
     parser.add_argument("lattice", nargs="?", choices=sorted(LATTICES.keys()), help="lattice to check")
     parser.add_argument("--all", action="store_true", help="check every lattice in mrt_matrices.LATTICES")
-    args = parser.parse_args()
+    return parser
 
+
+def run(args):
     if not args.all and args.lattice is None:
-        parser.error("specify a lattice name, or use --all")
+        print("error: specify a lattice name, or use --all", file=sys.stderr)
+        sys.exit(2)
 
     names = sorted(LATTICES.keys()) if args.all else [args.lattice]
     results = [check_lattice(name) for name in names]
@@ -157,6 +164,11 @@ def main():
     if failed:
         print(f"FAILED: {', '.join(failed)}", file=sys.stderr)
         sys.exit(1)
+
+
+def add_subparser(subparsers):
+    """Register this command under the aggregated `lbm` parser."""
+    _build_parser(subparsers).set_defaults(func=run)
 
 
 if __name__ == "__main__":

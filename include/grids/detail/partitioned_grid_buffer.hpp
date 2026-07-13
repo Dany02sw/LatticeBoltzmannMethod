@@ -15,10 +15,10 @@ namespace lbm::grid {
                         fluid_nodes.push_back(idx);
                 }
 
-            double  f(int node_idx, int q) const { return f_[flatIndex(node_idx, q)]; }
-            double& f(int node_idx, int q)       { return f_[flatIndex(node_idx, q)]; }
+            double  f(int node_idx, int q) const { return this->f_[flatIndex(node_idx, q)]; }
+            double& f(int node_idx, int q)       { return this->f_[flatIndex(node_idx, q)]; }
 
-            double& f_new(int node_idx, int q)   { return f_new_[flatIndex(node_idx, q)]; }
+            double& f_new(int node_idx, int q)   { return this->f_new_[flatIndex(node_idx, q)]; }
 
             const std::vector<int>& fluidNodes()     const { return fluid_nodes; }
 

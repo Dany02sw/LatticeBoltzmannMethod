@@ -1,7 +1,6 @@
 #pragma once
 
 #include <solver/validation.hpp>
-
 #include <solver/detail/solver.hpp>
 
 namespace lbm::solver {
@@ -12,5 +11,5 @@ namespace lbm::solver {
         return LBMSolver<VS,G,CM,BCs>(std::move(g), std::move(cm), std::move(bcs));
     }
 
-} /* lbm::solver */
+} // namespace lbm::solver
 

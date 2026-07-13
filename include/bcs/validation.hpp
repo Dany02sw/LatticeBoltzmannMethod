@@ -9,7 +9,7 @@ namespace lbm::bcs {
     concept BCPolicy1D = 
         grid::Grid1D<G> && 
         requires(Policy& p, G& g, int x){
-            { p.apply(g, x) }       -> std::same_as<void>;
+            { p.apply(g, x) } -> std::same_as<void>;
         };
 
     template <typename Policy, typename G>

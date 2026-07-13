@@ -10,11 +10,13 @@ namespace lbm::collision {
             const double omega_plus, omega_minus;
 
         public: 
-            explicit TRTOperator(double omega_plus_, double omega_minus_ = -1.0) :
+            explicit TRTOperator(double omega_plus_) :
                 omega_plus{omega_plus_},
-                omega_minus{
-                    (omega_minus_ >= 0.0 ? omega_minus_ : (16.0 - 8.0*omega_plus_)/(8.0 - omega_plus_))
-                } {}
+                omega_minus{(16.0 - 8.0*omega_plus_)/(8.0 - omega_plus_)} {}
+
+            explicit TRTOperator(double omega_plus_, double omega_minus_) :
+                omega_plus{omega_plus_},
+                omega_minus{omega_minus_} {}
 
             template <grid::Grid G>
             void apply(G& g, int idx, std::array<double, VS::Q>& f_eq) const{
@@ -30,7 +32,7 @@ namespace lbm::collision {
                     
                     g.f_new(idx, q) = g.f(idx, q) 
                                       - omega_plus*(f_sym - f_eq_sym)
-                                      - omega_minus(f_asym - f_eq_asym);
+                                      - omega_minus*(f_asym - f_eq_asym);
                 }
             }
 

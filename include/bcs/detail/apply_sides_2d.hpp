@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../../grids/grids.hpp"
+#include <grids/grids.hpp>
 
 namespace lbm::bcs {
     
@@ -28,4 +28,4 @@ namespace lbm::bcs {
             p.apply(g, i, 0);
     }
 
-} /* lbm::bcs */
+} // namespace lbm::bcs

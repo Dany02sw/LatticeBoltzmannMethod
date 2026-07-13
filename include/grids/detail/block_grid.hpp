@@ -20,7 +20,6 @@ namespace lbm::grid {
     template <velocity::VelocitySet2D VS>
     class BlockGrid<VS, 2> : public PartitionedGridBuffer<VS::Q>{
         private:
-            static constexpr int Q = VS::Q;
 
             const int nx_, bx_;
             const int ny_, by_;
@@ -39,6 +38,8 @@ namespace lbm::grid {
             }
 
         public:
+
+            static constexpr int Q = VS::Q;
 
             explicit BlockGrid(int nx, int ny, int bs = 8) :
                 PartitionedGridBuffer<Q>(
@@ -73,12 +74,12 @@ namespace lbm::grid {
                 };
             }
 
-            double  f(int x, int y, int q) const { return f_[index(x, y, q)]; }
-            double& f(int x, int y, int q)       { return f_[index(x, y, q)]; }
+            double  f(int x, int y, int q) const { return this->f_[index(x, y, q)]; }
+            double& f(int x, int y, int q)       { return this->f_[index(x, y, q)]; }
 
-            double& f_new(int x, int y, int q)   { return f_new_[index(x, y, q)]; }
+            double& f_new(int x, int y, int q)   { return this->f_new_[index(x, y, q)]; }
             double& f_new(std::array<int,2> coords, int q) { 
-                return f_new_[index(coords[0], coords[1], q)];
+                return this->f_new_[index(coords[0], coords[1], q)];
             } 
     };
 
@@ -86,7 +87,6 @@ namespace lbm::grid {
     template <velocity::VelocitySet3D VS>
     class BlockGrid<VS, 3> : public PartitionedGridBuffer<VS::Q>{
         private:
-            static constexpr int Q = VS::Q;
 
             const int nx_, bx_;
             const int ny_, by_;
@@ -108,6 +108,8 @@ namespace lbm::grid {
             }
 
         public:
+
+            static constexpr int Q = VS::Q;
 
             explicit BlockGrid(int nx, int ny, int nz, int bs = 8) :
                 PartitionedGridBuffer<Q>(
@@ -148,12 +150,12 @@ namespace lbm::grid {
                 };
             }
 
-            double  f(int x, int y, int z, int q) const { return f_[index(x, y, z, q)]; }
-            double& f(int x, int y, int z, int q)       { return f_[index(x, y, z, q)]; }
+            double  f(int x, int y, int z, int q) const { return this->f_[index(x, y, z, q)]; }
+            double& f(int x, int y, int z, int q)       { return this->f_[index(x, y, z, q)]; }
 
-            double& f_new(int x, int y, int z, int q)   { return f_new_[index(x, y, z, q)]; }
+            double& f_new(int x, int y, int z, int q)   { return this->f_new_[index(x, y, z, q)]; }
             double& f_new(std::array<int,3> coords, int q) { 
-                return f_new_[index(coords[0], coords[1], coords[2], q)];
+                return this->f_new_[index(coords[0], coords[1], coords[2], q)];
             } 
     };
 

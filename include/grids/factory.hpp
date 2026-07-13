@@ -17,11 +17,6 @@ namespace lbm::grid {
     struct Traits<VS, Kind::BLOCK> { using type = BlockGrid<VS>; };
 
 
-    // TODO(MPI): this is the single point where domain splitting and halo
-    // sizing will be introduced. The solver always receives a complete local
-    // grid and never knows whether it is running on one or many processes.
-
-
     template <Kind GK, velocity::VelocitySet1D VS>
     auto makeGrid(int nx){
         return typename Traits<VS, GK>::type(nx);

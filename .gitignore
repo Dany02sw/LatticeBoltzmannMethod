@@ -79,3 +79,9 @@ Testing/
 
 # .inc for automatic generated code
 *.inc
+
+# local todo files
+*.todo
+
+# mrt python tools
+*.egg-info/

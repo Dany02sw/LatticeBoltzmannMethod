@@ -11,7 +11,7 @@ namespace lbm::grid::detail {
     static_assert(Grid2D<CartesianGrid<velocity::D2Q9>>);
     static_assert(Grid3D<CartesianGrid<velocity::D3Q19>>);
 
-    static_assert(Grid2D<BlockGrid<velocity::D2Q9>>);
-    static_assert(Grid3D<BlockGrid<velocity::D3Q19>>);
+    static_assert(Grid2D<BlockGrid<velocity::D2Q5>>);
+    static_assert(Grid3D<BlockGrid<velocity::D3Q27>>);
 
 } // namespace lbm::grid::detail
