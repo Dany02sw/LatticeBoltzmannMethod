@@ -16,7 +16,7 @@ namespace lbm::collision {
             explicit CollisionModel(EQ eq_, OP op_) :
                 eq{std::move(eq_)}, op{std::move(op_)} {}
 
-            template<lbm::Grid G>
+            template<grid::Grid G>
             void collide(G& g, int idx){
                 auto [rho, u] = computeMoments<VS>(g, idx);
                 std::array<double, VS::Q> f_eq;

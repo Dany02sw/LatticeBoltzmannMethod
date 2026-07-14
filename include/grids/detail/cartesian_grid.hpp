@@ -6,6 +6,7 @@
 #include <velocity/validation.hpp>
 #include <grids/detail/partitioned_grid_buffer.hpp>
 #include <grids/detail/grid_buffer.hpp>
+#include <grids/detail/compute_fluid_nodes.hpp>
 
 namespace lbm::grid {
 
@@ -14,64 +15,53 @@ namespace lbm::grid {
     class CartesianGrid;
 
     template <velocity::VelocitySet1D VS>
-    class CartesianGrid<VS, 1> : public GridBuffer{
+    class CartesianGrid<VS, 1> : public PartitionedGridBuffer<VS::Q>{
         private:
             const int nx_;
 
-            int index(int x, int q) const { return x*Q + q; }
-
         public:
-
             static constexpr int Q = VS::Q;
             
             explicit CartesianGrid(int nx) :
-                GridBuffer(nx*Q),
-                nx_{nx} {}
+                PartitionedGridBuffer<Q>(nx*Q),
+                nx_{nx} {
+                    rebuildIndexList();
+                }
 
             int nx() const { return nx_; }
 
+            int nodeIndex(const std::array<int, 1>& coords)   const { return coords[0]; }
             std::array<int, 1> idxToCoords(int flat_node_idx) const { return {flat_node_idx}; }
-
-            double  f(int x, int q) const { return this->f_[index(x, q)]; }
-            double& f(int x, int q)       { return this->f_[index(x, q)]; }
-
-            double& f_new(int x, int q)   { return this->f_new_[index(x, q)]; }
-            double& f_new(std::array<int,1> coords, int q) { 
-                return this->f_new_[index(coords[0], q)];
-            } 
+            void rebuildIndexList() { this->fluid_nodes = detail::computeFluidNodes(*this); }
     };
 
     template <velocity::VelocitySet2D VS>
     class CartesianGrid<VS, 2> : public PartitionedGridBuffer<VS::Q>{
         private:
-
             const int nx_;
             const int ny_;
 
-            int index(int x, int y, int q) const { return (x*ny_ + y)*Q + q; }
-
         public:
-
             static constexpr int Q = VS::Q; 
 
             explicit CartesianGrid(int nx, int ny) :
-                PartitionedGridBuffer<Q>(nx*ny*Q, nx*ny),
-                nx_{nx}, ny_{ny} {}
+                PartitionedGridBuffer<Q>(nx*ny*Q),
+                nx_{nx}, ny_{ny} {
+                    rebuildIndexList();
+                }
 
             int nx() const { return nx_; }
             int ny() const { return ny_; }
 
+            int nodeIndex(const std::array<int, 2>& coords) const {
+                const int x = coords[0];
+                const int y = coords[1];
+                return x*ny_ + y;
+            }
             std::array<int,2> idxToCoords(int flat_node_idx) const {
                 return {flat_node_idx / ny_, flat_node_idx % ny_};
             }
-
-            double  f(int x, int y, int q) const { return this->f_[index(x, y, q)]; }
-            double& f(int x, int y, int q)       { return this->f_[index(x, y, q)]; }
-
-            double& f_new(int x, int y, int q)   { return this->f_new_[index(x, y, q)]; }
-            double& f_new(std::array<int,2> coords, int q) { 
-                return this->f_new_[index(coords[0], coords[1], q)];
-            } 
+            void rebuildIndexList() { this->fluid_nodes = detail::computeFluidNodes(*this); }
     };
 
     template <velocity::VelocitySet3D VS>
@@ -81,31 +71,29 @@ namespace lbm::grid {
             const int ny_;
             const int nz_;
 
-            int index(int x, int y, int z, int q) const { return ((x*ny_ + y)*nz_ + z)*Q + q; } // clear recursive pattern over dimensions
-
         public:
             static constexpr int Q = VS::Q; 
 
             explicit CartesianGrid(int nx, int ny, int nz) :
-                PartitionedGridBuffer<Q>(nx*ny*nz*Q, nx*ny*nz),
-                nx_{nx}, ny_{ny}, nz_{nz} {}
+                PartitionedGridBuffer<Q>(nx*ny*nz*Q),
+                nx_{nx}, ny_{ny}, nz_{nz} {
+                    rebuildIndexList();
+                }
 
             int nx() const { return nx_; }
             int ny() const { return ny_; }
             int nz() const { return nz_; }
 
+            int nodeIndex(const std::array<int, 3>& coords) const {
+                const int x = coords[0];
+                const int y = coords[1];
+                const int z = coords[2];
+                return (x*ny_ + y)*nz_ + z;
+            }
             std::array<int, 3> idxToCoords(int flat_node_idx) const{
                 return {flat_node_idx / (nz_*ny_), (flat_node_idx / nz_) % ny_, flat_node_idx % nz_};
             }
-
-            double  f(int x, int y, int z, int q) const { return this->f_[index(x, y, z, q)]; } 
-            double& f(int x, int y, int z, int q)       { return this->f_[index(x, y, z, q)]; }
-            
-            double& f_new(int x, int y, int z, int q)   { return this->f_new_[index(x, y, z, q)]; }
-            double& f_new(std::array<int,3> coords, int q) { 
-                return this->f_new_[index(coords[0], coords[1], coords[2], q)];
-            } 
-        
+            void rebuildIndexList() { this->fluid_nodes = detail::computeFluidNodes(*this); }
     };
 
 } // namespace lbm::grid

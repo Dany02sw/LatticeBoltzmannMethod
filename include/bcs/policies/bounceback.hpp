@@ -16,14 +16,16 @@ namespace lbm::bcs {
         
         template <grid::Grid2D G>
         void apply(G& g, int x, int y) const{
+            const int node_idx = g.nodeIndex({x, y});
             for(int q = 0; q < VS::Q; ++q)
-                g.f_new(x,y,q) = g.f(x,y,VS::opp[q]);
+                g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
         }
         
         template <grid::Grid3D G>
         void apply(G& g, int x, int y, int z) const{
+            const int node_idx = g.nodeIndex({x, y, z});
             for(int q = 0; q < VS::Q; ++q)
-                g.f_new(x,y,z,q) = g.f(x,y,z,VS::opp[q]);
+                g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
         }
     };
     

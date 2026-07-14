@@ -8,7 +8,7 @@ int main(){
 
     int nx = 400;
     int ny = 100;
-    auto grid_obj = grid::makeGrid<grid::Kind::BLOCK, VS>(nx, ny);
+    auto grid_obj = grid::makeGrid<grid::Kind::CARTESIAN, VS>(nx, ny);
     
     using R = bcs::PeriodicBC<VS>;
     using T = bcs::BouncebackBC<VS>;
