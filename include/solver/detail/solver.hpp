@@ -29,7 +29,7 @@ namespace lbm::solver {
                         const auto current_coords = grid.idxToCoords(idx);
                         const auto new_coords     = current_coords + c_q;
                         const int  new_idx        = grid.nodeIndex(new_coords);
-                        grid.f_new(new_coords, q) = grid.f(idx, q);
+                        grid.f_new(new_idx, q)    = grid.f(idx, q);
                     }
             }
 
