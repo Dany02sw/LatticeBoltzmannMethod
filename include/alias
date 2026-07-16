@@ -1,0 +1,15 @@
+#pragma once
+
+#include <cstddef>
+#include <array>
+
+namespace lbm{
+
+    using Real  = double;
+    using Index = std::ptrdiff_t;
+
+    template<int D> using Field     = std::array<Real, D>;
+    template<int D> using Coord     = std::array<int, D>;
+    template<int D> using Direction = std::array<int, D>;
+
+} // namespace lbm

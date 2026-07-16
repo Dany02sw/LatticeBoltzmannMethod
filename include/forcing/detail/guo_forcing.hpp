@@ -2,8 +2,10 @@
 
 #include <array>
 
+#include <alias>
 #include <linalg/inner.hpp>
 #include <linalg/sum.hpp>
+#include <linalg/with_scalar.hpp>
 #include <forcing/validation.hpp>
 #include <equilibrium/detail/utils.hpp>
 
@@ -11,37 +13,43 @@ namespace lbm::force {
 
     using linalg::operator+;
     using linalg::operator-;
+    using linalg::operator*;
+    using linalg::operator/;
     
-    template <typename VS, Force<VS> F>
+    template <typename VS, Force<VS> FF>
     struct GuoForcing{
-        public:
-
-            explicit GuoForcing(F force_, double omega) :
-                force{std::move(force_)}, one_minus_omega_half{(1.0 - 0.5*omega)} {}
-
-            std::array<double, VS::D> correctVelocity(const std::array<double VS::D>& u_raw,
-                    double rho, int idx) const {
-                double scale_coeff = 1.0/2.0*rho;
-                const auto F_idx = force(idx);
-                auto u = u_raw;
-                for(d = 0; d < VS::D; ++d)
-                    u[d] += scale_coeff*F[d];
-
-                return u;
-            }
-
-            std::array<double, VS::Q> computeSource(const std::array<double VS::D>& u, int idx) const {
-                for(int q = 0; q < VS::Q; ++q){
-                    const auto cq           = equilibrium::velocityVector<VS>(q);
-                    const double cq_times_u = linalg::inner(cq, u);
-                    const double cq_minus_u = cq - u;
-                }
-            }
 
         private:
-            
-            const F force;
-            double one_minus_omega_half;
+            const FF force;
+            Real one_minus_omega_half;
+
+        public:
+            explicit GuoForcing(FF force_, Real omega) :
+                force{std::move(force_)}, one_minus_omega_half{(1.0 - 0.5*omega)} {}
+
+            Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real rho, Index idx) const {
+                const auto correction_term = force(idx)/(2.0*rho);
+                return u_raw + correction_term;
+            }
+
+            Field<VS::Q> computeSource(const Field<VS::D>& u, Index idx) const {
+                const auto F_idx = force(idx);
+                Field<VS::Q> source_term;
+
+                for(int q = 0; q < VS::Q; ++q){
+                    const auto cq         = equilibrium::velocityVector<VS>(q);
+                    const Real cq_times_u = linalg::inner(cq, u);
+                    const Real cq_minus_u = cq - u;
+                    source_term[q] = one_minus_omega_half*VS::weights[q]*linalg::inner(
+                        cq_minus_u/VS::CS2 + (cq_times_u*cq)/(VS::CS2*VS::CS2),
+                        F_idx
+                    );
+                }
+
+                return source_term;
+            }
+
+        
 
     };
 } // namespace lbm::force
