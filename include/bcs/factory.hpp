@@ -3,13 +3,14 @@
 #include <type_traits>
 #include <utility>
 
+#include <alias>
 #include <bcs/detail/domain_bcs.hpp>
 
 namespace lbm::bcs {
 
     namespace detail {
         
-        template <int D>
+        template <Dim D>
         constexpr bool checkValidDimension(){
             return ((D >= 1) && (D <= 3));
         }
@@ -19,7 +20,7 @@ namespace lbm::bcs {
             return sizeof...(Args);
         }
 
-        template <int D, typename... Args>
+        template <Dim D, typename... Args>
         constexpr bool checkCoherence(){
             return checkValidDimension<D>() && (countVariadicTypes<Args...>() == 2*D);
         }
@@ -27,7 +28,7 @@ namespace lbm::bcs {
     } // namespace detail
 
 
-    template <int D, typename... Policies>
+    template <Dim D, typename... Policies>
     auto makeDomainBCs(Policies&&... policies){
         static_assert(
             detail::checkCoherence<D, Policies...>(),

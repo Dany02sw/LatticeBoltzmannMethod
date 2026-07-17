@@ -24,7 +24,7 @@ namespace lbm::linalg {
     template <std::size_t N, typename A, typename B>
         requires std::is_arithmetic_v<A> && std::is_arithmetic_v<B>
     constexpr std::array<std::common_type_t<A,B,float>, N> operator/(const std::array<A, N>& a, const B& b){
-        using result_t = std::common_type_t<A, B, float>
+        using result_t = std::common_type_t<A, B, float>;
         std::array<result_t, N> result;
         for(std::size_t i = 0; i < N; ++i)
             result[i] = static_cast<result_t>(a[i]) / b;

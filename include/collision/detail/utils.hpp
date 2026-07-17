@@ -1,18 +1,17 @@
 #pragma once
 
-#include <array>
-
+#include <alias>
 #include <grids/grids.hpp>
 #include <velocity/validation.hpp>
 
 namespace lbm::collision {
     
     template <velocity::VelocitySet VS, grid::Grid G>
-    auto computeMoments(const G& g, int idx){
-        double rho = 0.0;
-        std::array<double, VS::D> u{0.0};
+    auto computeMoments(const G& g, Index idx){
+        Real rho = 0.0;
+        Field<VS::D> u{0.0};
 
-        for(int q = 0; q < VS::Q; ++q){
+        for(Index q = 0; q < VS::Q; ++q){
             rho  += g.f(idx, q);
             u[0] += g.f(idx, q)*VS::cx[q];
             if constexpr(VS::D >= 2) u[1] += g.f(idx, q)*VS::cy[q];

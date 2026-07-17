@@ -1,0 +1,15 @@
+#pragma once
+
+#include <alias>
+#include <velocity/validation.hpp>
+
+namespace lbm::velocity {
+
+    template <velocity::VelocitySet VS>
+    constexpr Direction<VS::D> velocityVector(Index q){
+        if constexpr(VS::D == 1) return { VS::cx[q] };
+        if constexpr(VS::D == 2) return { VS::cx[q], VS::cy[q] };
+        if constexpr(VS::D == 3) return { VS::cx[q], VS::cy[q], VS::cz[q] };
+    }
+
+} // namespace lbm::velocity

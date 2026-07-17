@@ -17,7 +17,7 @@ namespace lbm::bcs::detail {
     using VS2 = velocity::D2Q5;
     using G2  = grid::CartesianGrid<VS2>;
 
-    using VS3 = velocity::D3Q15;
+    using VS3 = velocity::D3Q27;
     using G3  = grid::BlockGrid<VS3>;
 
 

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <alias>
 #include <bcs/validation.hpp>
 #include <bcs/detail/apply_sides_1d.hpp>
 #include <bcs/detail/apply_sides_2d.hpp>
@@ -8,7 +9,7 @@
 
 namespace lbm::bcs {
 
-    template <int D, typename... Policies>
+    template <Dim D, typename... Policies>
     struct DomainBC{
         using policies_tuple = std::tuple<Policies...>;
         policies_tuple policies;

@@ -2,20 +2,22 @@
 
 #include <concepts>
 
+#include <alias>
 #include <grids/validation.hpp>
+
 namespace lbm::bcs {
 
     template <typename Policy, typename G>
     concept BCPolicy1D = 
         grid::Grid1D<G> && 
-        requires(Policy& p, G& g, int x){
+        requires(Policy& p, G& g, Coord x){
             { p.apply(g, x) } -> std::same_as<void>;
         };
 
     template <typename Policy, typename G>
     concept BCPolicy2D = 
         grid::Grid2D<G> && 
-        requires(Policy& p, G& g, int x, int y){
+        requires(Policy& p, G& g, Coord x, Coord y){
             { p.apply(g, x, y) } -> std::same_as<void>;
         };
 
@@ -23,7 +25,7 @@ namespace lbm::bcs {
     template <typename Policy, typename G>
     concept BCPolicy3D = 
         grid::Grid3D<G> && 
-        requires(Policy& p, G& g, int x, int y, int z){
+        requires(Policy& p, G& g, Coord x, Coord y, Coord z){
             { p.apply(g, x, y, z) } -> std::same_as<void>;
         };
 

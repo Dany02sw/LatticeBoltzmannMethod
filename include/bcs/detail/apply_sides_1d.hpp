@@ -1,6 +1,7 @@
 #pragma once
 
 #include <bcs/validation.hpp>
+
 namespace lbm::bcs {
     
     template <typename G, BCPolicy1D<G> Policy>

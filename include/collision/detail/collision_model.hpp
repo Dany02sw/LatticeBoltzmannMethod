@@ -1,5 +1,6 @@
 #pragma once
 
+#include <alias>
 #include <grids/grids.hpp>
 #include <velocity/validation.hpp>
 #include <collision/detail/utils.hpp>
@@ -17,9 +18,9 @@ namespace lbm::collision {
                 eq{std::move(eq_)}, op{std::move(op_)} {}
 
             template<grid::Grid G>
-            void collide(G& g, int idx){
+            void collide(G& g, Index idx){
                 auto [rho, u] = computeMoments<VS>(g, idx);
-                std::array<double, VS::Q> f_eq;
+                Field<VS::Q> f_eq;
                 eq(rho, u, f_eq);
                 op.apply(g, idx, f_eq);
             }
