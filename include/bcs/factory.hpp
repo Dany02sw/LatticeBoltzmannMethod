@@ -3,7 +3,7 @@
 #include <type_traits>
 #include <utility>
 
-#include <alias>
+#include <alias.hpp>
 #include <bcs/detail/domain_bcs.hpp>
 
 namespace lbm::bcs {

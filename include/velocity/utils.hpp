@@ -1,6 +1,6 @@
 #pragma once
 
-#include <alias>
+#include <alias.hpp>
 #include <velocity/validation.hpp>
 
 namespace lbm::velocity {

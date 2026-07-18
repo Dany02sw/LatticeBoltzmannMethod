@@ -3,8 +3,8 @@
 #include <array>
 
 #include <velocity/validation.hpp>
-#include <equilibrium/detail/utils.hpp>
-#include <linalg/inner.hpp>
+#include <velocity/utils.hpp>
+#include <linalg/operators/inner.hpp>
 
 namespace lbm::equilibrium {
     

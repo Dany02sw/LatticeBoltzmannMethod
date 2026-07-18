@@ -1,6 +1,6 @@
 #pragma once
 
-#include <alias>
+#include <alias.hpp>
 #include <bcs/validation.hpp>
 
 namespace lbm::bcs {

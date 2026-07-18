@@ -2,7 +2,7 @@
 
 #include <concepts>
 
-#include <alias>
+#include <alias.hpp>
 #include <grids/validation.hpp>
 
 namespace lbm::bcs {
