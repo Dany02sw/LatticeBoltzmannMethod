@@ -3,26 +3,50 @@
 #include <alias.hpp>
 #include <grids/grids.hpp>
 #include <velocity/validation.hpp>
-#include <collision/detail/utils.hpp>
+#include <moments/moments.hpp>
+#include <forcing/forcing.hpp>
 
 namespace lbm::collision {
 
-    template <velocity::VelocitySet VS, typename EQ, typename OP>
+    template <velocity::VelocitySet VS, typename EQ, typename OP, 
+              typename FORCE = force::NoForcing<VS>>
     class CollisionModel{
+
         private:
-            EQ eq;
-            OP op;
+            EQ    eq;
+            OP    collisional_operator;
+            FORCE forcing_scheme;
+
+            template<grid::Grid G>
+            moments::MacroState<VS::D> computeDensityAndVelocity(G& g, Index idx) const {
+                auto [rho, u_raw] = moments::computeMoments<VS>(g, idx);
+                return {rho, forcing_scheme.correctVelocity(u_raw, rho, idx)}; // modificare per correggere in place?
+            }
+
+            Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {
+                Populations<VS::Q> f_eq;
+                eq(ms.rho, ms.u, f_eq);
+                return f_eq;
+            }
+
+            template<grid::Grid G>
+            void applySourceTerm(G& g, const moments::MacroState<VS::D>& ms, Index idx) const {
+                const Populations<VS::Q> src = forcing_scheme.sourceTerm(ms.u, idx);
+                for(PopIndex q = 0; q < VS::Q; ++q)
+                    g.f_new(idx, q) += src[q];
+            }
 
         public:
             explicit CollisionModel(EQ eq_, OP op_) :
-                eq{std::move(eq_)}, op{std::move(op_)} {}
+                eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
 
             template<grid::Grid G>
             void collide(G& g, Index idx){
-                auto [rho, u] = computeMoments<VS>(g, idx);
-                Field<VS::Q> f_eq;
-                eq(rho, u, f_eq);
-                op.apply(g, idx, f_eq);
+                const moments::MacroState<VS::D> macro_state = computeDensityAndVelocity(g, idx);
+                const Populations<VS::Q>         f_eq        = computeEquilibriumDistribution(macro_state);
+                
+                collisional_operator.apply(g, idx, f_eq);
+                applySourceTerm(g, macro_state, idx); 
             }
     };
 

@@ -5,7 +5,7 @@ project(LBM CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
-# set(CMAKE_EXPORT_COMPILE_COMMANDS ON) <--- FOR clangd
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # <--- FOR clangd
 
 # ─── Output directories ───────────────────────────────────────────────────────
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
@@ -27,7 +27,7 @@ if(USE_OPENMP)
     message(STATUS "OpenMP enabled — version ${OpenMP_CXX_VERSION}")
 endif()
 
-# ─── Sources ─────────────────────────────────────────────────────────────────
+# ─── Simulations ────────────────────────────────────────────────────────────
 set(LBM_TESTS
     # poiseuille_1d
     poiseuille_2d
@@ -36,7 +36,7 @@ set(LBM_TESTS
 )
 
 foreach(test_name ${LBM_TESTS})
-    add_executable(${test_name} src/${test_name}/main.cpp)
+    add_executable(${test_name} simulations/${test_name}/main.cpp)
 
     target_include_directories(${test_name} PRIVATE
         ${CMAKE_SOURCE_DIR}/include

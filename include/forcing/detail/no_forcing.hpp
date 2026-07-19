@@ -1,6 +1,6 @@
 #pragma once
 
-#include <alias>
+#include <alias.hpp>
 #include <velocity/velocity.hpp>
 
 namespace lbm::force {
@@ -12,7 +12,7 @@ namespace lbm::force {
             return u_raw;
         }
 
-        Field<VS::Q> sourceTerm(const Field<VS::D>& /*u*/, Index /*idx*/) const {
+        Populations<VS::Q> sourceTerm(const Field<VS::D>& /*u*/, Index /*idx*/) const {
                 return {};
         }
             

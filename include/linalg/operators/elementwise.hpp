@@ -76,4 +76,23 @@ namespace lbm::linalg {
         return result;
     }
 
+
+    // --- in-place sum ---
+    template <std::size_t N, typename A, typename B>
+    requires detail::ArithmeticPair<A, B>
+    constexpr std::array<A, N>& operator+=(std::array<A, N>& a, const std::array<B, N>& b){
+        for(std::size_t i = 0; i < N; ++i)
+            a[i] = static_cast<A>(a[i] + b[i]);
+        return a;
+    }
+
+    // --- in-place division by scalar ---
+    template <std::size_t N, typename A, typename B>
+    requires detail::ArithmeticPair<A, B>
+    constexpr std::array<A, N>& operator/=(std::array<A, N>& a, const B& b){
+        for(std::size_t i = 0; i < N; ++i)
+            a[i] = static_cast<A>(a[i] / b);
+        return a;
+    }
+
 } // namespace lbm::linalg

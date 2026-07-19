@@ -11,21 +11,21 @@ namespace lbm::bcs {
 
         template <grid::Grid1D G>
         void apply(G& g, Coord x) const{
-            for(Index q = 0; q < VS::Q; ++q)
+            for(PopIndex q = 0; q < VS::Q; ++q)
                 g.f_new(x, q) = g.f(x, VS::opp[q]);
         }
         
         template <grid::Grid2D G>
         void apply(G& g, Coord x, Coord y) const{
             const Index node_idx = g.nodeIndex({x, y});
-            for(Index q = 0; q < VS::Q; ++q)
+            for(PopIndex q = 0; q < VS::Q; ++q)
                 g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
         }
         
         template <grid::Grid3D G>
         void apply(G& g, Coord x, Coord y, Coord z) const{
             const Index node_idx = g.nodeIndex({x, y, z});
-            for(Index q = 0; q < VS::Q; ++q)
+            for(PopIndex q = 0; q < VS::Q; ++q)
                 g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
         }
     };

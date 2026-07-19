@@ -1,8 +1,10 @@
 #pragma once
 
+#include "velocity/detail/check_weights.hpp"
 #include <array>
 
-#include <velocity/detail/check_opposite.hpp>
+#include <alias.hpp>
+#include <velocity/detail/check.hpp>
 
 namespace lbm::velocity{
 
@@ -14,18 +16,20 @@ namespace lbm::velocity{
      *
      */
     struct D1Q3 {
-        static constexpr int D = 1;
-        static constexpr int Q = 3;
-        static constexpr double CS2 = 1.0/3.0;
+        static constexpr Dim         D   = 1;
+        static constexpr LatticeSize Q   = 3;
+        static constexpr Real        CS2 = 1.0/3.0;
         
-        static constexpr std::array<double, 3> weights = {
+        static constexpr std::array<Real, 3> weights = {
             2.0/3,
             1.0/6, 1.0/6
         };
-        static constexpr std::array<int, 3> cx  = { 0, 1,-1 }; // represents a direction
-        static constexpr std::array<int, 3> opp = { 0, 2, 1 }; // represents an index
+        static constexpr std::array<DirComp,  3> cx  = { 0, 1,-1 };
+        static constexpr std::array<PopIndex, 3> opp = { 0, 2, 1 };
 
-        static_assert(detail::checkOpposite1D<Q>(cx, opp), "Error: opposite velocities do not match!");
+        static_assert(detail::checkOpposite1D<Q>(cx, opp),    "Error: opposite velocities do not match!");
+        static_assert(detail::checkWeightsBounds<Q>(weights), "Error: weights out of bounds!");
+        static_assert(detail::checkWeightsSum<Q>(weights),    "Error: weights do not sum to 1.0!");
     };
 
 } // namespace lbm::velocity

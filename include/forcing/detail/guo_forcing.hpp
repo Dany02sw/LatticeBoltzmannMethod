@@ -1,9 +1,7 @@
 #pragma once
 
-#include <alias>
-#include <linalg/inner.hpp>
-#include <linalg/sum.hpp>
-#include <linalg/with_scalar.hpp>
+#include <alias.hpp>
+#include <linalg/linalg.hpp>
 #include <forcing/validation.hpp>
 #include <velocity/utils.hpp>
 
@@ -30,14 +28,14 @@ namespace lbm::force {
                 return u_raw + correction_term;
             }
 
-            Field<VS::Q> computeSource(const Field<VS::D>& u, Index idx) const {
+            Populations<VS::Q> computeSource(const Field<VS::D>& u, Index idx) const {
                 const Field<VS::D> F_idx = force(idx);
-                Field<VS::Q> source_term;
+                Populations<VS::Q> source_term;
 
-                for(Index q = 0; q < VS::Q; ++q){
-                    const Direction<VS::D> cq = velocity::velocityVector<VS>(q);
-                    const Real cq_times_u     = linalg::inner(cq, u);
-                    const Real cq_minus_u     = cq - u;
+                for(PopIndex q = 0; q < VS::Q; ++q){
+                    const Direction<VS::D> cq         = velocity::velocityVector<VS>(q);
+                    const Real             cq_times_u = linalg::inner(cq, u);
+                    const Field<VS::D>     cq_minus_u = cq - u;
                     source_term[q] = one_minus_omega_half*VS::weights[q]*linalg::inner(
                         cq_minus_u/VS::CS2 + (cq_times_u*cq)/(VS::CS2*VS::CS2),
                         F_idx

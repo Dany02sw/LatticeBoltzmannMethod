@@ -41,7 +41,7 @@ namespace lbm::bcs {
     }
 
 
-    template <int D, typename... Policies>
+    template <Dim D, typename... Policies>
     auto makeDomainBCs(){
         return makeDomainBCs<D>(Policies{}...);
     }

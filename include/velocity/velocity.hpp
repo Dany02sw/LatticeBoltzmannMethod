@@ -1,7 +1,7 @@
 #pragma once
 
 #include <velocity/validation.hpp>
-
+#include <velocity/utils.hpp>
 #include <velocity/sets/d1q3.hpp>
 #include <velocity/sets/d2q5.hpp>
 #include <velocity/sets/d2q9.hpp>
