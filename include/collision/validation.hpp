@@ -12,7 +12,7 @@ namespace lbm::collision {
     concept CollisionOperator = 
         velocity::VelocitySet<VS> && 
         grid::Grid<G>             &&
-        requires(OP& op, G& g, Index idx, const Populations<VS::Q>& f_eq){
+        requires(OP op, G& g, Index idx, const Populations<VS::Q>& f_eq){
             { op.apply(g, idx, f_eq) } -> std::same_as<void>;
         };
         

@@ -19,11 +19,11 @@ namespace lbm::velocity {
     struct D2Q5 {
         static constexpr Dim         D   = 2;
         static constexpr LatticeSize Q   = 5;
-        static constexpr Real        CS2 = 1.0/3.0;
+        static constexpr Real        CS2 = Real(1)/3;
         
         static constexpr std::array<Real, 5> weights = {
-            1.0/3,
-            1.0/6, 1.0/6, 1.0/6, 1.0/6
+            Real(1)/3,
+            Real(1)/6, Real(1)/6, Real(1)/6, Real(1)/6
         };
         static constexpr std::array<DirComp,  5> cx  = { 0, 1, 0,-1, 0 };
         static constexpr std::array<DirComp,  5> cy  = { 0, 0, 1, 0,-1 };

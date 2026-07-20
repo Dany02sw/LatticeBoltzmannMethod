@@ -38,7 +38,7 @@ namespace lbm::collision {
 
             Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {
                 Populations<VS::Q> f_eq;
-                eq(ms.rho, ms.u, f_eq);
+                eq.compute(ms.rho, ms.u, f_eq);
                 return f_eq;
             }
 

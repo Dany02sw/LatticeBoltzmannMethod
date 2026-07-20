@@ -1,6 +1,5 @@
 #pragma once
 
-#include "velocity/detail/check_weights.hpp"
 #include <array>
 
 #include <alias.hpp>
@@ -18,11 +17,11 @@ namespace lbm::velocity{
     struct D1Q3 {
         static constexpr Dim         D   = 1;
         static constexpr LatticeSize Q   = 3;
-        static constexpr Real        CS2 = 1.0/3.0;
+        static constexpr Real        CS2 = Real(1)/3;
         
         static constexpr std::array<Real, 3> weights = {
-            2.0/3,
-            1.0/6, 1.0/6
+            Real(2)/3,
+            Real(1)/6, Real(1)/6
         };
         static constexpr std::array<DirComp,  3> cx  = { 0, 1,-1 };
         static constexpr std::array<PopIndex, 3> opp = { 0, 2, 1 };

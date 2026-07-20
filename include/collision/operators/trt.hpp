@@ -16,7 +16,7 @@ namespace lbm::collision {
 
         [[nodiscard]]
         constexpr SymAsymParts computeSymAndAsymParts(Real f, Real f_opp) noexcept {
-            return {0.5*(f + f_opp), 0.5*(f - f_opp)};
+            return {Real(0.5)*(f + f_opp), Real(0.5)*(f - f_opp)};
         }
 
     } // namespace detail      
@@ -28,7 +28,7 @@ namespace lbm::collision {
         public: 
             explicit TRTOperator(Real omega_plus_) noexcept :
                 omega_plus{omega_plus_},
-                omega_minus{(16.0 - 8.0*omega_plus_)/(8.0 - omega_plus_)} {}
+                omega_minus{(Real(16) - Real(8)*omega_plus_)/(Real(8) - omega_plus_)} {}
 
             explicit TRTOperator(Real omega_plus_, Real omega_minus_) noexcept :
                 omega_plus{omega_plus_},
