@@ -12,6 +12,19 @@ namespace lbm::collision {
               typename FORCE = force::NoForcing<VS>>
     class CollisionModel{
 
+        public:
+            
+            explicit CollisionModel(EQ eq_, OP op_) :
+                eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
+
+            template<grid::Grid G>
+            void collide(G& g, Index idx){
+                const moments::MacroState<VS::D> macro_state = computeDensityAndVelocity(g, idx);
+                const Populations<VS::Q>         f_eq        = computeEquilibriumDistribution(macro_state);
+                applyCollisionOperator(g, idx, f_eq);
+                applySourceTerm(g, macro_state, idx); 
+            }
+
         private:
             EQ    eq;
             OP    collisional_operator;
@@ -30,24 +43,17 @@ namespace lbm::collision {
             }
 
             template<grid::Grid G>
+            void applyCollisionOperator(G& g, Index idx, const Populations<VS::Q>& f_eq) const {
+                collisional_operator.apply(g, idx, f_eq);
+            }
+
+            template<grid::Grid G>
             void applySourceTerm(G& g, const moments::MacroState<VS::D>& ms, Index idx) const {
                 const Populations<VS::Q> src = forcing_scheme.sourceTerm(ms.u, idx);
                 for(PopIndex q = 0; q < VS::Q; ++q)
                     g.f_new(idx, q) += src[q];
             }
 
-        public:
-            explicit CollisionModel(EQ eq_, OP op_) :
-                eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
-
-            template<grid::Grid G>
-            void collide(G& g, Index idx){
-                const moments::MacroState<VS::D> macro_state = computeDensityAndVelocity(g, idx);
-                const Populations<VS::Q>         f_eq        = computeEquilibriumDistribution(macro_state);
-                
-                collisional_operator.apply(g, idx, f_eq);
-                applySourceTerm(g, macro_state, idx); 
-            }
     };
 
 } // namespace lbm::collision

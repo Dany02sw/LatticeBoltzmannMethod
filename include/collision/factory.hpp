@@ -1,7 +1,7 @@
 #pragma once
 
 #include <velocity/validation.hpp>
-#include <collision/detail/collision_model.hpp>
+#include <collision/model/collision_model.hpp>
 
 namespace lbm::collision {
 
