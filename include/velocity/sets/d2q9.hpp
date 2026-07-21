@@ -7,6 +7,19 @@
 
 namespace lbm::velocity{
     
+    namespace detail {
+    
+        /**
+         * Literal weights for D2Q9 set
+         */
+        struct D2Q9Weights {
+            static constexpr Real rest      = Real(4)/9;
+            static constexpr Real cartesian = Real(1)/9;
+            static constexpr Real corner    = Real(1)/36;
+        };
+    
+    } // namespace detail
+    
     /**
      * D2Q9 velocity set — 2D, 9 directions.
      *
@@ -16,14 +29,17 @@ namespace lbm::velocity{
      *   7  4  8
      */
     struct D2Q9 {
+
+        using W = detail::D2Q9Weights;
+
         static constexpr Dim         D   = 2;
         static constexpr LatticeSize Q   = 9;
         static constexpr Real        CS2 = 1.0/3.0;
 
         static constexpr std::array<Real, 9> weights = {
-            4.0/9,
-            1.0/9,  1.0/9,  1.0/9,  1.0/9,
-            1.0/36, 1.0/36, 1.0/36, 1.0/36
+            W::rest,
+            W::cartesian, W::cartesian, W::cartesian, W::cartesian,
+            W::corner,    W::corner,    W::corner,    W::corner
         };
 
         static constexpr std::array<DirComp, 9>  cx  = { 0, 1, 0,-1, 0, 1,-1,-1, 1 };

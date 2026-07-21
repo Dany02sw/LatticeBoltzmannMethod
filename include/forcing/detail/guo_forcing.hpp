@@ -21,10 +21,10 @@ namespace lbm::force {
 
         public:
             explicit GuoForcing(FF force_, Real omega) :
-                force{std::move(force_)}, one_minus_omega_half{Real(1.0 - 0.5*omega)} {}
+                force{std::move(force_)}, one_minus_omega_half{(Real(1) - Real(0.5)*omega)} {}
 
             Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real rho, Index idx) const {
-                const Field<VS::D> correction_term = force(idx)/(2.0*rho);
+                const Field<VS::D> correction_term = force(idx)/(Real(2)*rho);
                 return u_raw + correction_term;
             }
 

@@ -7,6 +7,18 @@
 
 namespace lbm::velocity{
 
+    namespace detail {
+    
+        /**
+         * Literal weights for D1Q3
+         */
+        struct D1Q3Weights {
+            static constexpr Real rest      = Real(2)/3;
+            static constexpr Real cartesian = Real(1)/6;
+        };
+    
+    } // namespace detail
+
     /**
      * D1Q3 velocity set — 1D, 3 directions.
      * 
@@ -15,14 +27,18 @@ namespace lbm::velocity{
      *
      */
     struct D1Q3 {
+
+        using W = detail::D1Q3Weights;
+
         static constexpr Dim         D   = 1;
         static constexpr LatticeSize Q   = 3;
         static constexpr Real        CS2 = Real(1)/3;
         
         static constexpr std::array<Real, 3> weights = {
-            Real(2)/3,
-            Real(1)/6, Real(1)/6
+            W::rest,
+            W::cartesian, W::cartesian
         };
+
         static constexpr std::array<DirComp,  3> cx  = { 0, 1,-1 };
         static constexpr std::array<PopIndex, 3> opp = { 0, 2, 1 };
 
