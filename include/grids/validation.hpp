@@ -5,12 +5,14 @@
 #include <array>
 #include <vector>
 
+#include <alias.hpp>
+
 namespace lbm::grid {
 
     template <typename G>
-    concept Grid = requires(G& g, int idx, int q){
+    concept Grid = requires(G& g, Index idx, PopIndex q){
         { g.swapBuffers() }            -> std::same_as<void>;
-        { g.size() }                   -> std::same_as<int>;
+        { g.size() }                   -> std::same_as<Index>;
         { g.rebuildIndexList() }       -> std::same_as<void>;
         { g.fluidNodes() }             -> std::same_as<const std::vector<int>&>;
         { g.f(idx, q) }                -> std::same_as<double&>;

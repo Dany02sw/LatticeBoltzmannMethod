@@ -1,5 +1,6 @@
 #pragma once
 
+#include <alias.hpp>
 #include <velocity/validation.hpp>
 #include <grids/grids.hpp>
 
@@ -18,12 +19,12 @@ namespace lbm::grid {
 
 
     template <Kind GK, velocity::VelocitySet1D VS>
-    auto makeGrid(int nx){
+    auto makeGrid(Coord nx){
         return typename Traits<VS, GK>::type(nx);
     }
 
     template <Kind GK, velocity::VelocitySet2D VS>
-    auto makeGrid(int nx, int ny, int bs = 8){
+    auto makeGrid(Coord nx, Coord ny, int bs = 8){
         if constexpr(GK == Kind::CARTESIAN)
             return typename Traits<VS, GK>::type(nx, ny);
         if constexpr(GK == Kind::BLOCK)
@@ -31,7 +32,7 @@ namespace lbm::grid {
     }
 
     template <Kind GK, velocity::VelocitySet3D VS>
-    auto makeGrid(int nx, int ny, int nz, int bs = 8){
+    auto makeGrid(Coord nx, Coord ny, Coord nz, int bs = 8){
         if constexpr(GK == Kind::CARTESIAN)
             return typename Traits<VS, GK>::type(nx, ny, nz);
         if constexpr(GK == Kind::BLOCK)

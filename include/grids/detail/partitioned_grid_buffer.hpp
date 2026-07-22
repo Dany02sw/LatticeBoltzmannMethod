@@ -2,31 +2,32 @@
 
 #include <vector>
 
+#include <alias.hpp>
 #include <grids/detail/grid_buffer.hpp>
 
-namespace lbm::grid {
+namespace lbm::grid::detail {
     
-    template <int Q>
-    class PartitionedGridBuffer : public GridBuffer{
+    template <LatticeSize Q>
+    class PartitionedGridBuffer : public detail::GridBuffer{
 
         public:
-            explicit PartitionedGridBuffer(int buffer_size) : 
-                GridBuffer(buffer_size){}
+            explicit PartitionedGridBuffer(Index buffer_size) : 
+                detail::GridBuffer(buffer_size){}
 
-            double  f(int node_idx, int q) const { return this->f_[flatIndex(node_idx, q)]; }
-            double& f(int node_idx, int q)       { return this->f_[flatIndex(node_idx, q)]; }
+            Real  f(Index node_idx, PopIndex q) const noexcept { return this->f_[flatIndex(node_idx, q)]; }
+            Real& f(Index node_idx, PopIndex q)       noexcept { return this->f_[flatIndex(node_idx, q)]; }
 
-            double& f_new(int node_idx, int q)   { return this->f_new_[flatIndex(node_idx, q)]; }
+            Real& f_new(Index node_idx, PopIndex q)   noexcept { return this->f_new_[flatIndex(node_idx, q)]; }
 
-            const std::vector<int>& fluidNodes() const { return fluid_nodes; }
+            const std::vector<Index>& fluidNodes() const noexcept { return fluid_nodes; }
 
         protected:
-            std::vector<int> fluid_nodes;
+            std::vector<Index> fluid_nodes;
             // std::vector<int> solid_nodes;
             // std::vector<int> interface_nodes;
 
         private:
-            int flatIndex(int node_idx, int q) const { return node_idx*Q + q; }
+            constexpr Index flatIndex(Index node_idx, PopIndex q) const noexcept { return node_idx*Q + q; }
             
     };
 } // namespace lbm::grid
