@@ -19,12 +19,12 @@ namespace lbm::grid {
 
 
     template <Kind GK, velocity::VelocitySet1D VS>
-    auto makeGrid(Coord nx){
+    auto makeGrid(GridSize nx){
         return typename Traits<VS, GK>::type(nx);
     }
 
     template <Kind GK, velocity::VelocitySet2D VS>
-    auto makeGrid(Coord nx, Coord ny, int bs = 8){
+    auto makeGrid(GridSize nx, GridSize ny, GridSize bs = 8){
         if constexpr(GK == Kind::CARTESIAN)
             return typename Traits<VS, GK>::type(nx, ny);
         if constexpr(GK == Kind::BLOCK)
@@ -32,7 +32,7 @@ namespace lbm::grid {
     }
 
     template <Kind GK, velocity::VelocitySet3D VS>
-    auto makeGrid(Coord nx, Coord ny, Coord nz, int bs = 8){
+    auto makeGrid(GridSize nx, GridSize ny, GridSize nz, GridSize bs = 8){
         if constexpr(GK == Kind::CARTESIAN)
             return typename Traits<VS, GK>::type(nx, ny, nz);
         if constexpr(GK == Kind::BLOCK)

@@ -1,7 +1,7 @@
 #pragma once
 
-#include <grids/detail/cartesian_grid.hpp>
-#include <grids/detail/block_grid.hpp>
+#include <grids/models/cartesian_grid.hpp>
+#include <grids/models/block_grid.hpp>
 #include <grids/validation.hpp>
 #include <velocity/velocity.hpp>
 

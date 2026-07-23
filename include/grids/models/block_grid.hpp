@@ -19,14 +19,14 @@ namespace lbm::grid {
     template <velocity::VelocitySet2D VS>
     class BlockGrid<VS, 2> : public detail::PartitionedGridBuffer<VS::Q>{
         private:
-            const Coord nx_, bx_;
-            const Coord ny_, by_;
-            const Coord block_size, block_size_squared;
+            const GridSize nx_, bx_;
+            const GridSize ny_, by_;
+            const GridSize block_size, block_size_squared;
 
         public:
             static constexpr LatticeSize Q = VS::Q;
 
-            explicit BlockGrid(Coord nx, Coord ny, Coord bs = 8) :
+            explicit BlockGrid(GridSize nx, GridSize ny, GridSize bs = 8) :
                 detail::PartitionedGridBuffer<Q>(
                     ((nx + bs -1)/bs) * ((ny + bs - 1)/bs) * (bs*bs) * Q
                 ),
@@ -36,12 +36,12 @@ namespace lbm::grid {
                     rebuildIndexList();
                 }  // more memory allocation to cover cases where nx and ny are not multiple of bs and to cover therefore out of memory behaviours
 
-            Coord nx() const noexcept { return nx_; } 
-            Coord ny() const noexcept { return ny_; }
-            Coord bx() const noexcept { return bx_; }
-            Coord by() const noexcept { return by_; }
+            GridSize nx() const noexcept { return nx_; } 
+            GridSize ny() const noexcept { return ny_; }
+            GridSize bx() const noexcept { return bx_; }
+            GridSize by() const noexcept { return by_; }
 
-            Coord blockSize() const noexcept { return block_size; }
+            GridSize blockSize() const noexcept { return block_size; }
 
             Index nodeIndex(const Coords<2>& coords) const noexcept {
                 const Coord x = coords[0];
@@ -79,15 +79,15 @@ namespace lbm::grid {
     template <velocity::VelocitySet3D VS>
     class BlockGrid<VS, 3> : public detail::PartitionedGridBuffer<VS::Q>{
         private:
-            const Coord nx_, bx_;
-            const Coord ny_, by_;
-            const Coord nz_, bz_;
-            const Coord block_size, block_size_squared, block_size_cube;
+            const GridSize nx_, bx_;
+            const GridSize ny_, by_;
+            const GridSize nz_, bz_;
+            const GridSize block_size, block_size_squared, block_size_cube;
 
         public:
             static constexpr LatticeSize Q = VS::Q;
 
-            explicit BlockGrid(Coord nx, Coord ny, Coord nz, Coord bs = 8) :
+            explicit BlockGrid(GridSize nx, GridSize ny, GridSize nz, GridSize bs = 8) :
                 detail::PartitionedGridBuffer<Q>(
                     ((nx + bs - 1)/bs) * ((ny + bs - 1)/bs) * ((nz + bs - 1)/bs) * (bs*bs*bs) * Q
                 ), // allocates bx*by*bz*bs³*Q to cover non-multiple nx,ny,nz
@@ -98,14 +98,14 @@ namespace lbm::grid {
                     rebuildIndexList();
                 }  
 
-            Coord nx() const noexcept { return nx_; } 
-            Coord ny() const noexcept { return ny_; }
-            Coord nz() const noexcept { return nz_; }
-            Coord bx() const noexcept { return bx_; }
-            Coord by() const noexcept { return by_; }
-            Coord bz() const noexcept { return bz_; }
+            GridSize nx() const noexcept { return nx_; } 
+            GridSize ny() const noexcept { return ny_; }
+            GridSize nz() const noexcept { return nz_; }
+            GridSize bx() const noexcept { return bx_; }
+            GridSize by() const noexcept { return by_; }
+            GridSize bz() const noexcept { return bz_; }
 
-            Coord blockSize() const noexcept { return block_size; }
+            GridSize blockSize() const noexcept { return block_size; }
 
             Index nodeIndex(const Coords<3>& coords) const noexcept {
                 const Coord x = coords[0];

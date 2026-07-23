@@ -4,13 +4,14 @@
 
 #include <alias.hpp>
 #include <grids/validation.hpp>
+#include <grids/detail/compute_inner_nodes.hpp>
 
 namespace lbm::grid::detail {
 
     template <Grid1D G>
     std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
-        nodes.reserve(g.size());
+        nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)
             nodes.push_back(g.nodeIndex({x}));
         return nodes;
@@ -19,7 +20,7 @@ namespace lbm::grid::detail {
     template <Grid2D G>
     std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
-        nodes.reserve(g.size());
+        nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)
             for (Coord y = 1; y < g.ny() - 1; ++y)
                 nodes.push_back(g.nodeIndex({x, y}));
@@ -29,7 +30,7 @@ namespace lbm::grid::detail {
     template <Grid3D G>
     std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
-        nodes.reserve(g.size());
+        nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)
             for (Coord y = 1; y < g.ny() - 1; ++y)
                 for (Coord z = 1; z < g.nz() - 1; ++z)

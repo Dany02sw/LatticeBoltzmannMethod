@@ -6,8 +6,11 @@
 namespace lbm {
 
     using Index       = std::ptrdiff_t; // general index type (to use inside grid indexing for instance)
+    using BufferSize  = std::ptrdiff_t; // alias for a dimension of the general buffer(it can be used also for thetotal grid size if it is big)
+    using GridSize    = std::ptrdiff_t; // alias for a dimension of the spatial grid(it can be used either for one cartesian size or for the whole grid size)
+    using Coord       = std::ptrdiff_t; // alias for indexing of single coordinates x, y, z
+
     using Real        = double;         // real numbers (float, double, long double)
-    using Coord       = int;            // alias for indexing of single coordinates x, y, z
     using DirComp     = int;            // component of a discrete velocity direction (-1, 0, 1 for standard lattices)
     using PopIndex    = int;            // index over the Q populations/directions (d2q9 --> q = 0,...,8, d3q27 --> q = 0,...,26)
     using Dim         = int;            // alias for physical dimension (Dim = 1, 2, 3)
