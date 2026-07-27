@@ -13,7 +13,6 @@ namespace lbm::collision {
     class CollisionModel{
 
         public:
-            
             explicit CollisionModel(EQ eq_, OP op_) :
                 eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
 
@@ -33,7 +32,7 @@ namespace lbm::collision {
             template<grid::Grid G>
             moments::MacroState<VS::D> computeDensityAndVelocity(G& g, Index idx) const {
                 auto [rho, u_raw] = moments::computeMoments<VS>(g, idx);
-                return {rho, forcing_scheme.correctVelocity(u_raw, rho, idx)}; // modificare per correggere in place?
+                return {rho, forcing_scheme.correctVelocity(u_raw, rho, idx)};
             }
 
             Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {

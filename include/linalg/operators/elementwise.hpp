@@ -1,10 +1,11 @@
 #pragma once
 
-#include <linalg/detail/type_check.hpp>
-#include <linalg/detail/type_traits.hpp>
 #include <type_traits>
 #include <cstddef>
 #include <array>
+
+#include <linalg/detail/type_check.hpp>
+#include <linalg/detail/type_traits.hpp>
 
 namespace lbm::linalg {
     
@@ -85,6 +86,7 @@ namespace lbm::linalg {
             a[i] = static_cast<A>(a[i] + b[i]);
         return a;
     }
+    
 
     // --- in-place division by scalar ---
     template <std::size_t N, typename A, typename B>

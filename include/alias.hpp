@@ -9,6 +9,7 @@ namespace lbm {
     using BufferSize  = std::ptrdiff_t; // alias for a dimension of the general buffer(it can be used also for thetotal grid size if it is big)
     using GridSize    = std::ptrdiff_t; // alias for a dimension of the spatial grid(it can be used either for one cartesian size or for the whole grid size)
     using Coord       = std::ptrdiff_t; // alias for indexing of single coordinates x, y, z
+    using TimeIndex   = std::ptrdiff_t;
 
     using Real        = double;         // real numbers (float, double, long double)
     using DirComp     = int;            // component of a discrete velocity direction (-1, 0, 1 for standard lattices)

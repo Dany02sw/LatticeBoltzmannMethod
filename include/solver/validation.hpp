@@ -1,7 +1,6 @@
 #pragma once
 
-#include <concepts>
-
+#include <alias.hpp>
 #include <grids/grids.hpp>
 #include <velocity/validation.hpp>
 
@@ -15,7 +14,7 @@ namespace lbm::solver {
     ) && G::Q == VS::Q;
 
 
-    template <typename BCs, int D>
+    template <typename BCs, Dim D>
     concept DimensionAndBoundaryConditions = 
         requires { typename BCs::policies_tuple; } &&
         (std::tuple_size_v<typename BCs::policies_tuple> == 2*D);

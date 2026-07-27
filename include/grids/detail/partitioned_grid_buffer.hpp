@@ -11,7 +11,7 @@ namespace lbm::grid::detail {
     class PartitionedGridBuffer : public detail::GridBuffer{
 
         public:
-            explicit PartitionedGridBuffer(Index buffer_size) : 
+            explicit PartitionedGridBuffer(BufferSize buffer_size) : 
                 detail::GridBuffer(buffer_size){}
 
             Real  f(Index node_idx, PopIndex q) const noexcept { return this->f_[flatIndex(node_idx, q)]; }
