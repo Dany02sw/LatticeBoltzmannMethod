@@ -17,7 +17,7 @@ namespace lbm::grid::detail {
 
             void storeMacroState(Index node_idx, Real rho_node, const Field<D>& u_node) noexcept {
                 rho_grid[node_idx] = rho_node;
-                u_grid[node_idx]   = u_node; // serve l'assignment in linalg oppure una std::swap?
+                u_grid[node_idx]   = u_node;
             }
 
             const std::vector<Real>&     densityField()  const noexcept { return rho_grid; }

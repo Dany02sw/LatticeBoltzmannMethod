@@ -10,7 +10,7 @@ namespace lbm::convergence {
     concept ConvergenceCriterion =
         grid::Grid<G> &&
         requires(CC& cc, const G& g) {
-            { cc.hasConverged(g) } -> std::same_as<bool>;
+            { cc.isConverged(g) } -> std::same_as<bool>;
         };
 
 } // namespace lbm::convergence
