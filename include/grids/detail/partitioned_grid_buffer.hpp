@@ -27,7 +27,7 @@ namespace lbm::grid::detail {
             // std::vector<int> interface_nodes;
 
         private:
-            constexpr Index flatIndex(Index node_idx, PopIndex q) const noexcept { return node_idx*Q + q; }
+            static constexpr Index flatIndex(Index node_idx, PopIndex q) noexcept { return node_idx*Q + q; }
             
     };
 } // namespace lbm::grid::detail

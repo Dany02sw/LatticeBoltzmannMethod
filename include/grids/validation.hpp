@@ -11,7 +11,7 @@ namespace lbm::grid {
     template <typename G>
     concept Grid = requires(G& g, Index idx, PopIndex q){
         { g.swapBuffers() }            -> std::same_as<void>;
-        { g.size() }                   -> std::same_as<Index>;
+        { g.size() }                   -> std::same_as<BufferSize>;
         { g.rebuildIndexList() }       -> std::same_as<void>;
         { g.fluidNodes() }             -> std::same_as<const std::vector<Index>&>;
         { g.f(idx, q) }                -> std::same_as<Real&>;
@@ -46,11 +46,11 @@ namespace lbm::grid {
         Grid<G> &&
         requires(G& g, Coords<3>& coords, Index idx){
             { g.nx() }              -> std::same_as<GridSize>;
-            { g.ny() }              -> std::same_as<Index>;
-            { g.nz() }              -> std::same_as<Index>;
+            { g.ny() }              -> std::same_as<GridSize>;
+            { g.nz() }              -> std::same_as<GridSize>;
             { g.nodeIndex(coords) } -> std::same_as<Index>;
             { g.idxToCoords(idx) }  -> std::same_as<Coords<3>>;
-            { g.velocityField() }   -> std::same_as<const std::vector<Field<1>>&>;
+            { g.velocityField() }   -> std::same_as<const std::vector<Field<3>>&>;
         };
         
 } // namespace lbm::grid

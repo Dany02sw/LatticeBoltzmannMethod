@@ -13,7 +13,7 @@ namespace lbm::grid::detail {
             explicit GridBuffer(BufferSize size) : f_(size, Real(0)), f_new_(size, Real(0)) {}
 
         public:
-            Index size() const noexcept { return static_cast<BufferSize>(f_.size()); }
+            BufferSize size() const noexcept { return static_cast<BufferSize>(f_.size()); }
 
             void swapBuffers() noexcept { std::swap(f_, f_new_); }
     };

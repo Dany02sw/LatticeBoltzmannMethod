@@ -3,6 +3,7 @@
 #include <alias.hpp>
 #include <velocity/validation.hpp>
 #include <grids/detail/partitioned_grid_buffer.hpp>
+#include <grids/detail/macro_state_buffer.hpp>
 #include <grids/detail/grid_buffer.hpp>
 #include <grids/detail/compute_fluid_nodes.hpp>
 
@@ -12,7 +13,9 @@ namespace lbm::grid {
     class CartesianGrid;
 
     template <velocity::VelocitySet1D VS>
-    class CartesianGrid<VS, 1> : public detail::PartitionedGridBuffer<VS::Q>{
+    class CartesianGrid<VS, 1> :
+    public detail::PartitionedGridBuffer<VS::Q>,
+    public detail::MacroStateBuffer<VS::D>{
         private:
             const GridSize nx_;
 
@@ -21,6 +24,7 @@ namespace lbm::grid {
             
             explicit CartesianGrid(GridSize nx) :
                 detail::PartitionedGridBuffer<Q>(nx*Q),
+                detail::MacroStateBuffer<VS::D>(nx),
                 nx_{nx} {
                     rebuildIndexList();
                 }
@@ -33,7 +37,9 @@ namespace lbm::grid {
     };
 
     template <velocity::VelocitySet2D VS>
-    class CartesianGrid<VS, 2> : public detail::PartitionedGridBuffer<VS::Q>{
+    class CartesianGrid<VS, 2> :
+    public detail::PartitionedGridBuffer<VS::Q>,
+    public detail::MacroStateBuffer<VS::D>{
         private:
             const GridSize nx_;
             const GridSize ny_;
@@ -43,6 +49,7 @@ namespace lbm::grid {
 
             explicit CartesianGrid(GridSize nx, GridSize ny) :
                 detail::PartitionedGridBuffer<Q>(nx*ny*Q),
+                detail::MacroStateBuffer<VS::D>(nx*ny),
                 nx_{nx}, ny_{ny} {
                     rebuildIndexList();
                 }
@@ -62,7 +69,9 @@ namespace lbm::grid {
     };
 
     template <velocity::VelocitySet3D VS>
-    class CartesianGrid<VS, 3> : public detail::PartitionedGridBuffer<VS::Q>{
+    class CartesianGrid<VS, 3> :
+    public detail::PartitionedGridBuffer<VS::Q>,
+    public detail::MacroStateBuffer<VS::D>{
         private:
             const GridSize nx_;
             const GridSize ny_;
@@ -73,6 +82,7 @@ namespace lbm::grid {
 
             explicit CartesianGrid(GridSize nx, GridSize ny, GridSize nz) :
                 detail::PartitionedGridBuffer<Q>(nx*ny*nz*Q),
+                detail::MacroStateBuffer<VS::D>(nx*ny*nz),
                 nx_{nx}, ny_{ny}, nz_{nz} {
                     rebuildIndexList();
                 }

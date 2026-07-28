@@ -3,6 +3,7 @@
 #include <alias.hpp>
 #include <velocity/validation.hpp>
 #include <grids/detail/partitioned_grid_buffer.hpp>
+#include <grids/detail/macro_state_buffer.hpp>
 #include <grids/detail/compute_fluid_nodes.hpp>
 
 namespace lbm::grid {
@@ -17,19 +18,15 @@ namespace lbm::grid {
 
 
     template <velocity::VelocitySet2D VS>
-    class BlockGrid<VS, 2> : public detail::PartitionedGridBuffer<VS::Q>{
-        private:
-            const GridSize nx_, bx_;
-            const GridSize ny_, by_;
-            const GridSize block_size, block_size_squared;
-
+    class BlockGrid<VS, 2> :
+    public detail::PartitionedGridBuffer<VS::Q>,
+    public detail::MacroStateBuffer<VS::D> {
         public:
             static constexpr LatticeSize Q = VS::Q;
 
             explicit BlockGrid(GridSize nx, GridSize ny, GridSize bs = 8) :
-                detail::PartitionedGridBuffer<Q>(
-                    ((nx + bs -1)/bs) * ((ny + bs - 1)/bs) * (bs*bs) * Q
-                ),
+                detail::PartitionedGridBuffer<Q>(computeNumberOfNodes(nx, ny, bs) * Q),
+                detail::MacroStateBuffer<VS::D>(computeNumberOfNodes(nx, ny, bs)),
                 nx_{nx}, bx_{(nx + bs - 1)/bs},
                 ny_{ny}, by_{(ny + bs - 1)/bs},
                 block_size{bs}, block_size_squared{bs*bs}{
@@ -73,24 +70,28 @@ namespace lbm::grid {
                 };
             }
             void rebuildIndexList() { this->fluid_nodes = detail::computeFluidNodes(*this); }
+
+        private:
+            const GridSize nx_, bx_;
+            const GridSize ny_, by_;
+            const GridSize block_size, block_size_squared;
+
+            static constexpr BufferSize computeNumberOfNodes(GridSize nx, GridSize ny, GridSize bs) noexcept {
+                return ((nx + bs -1)/bs) * ((ny + bs - 1)/bs) * (bs*bs);
+            }
     };
 
 
     template <velocity::VelocitySet3D VS>
-    class BlockGrid<VS, 3> : public detail::PartitionedGridBuffer<VS::Q>{
-        private:
-            const GridSize nx_, bx_;
-            const GridSize ny_, by_;
-            const GridSize nz_, bz_;
-            const GridSize block_size, block_size_squared, block_size_cube;
-
+    class BlockGrid<VS, 3> :
+    public detail::PartitionedGridBuffer<VS::Q>,
+    public detail::MacroStateBuffer<VS::D> {
         public:
             static constexpr LatticeSize Q = VS::Q;
 
             explicit BlockGrid(GridSize nx, GridSize ny, GridSize nz, GridSize bs = 8) :
-                detail::PartitionedGridBuffer<Q>(
-                    ((nx + bs - 1)/bs) * ((ny + bs - 1)/bs) * ((nz + bs - 1)/bs) * (bs*bs*bs) * Q
-                ), // allocates bx*by*bz*bs³*Q to cover non-multiple nx,ny,nz
+                detail::PartitionedGridBuffer<Q>(computeNumberOfNodes(nx, ny, nz, bs)* Q), // allocates bx*by*bz*bs³*Q to cover non-multiple nx,ny,nz
+                detail::MacroStateBuffer<VS::D>(computeNumberOfNodes(nx, ny, nz, bs)),
                 nx_{nx}, bx_{(nx + bs - 1)/bs},
                 ny_{ny}, by_{(ny + bs - 1)/bs},
                 nz_{nz}, bz_{(nz + bs - 1)/bs},
@@ -144,6 +145,15 @@ namespace lbm::grid {
             }
             void rebuildIndexList() { this->fluid_nodes = detail::computeFluidNodes(*this); }
 
+        private:
+            const GridSize nx_, bx_;
+            const GridSize ny_, by_;
+            const GridSize nz_, bz_;
+            const GridSize block_size, block_size_squared, block_size_cube;
+
+            static constexpr BufferSize computeNumberOfNodes(GridSize nx, GridSize ny, GridSize nz, GridSize bs) noexcept {
+                return ((nx + bs - 1)/bs) * ((ny + bs - 1)/bs) * ((nz + bs - 1)/bs) * (bs*bs*bs);
+            }
     };
 
 } // namespace lbm::grid
