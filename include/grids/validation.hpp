@@ -17,6 +17,7 @@ namespace lbm::grid {
         { g.f(idx, q) }                -> std::same_as<Real&>;
         { std::as_const(g).f(idx, q) } -> std::same_as<Real>;
         { g.f_new(idx, q) }            -> std::same_as<Real&>;
+        { g.densityField() }           -> std::same_as<const std::vector<Real>&>;
     };
 
     template <typename G>
@@ -26,6 +27,7 @@ namespace lbm::grid {
             { g.nx() }              -> std::same_as<GridSize>;
             { g.nodeIndex(coords) } -> std::same_as<Index>;
             { g.idxToCoords(idx) }  -> std::same_as<Coords<1>>;
+            { g.velocityField() }   -> std::same_as<const std::vector<Field<1>>&>;
         };
 
     template <typename G>
@@ -36,6 +38,7 @@ namespace lbm::grid {
             { g.ny() }              -> std::same_as<GridSize>;
             { g.nodeIndex(coords) } -> std::same_as<Index>;
             { g.idxToCoords(idx) }  -> std::same_as<Coords<2>>;
+            { g.velocityField() }   -> std::same_as<const std::vector<Field<2>>&>;
         };
 
     template <typename G>
@@ -47,6 +50,7 @@ namespace lbm::grid {
             { g.nz() }              -> std::same_as<Index>;
             { g.nodeIndex(coords) } -> std::same_as<Index>;
             { g.idxToCoords(idx) }  -> std::same_as<Coords<3>>;
+            { g.velocityField() }   -> std::same_as<const std::vector<Field<1>>&>;
         };
         
 } // namespace lbm::grid

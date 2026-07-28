@@ -12,7 +12,9 @@ namespace lbm::grid::detail {
         public:
             explicit MacroStateBuffer(BufferSize number_of_nodes) noexcept { // inizializzazione invece che reserve?
                 rho_grid.reserve(number_of_nodes);
+                rho_grid.resize(number_of_nodes);
                 u_grid.reserve(number_of_nodes);
+                u_grid.resize(number_of_nodes);
             }
 
             void storeMacroState(Index node_idx, Real rho_node, const Field<D>& u_node) noexcept {

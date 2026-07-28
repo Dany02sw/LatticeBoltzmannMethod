@@ -30,4 +30,4 @@ namespace lbm::grid::detail {
             constexpr Index flatIndex(Index node_idx, PopIndex q) const noexcept { return node_idx*Q + q; }
             
     };
-} // namespace lbm::grid
+} // namespace lbm::grid::detail

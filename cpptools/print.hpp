@@ -4,7 +4,7 @@
 #include <iostream>
 #include <type_traits>
 
-namespace lbm::utils {
+namespace cpptls {
 
     namespace detail {
 
@@ -30,10 +30,10 @@ namespace lbm::utils {
     template <typename... Args>
     void print(Args&&... args) {
         static_assert((detail::is_streamable<Args>::value && ...),
-                    "lbm::utils::print: every argument must support operator<<(std::ostream&, T)");
+                    "cpptls::print: every argument must support operator<<(std::ostream&, T)");
         std::size_t i = 0;
         ((std::cout << args << (++i < sizeof...(Args) ? " " : "")), ...);
         std::cout << "\n";
     }
 
-} // namespace lbm::utils
+} // namespace cpptls

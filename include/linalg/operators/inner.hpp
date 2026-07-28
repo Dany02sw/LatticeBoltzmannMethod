@@ -1,7 +1,6 @@
 #pragma once
 
 #include <linalg/detail/type_check.hpp>
-#include <type_traits>
 #include <array>
 #include <cstddef>
 
