@@ -1,80 +1,50 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 project(LBM CXX)
 
-# ─── Language standard ────────────────────────────────────────────────────────
-set(CMAKE_CXX_STANDARD 23)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_CXX_EXTENSIONS OFF)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON) # <--- FOR clangd
+option(BUILD_TESTING    "Build test suite"      OFF)
+option(BUILD_BENCHMARKS "Build benchmark suite" OFF)
 
-# ─── Output directories ───────────────────────────────────────────────────────
-set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-
-# ─── Options ─────────────────────────────────────────────────────────────────
-option(USE_MPI    "Enable distributed parallelism via OpenMPI" OFF)
-option(USE_OPENMP "Enable shared-memory parallelism via OpenMP" OFF)
-
-# ─── Dependencies (found once, linked per-target below) ──────────────────────
-if(USE_MPI)
-    find_package(MPI REQUIRED COMPONENTS CXX)
-    message(STATUS "MPI enabled — ${MPI_CXX_COMPILER}")
+if(NOT DEFINED CPM_SOURCE_CACHE)
+    set(CPM_SOURCE_CACHE "${CMAKE_SOURCE_DIR}/lib" CACHE PATH
+        "Directory where CPM caches fetched dependency sources")
 endif()
 
-if(USE_OPENMP)
-    find_package(OpenMP REQUIRED COMPONENTS CXX)
-    message(STATUS "OpenMP enabled — version ${OpenMP_CXX_VERSION}")
+include(cmake/CPM.cmake)
+include(cmake/Dependencies.cmake)
+include(${CMAKE_SOURCE_DIR}/cmake/LbmUtilities.cmake)
+
+include(CommonSettings)
+include(CompilerFlags)
+include(Parallelism)
+include(Utilities)
+toolbox_setup_project()
+
+if(BUILD_TESTING)
+    enable_testing()
 endif()
 
-# ─── Simulations ────────────────────────────────────────────────────────────
-set(LBM_TESTS
-    # poiseuille_1d
-    poiseuille_2d
-    # poiseuille_3d
-    # lid_cavity
+# ─── Library ─────────────────────────────────────────────────────────────────
+add_library(lbm_core INTERFACE)
+
+target_include_directories(lbm_core INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
 )
 
-foreach(test_name ${LBM_TESTS})
-    add_executable(${test_name} simulations/${test_name}/main.cpp)
+target_link_libraries(lbm_core INTERFACE toolbox)
+toolbox_link_parallelism(lbm_core)
 
-    target_include_directories(${test_name} PRIVATE
-        ${CMAKE_SOURCE_DIR}/include
-    )
+if(BUILD_TESTING AND EXISTS ${CMAKE_SOURCE_DIR}/test/CMakeLists.txt)
+    list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+    include(Catch)
+    add_subdirectory(test)
+endif()
 
-    target_compile_features(${test_name} PRIVATE cxx_std_23)
+if(BUILD_BENCHMARKS AND EXISTS ${CMAKE_SOURCE_DIR}/benchmark/CMakeLists.txt)
+    add_subdirectory(benchmark)
+endif()
 
-    # ─── Compiler flags ────────────────────────────────────────────────────
-    target_compile_options(${test_name} PRIVATE -Wall -Wextra)
+if(EXISTS ${CMAKE_SOURCE_DIR}/simulations/CMakeLists.txt)
+    add_subdirectory(simulations)
+endif()
 
-    if(CMAKE_BUILD_TYPE STREQUAL "Release")
-        target_compile_options(${test_name} PRIVATE -O3 -march=native -ffast-math)
-    endif()
-
-    # ─── MPI ───────────────────────────────────────────────────────────────
-    if(USE_MPI)
-        target_link_libraries(${test_name} PRIVATE MPI::MPI_CXX)
-        target_compile_definitions(${test_name} PRIVATE USE_MPI)
-    endif()
-
-    # ─── OpenMP ────────────────────────────────────────────────────────────
-    if(USE_OPENMP)
-        target_link_libraries(${test_name} PRIVATE OpenMP::OpenMP_CXX)
-        target_compile_definitions(${test_name} PRIVATE USE_OPENMP)
-    endif()
-
-    # ─── params.json ───────────────────────────────────────────────────────
-    if(EXISTS ${CMAKE_SOURCE_DIR}/src/${test_name}/params.json)
-        configure_file(
-            ${CMAKE_SOURCE_DIR}/src/${test_name}/params.json
-            ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${test_name}_params.json
-            COPYONLY
-        )
-    endif()
-endforeach()
-
-# ─── Summary ─────────────────────────────────────────────────────────────────
-message(STATUS "Build type : ${CMAKE_BUILD_TYPE}")
-message(STATUS "MPI        : ${USE_MPI}")
-message(STATUS "OpenMP     : ${USE_OPENMP}")
-message(STATUS "Binaries   : ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+toolbox_print_summary()

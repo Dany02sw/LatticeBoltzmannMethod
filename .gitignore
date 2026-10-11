@@ -85,3 +85,6 @@ Testing/
 
 # mrt python tools
 *.egg-info/
+
+# external libraries
+lib/

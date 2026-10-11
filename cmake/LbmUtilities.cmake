@@ -1,0 +1,15 @@
+function(lbm_add target_name src_rel)
+    toolbox_add_executable(${target_name} simulations ${src_rel} lbm_core)
+endfunction()
+
+function(lbm_add_test target_name src_rel)
+    toolbox_add_test(${target_name} test ${src_rel} lbm_core)
+endfunction()
+
+function(lbm_add_google_benchmark target_name src_rel)
+    toolbox_add_google_benchmark(${target_name} benchmark ${src_rel} lbm_core)
+endfunction()
+
+function(lbm_add_simulation target_name)
+    toolbox_add_simulation(${target_name} lbm_core ${ARGN})
+endfunction()

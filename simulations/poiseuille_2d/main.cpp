@@ -1,4 +1,4 @@
-#include <core>
+#include <lbm/core.hpp>
 
 int main(){
 
