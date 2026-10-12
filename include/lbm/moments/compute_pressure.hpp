@@ -8,13 +8,13 @@
 namespace lbm::moments {
 
     template <velocity::VelocitySet VS>
-    constexpr Real computePressure(Real rho) noexcept {
+    [[nodiscard]] constexpr Real computePressure(Real rho) noexcept {
         return VS::CS2 * rho;
     }
 
     
     template <velocity::VelocitySet VS>
-    std::vector<Real> computePressureField(const std::vector<Real>& rho_grid) noexcept {
+    [[nodiscard]] std::vector<Real> computePressureField(const std::vector<Real>& rho_grid) noexcept {
         std::vector<Real> pressure_grid;
         pressure_grid.reserve(rho_grid.size());
         for(Index node_idx{}; node_idx < GridSize(rho_grid.size()); ++node_idx)

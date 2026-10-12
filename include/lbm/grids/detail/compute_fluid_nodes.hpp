@@ -9,7 +9,7 @@
 namespace lbm::grid::detail {
 
     template <Grid1D G>
-    std::vector<Index> computeFluidNodes(const G& g) {
+    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
         nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)
@@ -18,7 +18,7 @@ namespace lbm::grid::detail {
     }
 
     template <Grid2D G>
-    std::vector<Index> computeFluidNodes(const G& g) {
+    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
         nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)
@@ -28,7 +28,7 @@ namespace lbm::grid::detail {
     }
 
     template <Grid3D G>
-    std::vector<Index> computeFluidNodes(const G& g) {
+    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
         std::vector<Index> nodes;
         nodes.reserve(computeInnerNodes(g));
         for (Coord x = 1; x < g.nx() - 1; ++x)

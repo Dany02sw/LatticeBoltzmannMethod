@@ -1,8 +1,7 @@
 #pragma once
 
-#include <array>
-
 #include <lbm/types.hpp>
+#include <lbm/constants/constants.hpp>
 #include <lbm/velocity/detail/check.hpp>
 
 namespace lbm::velocity {
@@ -41,9 +40,9 @@ namespace lbm::velocity {
 
         static constexpr Dim         D   = 3;
         static constexpr LatticeSize Q   = 27;
-        static constexpr Real        CS2 = Real(1)/3;
+        static constexpr Real        CS2 = constants::cs2;
 
-        static constexpr std::array<Real, 27> weights = {
+        static constexpr WeightsSet<Q> weights = {
             W::rest,                                                // rest
             W::cartesian, W::cartesian, W::cartesian, W::cartesian, // cartesian +x,-x,+y,-y
             W::cartesian, W::cartesian,                             // cartesian +z,-z
@@ -53,35 +52,16 @@ namespace lbm::velocity {
             W::corner, W::corner, W::corner, W::corner,             // corners
             W::corner, W::corner, W::corner, W::corner              // corners
         };
-
-        static constexpr std::array<DirComp, 27> cx = {
-            0,                // rest
-            1, 0,-1, 0, 0, 0, // cartesian
-            1,-1,-1, 1,       // xy plane edges
-            1,-1,-1, 1,       // xz plane edges
-            0, 0, 0, 0,       // yz plane edges
-            1,-1,-1, 1,       // corners cz=+1
-            1,-1,-1, 1        // corners cz=-1
-        };
-        static constexpr std::array<DirComp, 27> cy = {
-            0,                // rest
-            0, 1, 0,-1, 0, 0, // cartesian
-            1, 1,-1,-1,       // xy plane edges
-            0, 0, 0, 0,       // zx plane edges
-            1,-1,-1, 1,       // yz plane edges
-            1, 1,-1,-1,       // corners cz=+1
-            1, 1,-1,-1        // corners cz=-1
-        };
-        static constexpr std::array<DirComp, 27> cz = {
-            0,                // rest
-            0, 0, 0, 0, 1,-1, // cartesian
-            0, 0, 0, 0,       // xy plane edges
-            1, 1,-1,-1,       // xz plane edges
-            1, 1,-1,-1,       // yz plane edges
-            1, 1, 1, 1,       // corners cz=+1
-            -1,-1,-1,-1       // corners cz=-1
-        };
-        static constexpr std::array<PopIndex, 27> opp = {
+        static constexpr DirectionSet<D, Q> directions = {{
+            { 0, 0, 0},
+            { 1, 0, 0}, { 0, 1, 0}, {-1, 0, 0}, { 0,-1, 0}, { 0, 0, 1}, { 0, 0,-1},
+            { 1, 1, 0}, {-1, 1, 0}, {-1,-1, 0}, { 1,-1, 0},
+            { 1, 0, 1}, {-1, 0, 1}, {-1, 0,-1}, { 1, 0,-1},
+            { 0, 1, 1}, { 0,-1, 1}, { 0,-1,-1}, { 0, 1,-1},
+            { 1, 1, 1}, {-1, 1, 1}, {-1,-1, 1}, { 1,-1, 1},
+            { 1, 1,-1}, {-1, 1,-1}, {-1,-1,-1}, { 1,-1,-1}
+        }};
+        static constexpr OppIndices<Q> opp = {
             0,
             3, 4, 1, 2, 6, 5, // cartesian 
             9,10, 7, 8,       // xy plane edges
@@ -91,9 +71,9 @@ namespace lbm::velocity {
             21,22,19,20       // corners cz=-1 -> cz=+1
         };
 
-        static_assert(detail::checkOpposite3D<Q>(cx, cy, cz, opp), "Error: opposite velocities do not match!");
-        static_assert(detail::checkWeightsBounds<Q>(weights),      "Error: weights out of bounds!");
-        static_assert(detail::checkWeightsSum<Q>(weights),         "Error: weights do not sum to 1.0!");
+        static_assert(detail::checkOpposite<D, Q>(directions, opp), "Error: opposite velocities do not match!");
+        static_assert(detail::checkWeightsBounds<Q>(weights),       "Error: weights out of bounds!");
+        static_assert(detail::checkWeightsSum<Q>(weights),          "Error: weights do not sum to 1.0!");
     };
 
 } // namespace lbm::velocity

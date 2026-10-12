@@ -1,8 +1,7 @@
 #pragma once
 
-#include <array>
-
 #include <lbm/types.hpp>
+#include <lbm/constants/constants.hpp>
 #include <lbm/velocity/detail/check.hpp>
 
 namespace lbm::velocity{
@@ -34,21 +33,23 @@ namespace lbm::velocity{
 
         static constexpr Dim         D   = 2;
         static constexpr LatticeSize Q   = 9;
-        static constexpr Real        CS2 = 1.0/3.0;
+        static constexpr Real        CS2 = constants::cs2;
 
-        static constexpr std::array<Real, 9> weights = {
+        static constexpr WeightsSet<Q> weights = {
             W::rest,
             W::cartesian, W::cartesian, W::cartesian, W::cartesian,
             W::corner,    W::corner,    W::corner,    W::corner
         };
+        static constexpr DirectionSet<D, Q> directions = {{
+            { 0, 0},
+            { 1, 0}, { 0, 1}, {-1, 0}, { 0,-1},
+            { 1, 1}, {-1, 1}, {-1,-1}, { 1,-1}
+        }};
+        static constexpr OppIndices<Q> opp = { 0, 3, 4, 1, 2, 7, 8, 5, 6 };
 
-        static constexpr std::array<DirComp, 9>  cx  = { 0, 1, 0,-1, 0, 1,-1,-1, 1 };
-        static constexpr std::array<DirComp, 9>  cy  = { 0, 0, 1, 0,-1, 1, 1,-1,-1 };
-        static constexpr std::array<PopIndex, 9> opp = { 0, 3, 4, 1, 2, 7, 8, 5, 6 };
-
-        static_assert(detail::checkOpposite2D<Q>(cx, cy, opp), "Error: opposite velocities do not match!");
-        static_assert(detail::checkWeightsBounds<Q>(weights),  "Error: weights out of bounds!");
-        static_assert(detail::checkWeightsSum<Q>(weights),     "Error: weights do not sum to 1.0!");
+        static_assert(detail::checkOpposite<D, Q>(directions, opp), "Error: opposite velocities do not match!");
+        static_assert(detail::checkWeightsBounds<Q>(weights),       "Error: weights out of bounds!");
+        static_assert(detail::checkWeightsSum<Q>(weights),          "Error: weights do not sum to 1.0!");
     };
 
 } // namespace lbm::velocity

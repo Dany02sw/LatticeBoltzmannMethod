@@ -8,8 +8,7 @@
 namespace lbm::grid::detail {
     
     template <LatticeSize Q>
-    class PartitionedGridBuffer : public detail::GridBuffer{
-
+    class PartitionedGridBuffer : public detail::GridBuffer {
         public:
             explicit PartitionedGridBuffer(BufferSize buffer_size) : 
                 detail::GridBuffer(buffer_size){}

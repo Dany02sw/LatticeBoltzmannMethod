@@ -1,7 +1,6 @@
 #pragma once
 
-#include <lbm/grids/models/cartesian_grid.hpp>
-#include <lbm/grids/models/block_grid.hpp>
+#include <lbm/grids/models/models.hpp>
 #include <lbm/grids/concepts.hpp>
 #include <lbm/velocity/velocity.hpp>
 
