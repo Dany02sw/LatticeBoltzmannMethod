@@ -1,7 +1,7 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/grids/grids.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
 
 namespace lbm::solver {

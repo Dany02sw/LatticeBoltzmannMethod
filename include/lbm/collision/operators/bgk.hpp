@@ -1,8 +1,8 @@
 #pragma once
 
-#include <alias.hpp>
-#include <grids/grids.hpp>
-#include <velocity/validation.hpp>
+#include <lbm/types.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/velocity/concepts.hpp>
 
 namespace lbm::collision {
 

@@ -5,7 +5,7 @@
 
 namespace lbm::grid {
 
-    template <velocity::VelocitySet VS, Dim D = VS::D>
-    class CartesianGrid;
+    // template <velocity::VelocitySet VS, Dim D = VS::D>
+    // class CartesianGrid;
 
 } // namespace lbm::grid

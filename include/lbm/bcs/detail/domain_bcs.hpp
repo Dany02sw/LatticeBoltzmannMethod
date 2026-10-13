@@ -5,7 +5,7 @@
 #include <lbm/bcs/detail/apply_sides_1d.hpp>
 #include <lbm/bcs/detail/apply_sides_2d.hpp>
 #include <lbm/bcs/detail/apply_sides_3d.hpp>
-#include <lbm/grids/grids.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs {
 

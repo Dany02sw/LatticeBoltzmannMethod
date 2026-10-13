@@ -2,8 +2,8 @@
 
 #include <concepts>
 
-#include <alias.hpp>
-#include <velocity/validation.hpp>
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
 
 namespace lbm::force {
     

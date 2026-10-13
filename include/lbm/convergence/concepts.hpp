@@ -2,7 +2,7 @@
 
 #include <concepts>
 
-#include <grids/validation.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::convergence {
 

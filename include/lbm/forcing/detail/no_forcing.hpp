@@ -1,21 +1,19 @@
 #pragma once
 
-#include <alias.hpp>
-#include <velocity/velocity.hpp>
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
 
 namespace lbm::force {
     
     template <velocity::VelocitySet VS>
     struct NoForcing{
-        
-        Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real/*rho*/, Index /*idx*/) const {
+        [[nodiscard]] static constexpr Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real/*rho*/, Index /*idx*/) {
             return u_raw;
         }
 
-        Populations<VS::Q> sourceTerm(const Field<VS::D>& /*u*/, Index /*idx*/) const {
-                return {};
-        }
-            
+        [[nodiscard]] static constexpr Populations<VS::Q> sourceTerm(const Field<VS::D>& /*u*/, Index /*idx*/) {
+            return {};
+        } 
     };
 
 } // namespace lbm::force

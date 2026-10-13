@@ -1,13 +1,13 @@
 #pragma once
 
-#include <alias.hpp>
-#include <velocity/velocity.hpp>
-#include <grids/grids.hpp>
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS>
-    struct PeriodicBC{
+    struct PeriodicBC {
         public:
 
             template <grid::Grid1D G>
@@ -40,7 +40,7 @@ namespace lbm::bcs {
             }
 
         private:
-            Coord oppositeTarget(Coord coord, DirComp c_q, Coord size) const {
+            [[nodiscard]] Coord oppositeTarget(Coord coord, DirComp c_q, Coord size) const {
                 return (coord + c_q + size)%size;
             }
             

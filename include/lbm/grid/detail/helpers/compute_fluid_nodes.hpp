@@ -3,8 +3,8 @@
 #include <vector>
 
 #include <lbm/types.hpp>
-#include <lbm/grids/concepts.hpp>
-#include <lbm/grids/detail/compute_inner_nodes.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/detail/helpers/compute_inner_nodes.hpp>
 
 namespace lbm::grid::detail {
 
@@ -37,5 +37,6 @@ namespace lbm::grid::detail {
                     nodes.push_back(g.nodeIndex({x, y, z}));
         return nodes;
     }
+
 
 } // namespace lbm::grid::detail

@@ -1,8 +1,8 @@
 #pragma once
 
-#include <alias.hpp>
-#include <grids/grids.hpp>
-#include <velocity/validation.hpp>
+#include <lbm/types.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/velocity/concepts.hpp>
 
 namespace lbm::collision {
 
@@ -14,9 +14,12 @@ namespace lbm::collision {
         };
 
 
-        [[nodiscard]]
-        constexpr SymAsymParts computeSymAndAsymParts(Real f, Real f_opp) noexcept {
-            return {Real(0.5)*(f + f_opp), Real(0.5)*(f - f_opp)};
+        [[nodiscard]] constexpr SymAsymParts computeSymAndAsymParts(Real f, Real f_opp) noexcept {
+            constexpr Real one_half = Real(0.5);
+            return {
+                .sym  = one_half * (f + f_opp),
+                .asym = one_half * (f - f_opp)
+            };
         }
 
     } // namespace detail      
@@ -24,7 +27,6 @@ namespace lbm::collision {
 
     template <velocity::VelocitySet VS>
     class TRTOperator{
-
         public: 
             explicit TRTOperator(Real omega_plus_) noexcept :
                 omega_plus{omega_plus_},
@@ -36,9 +38,7 @@ namespace lbm::collision {
 
             template <grid::Grid G>
             void apply(G& g, Index idx, const Populations<VS::Q>& f_eq) const noexcept {
-                
                 for(PopIndex q = 0; q < VS::Q; ++q){
-
                     const PopIndex q_opp = VS::opp[q];
 
                     const detail::SymAsymParts f_    = detail::computeSymAndAsymParts(g.f(idx, q), g.f(idx, q_opp));
@@ -51,7 +51,8 @@ namespace lbm::collision {
             }
 
         private: 
-            const Real omega_plus, omega_minus;
+            const Real omega_plus;
+            const Real omega_minus;
 
     };
     

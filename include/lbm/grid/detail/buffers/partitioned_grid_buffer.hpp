@@ -3,7 +3,7 @@
 #include <vector>
 
 #include <lbm/types.hpp>
-#include <lbm/grids/detail/grid_buffer.hpp>
+#include <lbm/grid/detail/buffers/grid_buffer.hpp>
 
 namespace lbm::grid::detail {
     

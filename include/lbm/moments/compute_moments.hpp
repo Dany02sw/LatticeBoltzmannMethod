@@ -3,7 +3,7 @@
 #include <lbm/types.hpp>
 #include <lbm/moments/macro_state.hpp>
 #include <lbm/linalg/linalg.hpp>
-#include <lbm/grids/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/utils.hpp>
 

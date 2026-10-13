@@ -3,7 +3,7 @@
 #include <concepts>
 
 #include <lbm/types.hpp>
-#include <lbm/grids/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs {
 

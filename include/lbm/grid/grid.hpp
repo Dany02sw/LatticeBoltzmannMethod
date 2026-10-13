@@ -1,7 +1,7 @@
 #pragma once
 
-#include <lbm/grids/models/models.hpp>
-#include <lbm/grids/concepts.hpp>
+#include <lbm/grid/models/models.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/velocity/velocity.hpp>
 
 namespace lbm::grid::detail {

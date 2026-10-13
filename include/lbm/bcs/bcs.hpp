@@ -1,18 +1,16 @@
 #pragma once
 
-#include <velocity/velocity.hpp>
-#include <grids/grids.hpp>
-#include <bcs/validation.hpp>
+#include <lbm/velocity/velocity.hpp>
+#include <lbm/grid/grid.hpp>
+#include <lbm/bcs/concepts.hpp>
 
-#include <bcs/policies/periodic.hpp>
-#include <bcs/policies/bounceback.hpp>
-// #include <bcs/policies/inamuro.hpp>
-// #include <bcs/policies/zou_he.hpp>
+#include <lbm/bcs/policies/periodic.hpp>
+#include <lbm/bcs/policies/bounceback.hpp>
 
 namespace lbm::bcs::detail {
 
     using VS1 = velocity::D1Q3;
-    using G1  = grid::CartesianGrid<VS1>;
+    using G1  = grid::CartesianGrid<VS1, VS1::D>;
 
     using VS2 = velocity::D2Q5;
     using G2  = grid::CartesianGrid<VS2>;

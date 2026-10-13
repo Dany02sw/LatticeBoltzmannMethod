@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grids/models/block_grid/block_grid_fwd.hpp>
+#include <lbm/grid/models/block_grid/block_grid_fwd.hpp>
 
 namespace lbm::grid {
 

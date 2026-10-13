@@ -1,13 +1,10 @@
 #pragma once
 
-#include <velocity/velocity.hpp>
-#include <grids/grids.hpp>
-#include <collision/validation.hpp>
+#include <lbm/velocity/velocity.hpp>
+#include <lbm/grid/grid.hpp>
+#include <lbm/collision/concepts.hpp>
 
-#include <collision/operators/bgk.hpp>
-#include <collision/operators/trt.hpp>
-// #include <collision/operators/mrt.hpp>
-// #include <collision/operators/regularized.hpp>
+#include <lbm/collision/operators/operators.hpp>
 
 namespace lbm::collision::detail {
 

@@ -1,19 +1,22 @@
 #pragma once
 
-#include <alias.hpp>
-#include <grids/grids.hpp>
-#include <velocity/validation.hpp>
-#include <moments/moments.hpp>
-#include <forcing/forcing.hpp>
+#include <lbm/types.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/moments/moments.hpp>
+#include <lbm/forcing/forcing.hpp>
 
 namespace lbm::collision {
 
-    template <velocity::VelocitySet VS, typename EQ, typename OP, 
-              typename FORCE = force::NoForcing<VS>>
+    template <
+        velocity::VelocitySet VS,
+        typename Eq,
+        typename Op, 
+        typename Force = force::NoForcing<VS>
+    >
     class CollisionModel{
-
         public:
-            explicit CollisionModel(EQ eq_, OP op_) :
+            explicit CollisionModel(Eq eq_, Op op_) :
                 eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
 
             template<grid::Grid G>
@@ -25,17 +28,17 @@ namespace lbm::collision {
             }
 
         private:
-            EQ    eq;
-            OP    collisional_operator;
-            FORCE forcing_scheme;
+            Eq    eq;
+            Op    collisional_operator;
+            Force forcing_scheme;
 
             template<grid::Grid G>
-            moments::MacroState<VS::D> computeDensityAndVelocity(G& g, Index idx) const {
+            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(G& g, Index idx) const {
                 auto [rho, u_raw] = moments::computeMoments<VS>(g, idx);
                 return {rho, forcing_scheme.correctVelocity(u_raw, rho, idx)};
             }
 
-            Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {
+            [[nodiscard]] Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {
                 Populations<VS::Q> f_eq;
                 eq.compute(ms.rho, ms.u, f_eq);
                 return f_eq;

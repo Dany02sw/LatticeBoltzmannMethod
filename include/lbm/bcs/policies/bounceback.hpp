@@ -1,8 +1,8 @@
 #pragma once
 
-#include <alias.hpp>
-#include <velocity/velocity.hpp>
-#include <grids/grids.hpp>
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs {
     

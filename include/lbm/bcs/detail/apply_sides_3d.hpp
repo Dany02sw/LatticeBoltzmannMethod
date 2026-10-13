@@ -1,7 +1,7 @@
 #pragma once
 
-#include <alias.hpp>
-#include <bcs/validation.hpp>
+#include <lbm/types.hpp>
+#include <lbm/bcs/concepts.hpp>
 
 namespace lbm::bcs {
     

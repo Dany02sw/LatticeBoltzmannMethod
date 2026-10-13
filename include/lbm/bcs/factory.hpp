@@ -11,17 +11,17 @@ namespace lbm::bcs {
     namespace detail {
         
         template <Dim D>
-        constexpr bool checkValidDimension(){
+        [[nodiscard]] constexpr bool checkValidDimension(){
             return ((D >= 1) && (D <= 3));
         }
 
         template <typename... Args>
-        constexpr std::size_t countVariadicTypes(){
+        [[nodiscard]] constexpr std::size_t countVariadicTypes(){
             return sizeof...(Args);
         }
 
         template <Dim D, typename... Args>
-        constexpr bool checkCoherence(){
+        [[nodiscard]] constexpr bool checkCoherence(){
             return checkValidDimension<D>() && (countVariadicTypes<Args...>() == 2*D);
         }
 
@@ -29,7 +29,7 @@ namespace lbm::bcs {
 
 
     template <Dim D, typename... Policies>
-    auto makeDomainBCs(Policies&&... policies){
+    [[nodiscard]] auto makeDomainBCs(Policies&&... policies){
         static_assert(
             detail::checkCoherence<D, Policies...>(),
             "ERROR: the number of boundary condition policies must be equal to 2*Dimension!"
@@ -42,7 +42,7 @@ namespace lbm::bcs {
 
 
     template <Dim D, typename... Policies>
-    auto makeDomainBCs(){
+    [[nodiscard]] auto makeDomainBCs(){
         return makeDomainBCs<D>(Policies{}...);
     }
 

@@ -32,7 +32,7 @@ namespace lbm::solver {
             template <convergence::ConvergenceCriterion<G> CC>
             void solve(TimeIndex timesteps){
                 for(TimeIndex t = 0; t < timesteps; ++t){
-                    utils::print("Time: ", t);
+                    toolbox::io::print("Time: ", t);
                     collisionStep();
                     streamingStep();
                     bcs.apply(grid);

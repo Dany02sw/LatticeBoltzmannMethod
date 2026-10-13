@@ -2,10 +2,10 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grids/detail/partitioned_grid_buffer.hpp>
-#include <lbm/grids/detail/macro_state_buffer.hpp>
-#include <lbm/grids/detail/compute_fluid_nodes.hpp>
-#include <lbm/grids/models/cartesian_grid/cartesian_grid_fwd.hpp>
+#include <lbm/grid/detail/partitioned_grid_buffer.hpp>
+#include <lbm/grid/detail/macro_state_buffer.hpp>
+#include <lbm/grid/detail/compute_fluid_nodes.hpp>
+#include <lbm/grid/models/cartesian_grid/cartesian_grid_fwd.hpp>
 
 namespace lbm::grid {
 

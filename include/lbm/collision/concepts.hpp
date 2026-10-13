@@ -2,17 +2,17 @@
 
 #include <concepts>
 
-#include <alias.hpp>
-#include <velocity/validation.hpp>
-#include <grids/grids.hpp>
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::collision {
     
-    template <typename OP, typename VS, typename G>
+    template <typename Op, typename VS, typename G>
     concept CollisionOperator = 
         velocity::VelocitySet<VS> && 
         grid::Grid<G>             &&
-        requires(OP op, G& g, Index idx, const Populations<VS::Q>& f_eq){
+        requires(Op op, G& g, Index idx, const Populations<VS::Q>& f_eq){
             { op.apply(g, idx, f_eq) } -> std::same_as<void>;
         };
         
