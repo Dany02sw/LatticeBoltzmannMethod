@@ -1,8 +1,10 @@
 #pragma once
 
+#include <span>
+
 #include <lbm/types.hpp>
-#include <lbm/grid/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
+#include <lbm/collision/detail/relax.hpp>
 
 namespace lbm::collision {
 
@@ -26,33 +28,50 @@ namespace lbm::collision {
 
 
     template <velocity::VelocitySet VS>
-    class TRTOperator{
+    class TRTOperator {
         public: 
-            explicit TRTOperator(Real omega_plus_) noexcept :
-                omega_plus{omega_plus_},
-                omega_minus{(Real(16) - Real(8)*omega_plus_)/(Real(8) - omega_plus_)} {}
+            explicit TRTOperator(Real omega_plus) noexcept :
+                omega_plus_{omega_plus},
+                omega_minus_{(sixteen - eight * omega_plus) / (eight - omega_plus)} {}
 
-            explicit TRTOperator(Real omega_plus_, Real omega_minus_) noexcept :
-                omega_plus{omega_plus_},
-                omega_minus{omega_minus_} {}
+            explicit TRTOperator(Real omega_plus, Real omega_minus) noexcept :
+                omega_plus_{omega_plus},
+                omega_minus_{omega_minus} {}
 
-            template <grid::Grid G>
-            void apply(G& g, Index idx, const Populations<VS::Q>& f_eq) const noexcept {
-                for(PopIndex q = 0; q < VS::Q; ++q){
+            void apply(
+                std::span<Real, VS::Q> f_new,
+                std::span<const Real, VS::Q> f,
+                const Populations<VS::Q>& f_eq
+            ) const noexcept {
+                for (PopIndex q = 0; q < VS::Q; ++q) {
                     const PopIndex q_opp = VS::opp[q];
+                    if (q < q_opp)
+                        continue;
 
-                    const detail::SymAsymParts f_    = detail::computeSymAndAsymParts(g.f(idx, q), g.f(idx, q_opp));
-                    const detail::SymAsymParts f_eq_ = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
+                    const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
+                    const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
 
-                    g.f_new(idx, q) = g.f(idx, q) 
-                                      - omega_plus*(f_.sym - f_eq_.sym)
-                                      - omega_minus*(f_.asym - f_eq_.asym);
+                    runCore(f_new[q], f_parts, f_eq_parts);
+                    if (q != q_opp)
+                        runCore(f_new[q_opp], f_parts, f_eq_parts);
                 }
             }
 
         private: 
-            const Real omega_plus;
-            const Real omega_minus;
+            const Real omega_plus_;
+            const Real omega_minus_;
+
+            inline static constexpr Real eight   = Real(8);
+            inline static constexpr Real sixteen = Real(16);
+
+            constexpr void runCore(
+                Real& f_new,
+                detail::SymAsymParts f_parts,
+                detail::SymAsymParts f_eq_parts
+            ) const noexcept {
+                using detail::relax;
+                f_new = relax(f_parts.sym, f_eq_parts.sym, omega_plus_) + relax(f_parts.asym, f_eq_parts.asym, omega_minus_);
+            }
 
     };
     

@@ -1,29 +1,74 @@
 #pragma once
 
-#include <lbm/velocity/velocity.hpp>
-#include <lbm/grid/grid.hpp>
-#include <lbm/collision/concepts.hpp>
+#include <lbm/types.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
+#include <lbm/equilibrium/equilibrium.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/moments/moments.hpp>
+#include <lbm/forcing/concepts.hpp>
 
-#include <lbm/collision/operators/operators.hpp>
+namespace lbm::collision {
 
-namespace lbm::collision::detail {
+    template <
+        velocity::VelocitySet VS,
+        equilibrium::EquilibriumPolicy EqPolicy,
+        typename Op, 
+        typename Force
+    >
+    class CollisionModel{
+        public:
+            explicit CollisionModel(EqPolicy eq_, Op op_) :
+                eq{std::move(eq_)}, collisional_operator{std::move(op_)} {}
 
-    using VS1 = velocity::D1Q3;
-    using G1  = grid::CartesianGrid<VS1>;
+            void collide(grid::PopulationsBuffer<VS::Q>& populations, Index idx){
+                const moments::MacroState<VS::D> macro_state = computeDensityAndVelocity(populations, idx);
+                const Populations<VS::Q>         f_eq        = computeEquilibriumDistribution(macro_state);
+                applyCollisionOperator(populations, idx, f_eq);
+                applySourceTerm(populations, macro_state, idx); 
+            }
 
-    using VS2 = velocity::D2Q5;
-    using G2  = grid::CartesianGrid<VS2>;
+        private:
+            equilibrium::Equilibrium<VS, EqPolicy> eq;
+            Op    collisional_operator;
+            Force forcing_scheme;
 
-    using VS3 = velocity::D3Q15;
-    using G3  = grid::BlockGrid<VS3>;
-    
-    static_assert(CollisionOperator<BGKOperator<VS1>, VS1, G1>);
-    static_assert(CollisionOperator<TRTOperator<VS1>, VS1, G1>);
+            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(
+                grid::PopulationsBuffer<VS::Q>& populations,
+                Index idx
+            ) const {
+                auto [rho, u_raw] = moments::computeMoments<VS>(populations, idx);
+                return {
+                    .rho = rho,
+                    .u   = forcing_scheme.correctVelocity(u_raw, rho, idx)
+                };
+            }
 
-    static_assert(CollisionOperator<BGKOperator<VS2>, VS2, G2>);
-    static_assert(CollisionOperator<TRTOperator<VS2>, VS2, G2>);
+            [[nodiscard]] Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const {
+                Populations<VS::Q> f_eq;
+                eq.compute(ms.rho, ms.u, f_eq);
+                return f_eq;
+            }
 
-    static_assert(CollisionOperator<BGKOperator<VS3>, VS3, G3>);
-    static_assert(CollisionOperator<TRTOperator<VS3>, VS3, G3>);
 
-} // namespace lbm::collision::detail
+            void applyCollisionOperator(
+                grid::PopulationsBuffer<VS::Q>& populations,
+                Index idx,
+                const Populations<VS::Q>& f_eq
+            ) const {
+                collisional_operator.apply(populations, idx, f_eq);
+            }
+
+
+            void applySourceTerm(
+                grid::PopulationsBuffer<VS::Q>& populations,
+                const moments::MacroState<VS::D>& ms,
+                Index idx
+            ) const {
+                const Populations<VS::Q> src = forcing_scheme.sourceTerm(ms.u, idx);
+                for(PopIndex q = 0; q < VS::Q; ++q)
+                    populations.f_new(idx, q) += src[q];
+            }
+
+    };
+
+} // namespace lbm::collision

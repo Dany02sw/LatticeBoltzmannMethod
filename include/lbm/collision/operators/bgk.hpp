@@ -1,26 +1,29 @@
 #pragma once
 
+#include <span>
+
 #include <lbm/types.hpp>
-#include <lbm/grid/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
+#include <lbm/collision/detail/relax.hpp>
 
 namespace lbm::collision {
 
     template <velocity::VelocitySet VS>
-    class BGKOperator{
-
+    class BGKOperator {
         public: 
-            explicit BGKOperator(Real omega_) noexcept : omega{omega_} {}
+            explicit BGKOperator(Real omega) noexcept : omega_{omega} {}
 
-            template <grid::Grid G>
-            void apply(G& g, Index idx, const Populations<VS::Q>& f_eq) const noexcept {
-                for(PopIndex q = 0; q < VS::Q; ++q)
-                    g.f_new(idx, q) = g.f(idx, q) + omega*(f_eq[q] - g.f(idx, q));
+            void apply(
+                std::span<Real, VS::Q> f_new,
+                std::span<const Real, VS::Q> f,
+                const Populations<VS::Q>& f_eq
+            ) const noexcept {
+                for (PopIndex q = 0; q < VS::Q; ++q)
+                    f_new[q] = detail::relax(f[q], f_eq[q], omega_);
             }
 
         private: 
-            const Real omega;
-
+            const Real omega_;
     };
     
 } // namespace lbm::collision

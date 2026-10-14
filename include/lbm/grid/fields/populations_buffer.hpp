@@ -20,6 +20,9 @@ namespace lbm::grid {
             [[nodiscard]] std::span<const Real, Q> f(Index node_idx) const noexcept {
                 return std::span<const Real, Q>(f_.data() + flatIndex(node_idx, PopIndex(0)), Q);
             }
+            [[nodiscard]] std::span<Real, Q> f_new(Index node_idx) noexcept {
+                return std::span<Real, Q>(f_new_.data() + flatIndex(node_idx, PopIndex(0)), Q);
+            }
 
             [[nodiscard]] Real& f_new(Index node_idx, PopIndex q)   noexcept { return f_new_[flatIndex(node_idx, q)]; }
 

@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/equilibrium/detail/equilibrium_constants.hpp>
+#include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/equilibrium/detail/equilibrium_input.hpp>
 
 namespace lbm::equilibrium {
@@ -10,17 +10,17 @@ namespace lbm::equilibrium {
     template <velocity::VelocitySet VS>
     class BGKPolicy {
         public:
-            [[nodiscard]] Real operator()(detail::NodalInput common, detail::PopulationInput loop) const noexcept {
-                return loop.w * common.rho * (
+            [[nodiscard]] Real operator()(detail::NodalInput nodal, detail::PopulationInput population) const noexcept {
+                return population.w * nodal.rho * (
                         k::one
-                        + (k::one_over_cs2 * loop.cu)
-                        + (k::one_over_two_times_cs4 * loop.cu * loop.cu)
-                        - (k::one_over_two_times_cs2 * common.u2)
+                        + (k::one_over_cs2 * population.cu)
+                        + (k::one_over_two_times_cs4 * population.cu * population.cu)
+                        - (k::one_over_two_times_cs2 * nodal.u2)
                     );
             }
 
         private:
-            using k = detail::EquilibriumConstants<VS>;
+            using k = velocity::HermiteConstants<VS>;
 
     };
 

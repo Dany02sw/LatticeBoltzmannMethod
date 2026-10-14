@@ -11,8 +11,8 @@
 namespace lbm::equilibrium {
 
     template <typename P>
-    concept EquilibriumPolicy = requires(const P& p, detail::NodalInput common, detail::PopulationInput loop) {
-        { p(common, loop) } -> std::same_as<Real>;
+    concept EquilibriumPolicy = requires(const P& p, detail::NodalInput nodal, detail::PopulationInput population) {
+        { p(nodal, population) } -> std::same_as<Real>;
     };
 
 
@@ -26,16 +26,16 @@ namespace lbm::equilibrium {
 
 
             void compute(Real rho, const Field<VS::D>& u, Populations<VS::Q>& f_eq) const noexcept {
-                const detail::NodalInput common{
+                const detail::NodalInput nodal {
                     .rho = rho,
                     .u2  = linalg::inner(u, u)
                 };
                 for(PopIndex q = 0; q < VS::Q; ++q){
-                    const detail::PopulationInput loop {
+                    const detail::PopulationInput population {
                         .w   = VS::weights[q],
                         .cu  = linalg::inner(VS::directions[q], u),
                     };
-                    f_eq[q] = policy_(common, loop);
+                    f_eq[q] = policy_(nodal, population);
                 }
             }
 
