@@ -2,12 +2,13 @@
 
 #include <cstddef>
 #include <array>
+#include <vector>
 
 namespace lbm {
 
     using Index       = std::ptrdiff_t; // general index type (to use inside grid indexing for instance)
-    using BufferSize  = std::ptrdiff_t; // alias for a dimension of the general buffer(it can be used also for thetotal grid size if it is big)
-    using GridSize    = std::ptrdiff_t; // alias for a dimension of the spatial grid(it can be used either for one cartesian size or for the whole grid size)
+    using BufferSize  = std::ptrdiff_t; // alias for a dimension of the general buffer(it can be used also for the total grid size if it is big)
+    using GridVolume  = std::ptrdiff_t; // alias for a dimension of the spatial grid(it can be used either for one cartesian size or for the whole grid size)
     using Coord       = std::ptrdiff_t; // alias for indexing of single coordinates x, y, z
     using TimeIndex   = std::ptrdiff_t; // alias for indexing time iterations inside the solver
     using IterIndex   = std::ptrdiff_t; // alias for indexing pseudo-time iterations inside the solver
@@ -26,5 +27,7 @@ namespace lbm {
     template <Dim D, LatticeSize Q> using DirectionSet = std::array<Direction<D>, Q>;
     template <LatticeSize Q>        using WeightsSet   = std::array<Real,         Q>;
     template <LatticeSize Q>        using OppIndices   = std::array<PopIndex,     Q>;
+
+    template <typename T> using GridBuffer = std::vector<T>;
 
 } // namespace lbm

@@ -3,7 +3,6 @@
 #include <lbm/types.hpp>
 #include <lbm/linalg/linalg.hpp>
 #include <lbm/forcing/concepts.hpp>
-#include <lbm/velocity/utils.hpp>
 
 namespace lbm::force {
 
@@ -28,7 +27,7 @@ namespace lbm::force {
                 Populations<VS::Q> source_term;
 
                 for(PopIndex q = 0; q < VS::Q; ++q){
-                    const Direction<VS::D> cq         = velocity::velocityVector<VS>(q);
+                    const Direction<VS::D> cq         = VS::directions[q];
                     const Real             cq_times_u = linalg::inner(cq, u);
                     const Field<VS::D>     cq_minus_u = cq - u;
                     source_term[q] = one_minus_omega_half * VS::weights[q] * linalg::inner(

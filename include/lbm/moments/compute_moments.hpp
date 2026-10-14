@@ -2,34 +2,34 @@
 
 #include <lbm/types.hpp>
 #include <lbm/moments/macro_state.hpp>
-#include <lbm/linalg/linalg.hpp>
-#include <lbm/grid/concepts.hpp>
+#include <lbm/linalg/operators/elementwise/elementwise.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/velocity/utils.hpp>
 
 namespace lbm::moments {
 
-    template <velocity::VelocitySet VS, grid::Grid G>
-    [[nodiscard]] MacroState<VS::D> computeMoments(const G& g, Index idx) {
-
+    template <velocity::VelocitySet VS>
+    [[nodiscard]] MacroState<VS::D> computeMoments(const grid::PopulationsBuffer<VS::Q>& populations, Index idx) noexcept {
         using linalg::operator+=;
         using linalg::operator*;
         using linalg::operator/=;
         
-        Real rho{};
+        Real rho = 0;
         Field<VS::D> u{};
 
         for (PopIndex q = 0; q < VS::Q; ++q) {
-            const Direction<VS::D> cq = velocity::velocityVector<VS>(q);
-            const Real             fq = g.f(idx, q);
+            const Direction<VS::D> c_q = VS::directions[q];
+            const Real             f_q = populations.f(idx, q);
 
-            rho += fq;
-            u   += fq*cq;
+            rho += f_q;
+            u   += f_q * c_q;
         }
-
         u /= rho;
 
-        return {rho, u};
+        return {
+            .rho = rho,
+            .u = u
+        };
     }
 
 } // namespace lbm::moments

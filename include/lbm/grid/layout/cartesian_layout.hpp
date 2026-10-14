@@ -31,11 +31,11 @@ namespace lbm::grid {
 
             
             [[nodiscard]] const Coords<D>& sizes()      const noexcept { return sizes_; }
-            [[nodiscard]]       GridSize   gridVolume() const noexcept { return grid_volume_; }
+            [[nodiscard]]       GridVolume gridVolume() const noexcept { return grid_volume_; }
 
         private:
-            const Coords<D> sizes_;
-            const GridSize  grid_volume_;
+            const Coords<D>  sizes_;
+            const GridVolume grid_volume_;
 
     };
 

@@ -1,0 +1,30 @@
+#pragma once
+
+#include <lbm/types.hpp>
+#include <lbm/moments/moments.hpp>
+
+namespace lbm::grid {
+
+    template <Dim D>
+    class MacroStateBuffer {
+        public:
+            explicit MacroStateBuffer(GridVolume grid_volume) {
+                rho_grid_.resize(grid_volume);
+                u_grid_.resize(grid_volume);
+            }
+
+            void storeMacroState(Index node_idx, Real rho_node, const Field<D>& u_node) noexcept {
+                rho_grid_[node_idx] = rho_node;
+                u_grid_[node_idx]   = u_node;
+            }
+
+            [[nodiscard]] const GridBuffer<Real>&     densityField()  const noexcept { return rho_grid_; }
+            [[nodiscard]] const GridBuffer<Field<D>>& velocityField() const noexcept { return u_grid_; }
+
+        private:
+            GridBuffer<Real>     rho_grid_;
+            GridBuffer<Field<D>> u_grid_;
+
+    };
+
+} // namespace lbm::grid

@@ -34,9 +34,9 @@ namespace lbm::grid {
             }
 
             [[nodiscard]] Coords<D> idxToCoords(Index idx) const noexcept {
-                const GridSize local_volume = local_layout_.gridVolume();
-                const Index block_idx = idx / local_volume;
-                const Index local_idx = idx % local_volume;
+                const GridVolume local_volume = local_layout_.gridVolume();
+                const Index      block_idx    = idx / local_volume;
+                const Index      local_idx    = idx % local_volume;
 
                 const Coords<D> block_coords = blocks_layout_.idxToCoords(block_idx);
                 const Coords<D> local_coords = local_layout_.idxToCoords(local_idx);
@@ -47,13 +47,13 @@ namespace lbm::grid {
             }
             
             [[nodiscard]] const Coords<D>& sizes()      const noexcept { return sizes_; }
-            [[nodiscard]]       GridSize   gridVolume() const noexcept { return grid_volume_; }
+            [[nodiscard]]       GridVolume gridVolume() const noexcept { return grid_volume_; }
 
         private:
             const CartesianLayout<D> blocks_layout_;
             const CartesianLayout<D> local_layout_;
             const Coords<D>          sizes_;
-            const GridSize           grid_volume_;
+            const GridVolume         grid_volume_;
 
 
             [[nodiscard]] static constexpr Coords<D> computeSizes(

@@ -1,16 +1,36 @@
 #pragma once
 
-#include <lbm/grid/models/models.hpp>
-#include <lbm/grid/concepts.hpp>
-#include <lbm/velocity/velocity.hpp>
+#include <lbm/types.hpp>
+#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/fields/fields.hpp>
+#include <lbm/velocity/concepts.hpp>
 
-namespace lbm::grid::detail {
-    
-    static_assert(Grid1D<CartesianGrid<velocity::D1Q3>>);
-    static_assert(Grid2D<CartesianGrid<velocity::D2Q9>>);
-    static_assert(Grid3D<CartesianGrid<velocity::D3Q19>>);
+namespace lbm::grid {
 
-    static_assert(Grid2D<BlockGrid<velocity::D2Q5>>);
-    static_assert(Grid3D<BlockGrid<velocity::D3Q27>>);
+    template <velocity::VelocitySet VS, typename L>
+        requires Layout<L, VS::D>
+    class Grid {
+        public:
+            template <typename... Args>
+            explicit Grid(Args&&... args) :
+                layout_{std::forward<Args>(args)...},
+                populations_{layout_.gridVolume()},
+                macro_state_{layout_.gridVolume()} {}
 
-} // namespace lbm::grid::detail
+            [[nodiscard]] const L& layout() const noexcept { return layout_; }
+
+            [[nodiscard]] const PopulationsBuffer<VS::Q>& populations() const noexcept { return populations_; }
+            [[nodiscard]]       PopulationsBuffer<VS::Q>& populations()       noexcept { return populations_; }
+
+            [[nodiscard]] const MacroStateBuffer<VS::D>& macroState() const noexcept { return macro_state_; }
+            [[nodiscard]]       MacroStateBuffer<VS::D>& macroState()       noexcept { return macro_state_; }
+
+
+        private:
+            L layout_;
+            PopulationsBuffer<VS::Q> populations_;
+            MacroStateBuffer<VS::D>  macro_state_;
+
+    };
+
+} // namespace lbm::grid  
