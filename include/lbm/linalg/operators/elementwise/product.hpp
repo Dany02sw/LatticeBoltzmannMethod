@@ -5,6 +5,7 @@
 #include <array>
 
 #include <lbm/linalg/detail/type_check.hpp>
+
 namespace lbm::linalg {
     
     template<std::size_t N, typename A, typename B>

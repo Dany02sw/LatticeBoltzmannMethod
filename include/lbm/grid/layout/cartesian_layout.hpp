@@ -20,8 +20,8 @@ namespace lbm::grid {
                 return idx;
             }
 
-            [[nodiscard]] Coords<D> idxToCoords(const Index idx) const noexcept {
-                Coords<D> c{};
+            [[nodiscard]] Coords<D> idxToCoords(Index idx) const noexcept {
+                Coords<D> c;
                 for (Dim d = D - 1; d >= 0; --d) {
                     c[d] = idx % sizes_[d];
                     idx /= sizes_[d];

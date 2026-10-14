@@ -12,11 +12,11 @@ namespace lbm::grid {
     template <Dim D>
     class BlockLayout {
         public:
-            explicit BlockLayout(Coords<D> blocks, Coords<D> block_sizes) :
+            explicit BlockLayout(Coords<D> blocks, Coords<D> block_sizes) noexcept :
                 blocks_layout_{std::move(blocks)},
                 local_layout_{std::move(block_sizes)},
                 sizes_{computeSizes(blocks_layout_, local_layout_)},
-                grid_size_{blocks_layout_.gridSize() * local_layout_.gridSize()} {}
+                grid_volume_{blocks_layout_.gridVolume() * local_layout_.gridVolume()} {}
 
             [[nodiscard]] Index nodeIndex(const Coords<D>& coords) const noexcept {
                 const Coords<D>& local_sizes = local_layout_.sizes();
@@ -33,7 +33,7 @@ namespace lbm::grid {
                 return block_idx * local_layout_.gridVolume() + local_idx;
             }
 
-            [[nodiscard]] Coords<D> idxToCoords(const Index idx) const noexcept {
+            [[nodiscard]] Coords<D> idxToCoords(Index idx) const noexcept {
                 const GridSize local_volume = local_layout_.gridVolume();
                 const Index block_idx = idx / local_volume;
                 const Index local_idx = idx % local_volume;
@@ -43,17 +43,17 @@ namespace lbm::grid {
 
                 using linalg::operator+;
                 using linalg::operator*;
-                return block_coords * sizes_ + local_coords;
+                return block_coords * local_layout_.sizes() + local_coords;
             }
             
-            [[nodiscard]] const Coords<D>& sizes()    const noexcept { return sizes_; }
-            [[nodiscard]]       GridSize   gridSize() const noexcept { return grid_size_; }
+            [[nodiscard]] const Coords<D>& sizes()      const noexcept { return sizes_; }
+            [[nodiscard]]       GridSize   gridVolume() const noexcept { return grid_volume_; }
 
         private:
             const CartesianLayout<D> blocks_layout_;
             const CartesianLayout<D> local_layout_;
             const Coords<D>          sizes_;
-            const GridSize           grid_size_;
+            const GridSize           grid_volume_;
 
 
             [[nodiscard]] static constexpr Coords<D> computeSizes(
