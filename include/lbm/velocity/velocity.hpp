@@ -1,7 +1,6 @@
 #pragma once
 
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/velocity/utils.hpp>
 #include <lbm/velocity/sets/d1q3.hpp>
 #include <lbm/velocity/sets/d2q5.hpp>
 #include <lbm/velocity/sets/d2q9.hpp>

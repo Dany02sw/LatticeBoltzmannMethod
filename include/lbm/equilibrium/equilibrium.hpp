@@ -1,23 +1,47 @@
 #pragma once
 
-#include <velocity/velocity.hpp>
-#include <equilibrium/validation.hpp>
-#include <equilibrium/models/bgk.hpp>
-#include <equilibrium/models/incompressible.hpp>
+#include <concepts>
+#include <type_traits>
 
-namespace lbm::equilibrium::detail {
+#include <lbm/types.hpp>
+#include <lbm/linalg/operators/inner.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/equilibrium/detail/equilibrium_input.hpp>
 
-    using VS1 = velocity::D1Q3;
-    using VS2 = velocity::D2Q9;
-    using VS3 = velocity::D3Q19;
+namespace lbm::equilibrium {
 
-    static_assert(EquilibriumModel<BGKEquilibrium<VS1>, VS1>);
-    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS1>, VS1>);
+    template <typename P>
+    concept EquilibriumPolicy = requires(const P& p, detail::NodalInput common, detail::PopulationInput loop) {
+        { p(common, loop) } -> std::same_as<Real>;
+    };
 
-    static_assert(EquilibriumModel<BGKEquilibrium<VS2>, VS2>);
-    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS2>, VS2>);
 
-    static_assert(EquilibriumModel<BGKEquilibrium<VS3>, VS3>);
-    static_assert(EquilibriumModel<IncompressibleEquilibrium<VS3>, VS3>);
+    template <velocity::VelocitySet VS, EquilibriumPolicy Policy>
+    class Equilibrium {
+        public:
+            template <typename... Args>
+                requires (!std::same_as<std::remove_cvref_t<Args>, Equilibrium> && ...)
+            explicit Equilibrium(Args&&... args) noexcept :
+                policy_(std::forward<Args>(args)...) {}
+
+
+            void compute(Real rho, const Field<VS::D>& u, Populations<VS::Q>& f_eq) const noexcept {
+                const detail::NodalInput common{
+                    .rho = rho,
+                    .u2  = linalg::inner(u, u)
+                };
+                for(PopIndex q = 0; q < VS::Q; ++q){
+                    const detail::PopulationInput loop {
+                        .w   = VS::weights[q],
+                        .cu  = linalg::inner(VS::directions[q], u),
+                    };
+                    f_eq[q] = policy_(common, loop);
+                }
+            }
+
+        private:
+            Policy policy_;
+                  
+    };
 
 } // namespace lbm::equilibrium
