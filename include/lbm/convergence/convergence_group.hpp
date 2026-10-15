@@ -4,7 +4,6 @@
 #include <tuple>
 
 #include <lbm/types.hpp>
-#include <lbm/grid/concepts.hpp>
 
 namespace lbm::convergence {
 
@@ -16,7 +15,6 @@ namespace lbm::convergence {
             explicit ConvergenceGroup(Criteria... criteria_) noexcept :
                 criteria{std::move(criteria_)...} {}
 
-            template <grid::Grid G>
             [[nodiscard]] bool checkConvergence(const G& g, IterIndex current_iteration) {
                 return std::apply(
                     [this, &g, current_iteration](auto&... c) {
@@ -29,7 +27,7 @@ namespace lbm::convergence {
         private:
             std::tuple<Criteria...> criteria;
 
-            template <grid::Grid G, typename... C>
+            template <typename... C>
             [[nodiscard]] bool applyVariadicCheck(const G& g, IterIndex current_iteration, C&... c) {
                 if constexpr (Mode == CombineMode::All)
                     return (c.isConverged(g, current_iteration) && ...);

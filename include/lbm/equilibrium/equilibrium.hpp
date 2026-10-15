@@ -1,20 +1,14 @@
 #pragma once
 
-#include <concepts>
 #include <type_traits>
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 #include <lbm/velocity/concepts.hpp>
+#include <lbm/equilibrium/concepts.hpp>
 #include <lbm/equilibrium/detail/equilibrium_input.hpp>
 
 namespace lbm::equilibrium {
-
-    template <typename P>
-    concept EquilibriumPolicy = requires(const P& p, detail::NodalInput nodal, detail::PopulationInput population) {
-        { p(nodal, population) } -> std::same_as<Real>;
-    };
-
 
     template <velocity::VelocitySet VS, EquilibriumPolicy Policy>
     class Equilibrium {

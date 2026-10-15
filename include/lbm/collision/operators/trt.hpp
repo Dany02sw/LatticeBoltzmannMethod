@@ -4,7 +4,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/collision/detail/relax.hpp>
+#include <lbm/collision/operators/detail/relax.hpp>
 
 namespace lbm::collision {
 

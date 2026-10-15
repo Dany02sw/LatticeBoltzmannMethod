@@ -15,7 +15,7 @@ namespace lbm::force {
             return u_raw;
         }
 
-        [[nodiscard]] static constexpr Populations<VS::Q> sourceTerm(
+        [[nodiscard]] static constexpr Populations<VS::Q> computeSourceTerm(
             const Field<VS::D>& /*u*/,
             Index /*idx*/
         ) noexcept {

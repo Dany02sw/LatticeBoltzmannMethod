@@ -12,7 +12,7 @@ namespace lbm::force {
         velocity::VelocitySet<VS> &&
         requires(const F& force, const Field<VS::D>& u, Real rho, Index idx){
             { force.correctVelocity(u, rho, idx) } -> std::same_as<Field<VS::D>>;
-            { force.computeSource(u, idx)        } -> std::same_as<Populations<VS::Q>>;
+            { force.computeSourceTerm(u, idx)    } -> std::same_as<Populations<VS::Q>>;
         };
 
 } // namespace lbm::force

@@ -11,9 +11,8 @@ namespace lbm::grid {
         requires Layout<L, VS::D>
     class Grid {
         public:
-            template <typename... Args>
-            explicit Grid(Args&&... args) :
-                layout_{std::forward<Args>(args)...},
+            explicit Grid(L layout) :
+                layout_{std::move(layout)},
                 populations_{layout_.gridVolume()},
                 macro_state_{layout_.gridVolume()} {}
 

@@ -4,7 +4,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/linalg.hpp>
-#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
 #include <lbm/velocity/concepts.hpp>
 
 namespace lbm::convergence {
@@ -26,8 +26,10 @@ namespace lbm::convergence {
             VelocityNorm(Real tol_) noexcept :
                 tol{tol_} {}
 
-            template <grid::Grid G>
-            [[nodiscard]] bool isConverged(const G& g, IterIndex current_iteration) const noexcept {
+            [[nodiscard]] bool isConverged(
+                const grid::PopulationsBuffer<VS::Q>& g,
+                IterIndex current_iteration
+            ) const noexcept {
                 /*TODO*/
             }
 

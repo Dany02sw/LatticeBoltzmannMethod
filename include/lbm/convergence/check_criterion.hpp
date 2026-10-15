@@ -4,7 +4,8 @@
 
 #include <lbm/types.hpp>
 #include <lbm/convergence/concepts.hpp>
-#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
+#include <lbm/grid/grid.hpp>
 
 namespace lbm::convergence {
 
@@ -15,8 +16,8 @@ namespace lbm::convergence {
                 criterion{std::move(c)},
                 check_every{check_every_} {}
 
-            template <grid::Grid G>
-            [[nodiscard]] bool check(const G& g, IterIndex current_iteration) noexcept {
+                
+            [[nodiscard]] bool check(const grid::Grid& g, IterIndex current_iteration) noexcept {
                 if (current_iteration % check_every == 0)
                     last_check = criterion.isConverged(g);
                 return last_check;

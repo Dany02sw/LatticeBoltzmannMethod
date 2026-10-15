@@ -39,7 +39,7 @@ namespace lbm::force {
                 return u_raw + correction_term;
             }
 
-            [[nodiscard]] Populations<VS::Q> computeSource(const Field<VS::D>& u, Index idx) const {
+            [[nodiscard]] Populations<VS::Q> computeSourceTerm(const Field<VS::D>& u, Index idx) const {
                 const Field<VS::D> f_idx = force_(idx);
                 Populations<VS::Q> source_term;
 
