@@ -2,46 +2,38 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/grid.hpp>
+#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/linalg/operators/elementwise/sum.hpp>
+#include <lbm/linalg/operators/elementwise/mod.hpp>
 
 namespace lbm::bcs {
     
-    template <velocity::VelocitySet VS>
-    struct PeriodicBC {
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
+    class PeriodicBC {
         public:
-
-            template <grid::Grid1D G>
-            void apply(G& g, Coord x) const{
+            explicit PeriodicBC(grid::Grid<VS, L>& grid) noexcept :
+                grid_{grid} {}
+                
+            void apply(const Coords<VS::D>& coords) const noexcept {
+                const Index node_idx = grid_.layout().nodeIndex(coords);
                 for(PopIndex q = 0; q < VS::Q; ++q){
-                    const Coord tx = oppositeTarget(x, VS::cx[q], g.nx());
-                    g.f_new(x, q) = g.f(g.nodeIndex({tx}), q);
-                }
-            }
-            
-            template <grid::Grid2D G>
-            void apply(G& g, Coord x, Coord y) const{
-                const Index node_idx = g.nodeIndex({x, y});
-                for(PopIndex q = 0; q < VS::Q; ++q){
-                    const Coord tx = oppositeTarget(x, VS::cx[q], g.nx());
-                    const Coord ty = oppositeTarget(y, VS::cy[q], g.ny());
-                    g.f_new(node_idx, q) = g.f(g.nodeIndex({tx, ty}), q);
-                }
-            }
-
-            template <grid::Grid3D G>
-            void apply(G& g, Coord x, Coord y, Coord z) const{
-                const Index node_idx = g.nodeIndex({x, y, z});
-                for(PopIndex q = 0; q < VS::Q; ++q){
-                    const Coord tx = oppositeTarget(x, VS::cx[q], g.nx());
-                    const Coord ty = oppositeTarget(y, VS::cy[q], g.ny());
-                    const Coord tz = oppositeTarget(z, VS::cz[q], g.nz());
-                    g.f_new(node_idx, q) = g.f(g.nodeIndex({tx, ty, tz}), q);
+                    const Coords<VS::D> target     = oppositeTarget(coords, VS::directions[q], grid_.layout().sizes());
+                    const Index         target_idx = grid_.layout().nodeIndex(target);
+                    grid_.populations().f_new(node_idx, q) = grid_.populations().f(target_idx, q);
                 }
             }
 
         private:
-            [[nodiscard]] Coord oppositeTarget(Coord coord, DirComp c_q, Coord size) const {
-                return (coord + c_q + size)%size;
+            grid::Grid<VS, L>& grid_;
+            
+            [[nodiscard]] Coord oppositeTarget(
+                const Coords<VS::D>& coords,
+                const Direction<VS::D>& c_q,
+                const Coords<VS::D>& sizes
+            ) const {
+                using linalg::operator+;
+                return (coords + c_q + sizes) % sizes;
             }
             
     };

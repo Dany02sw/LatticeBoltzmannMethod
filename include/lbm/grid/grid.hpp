@@ -7,8 +7,7 @@
 
 namespace lbm::grid {
 
-    template <velocity::VelocitySet VS, typename L>
-        requires Layout<L, VS::D>
+    template <velocity::VelocitySet VS, Layout<VS::D> L>
     class Grid {
         public:
             explicit Grid(L layout) :

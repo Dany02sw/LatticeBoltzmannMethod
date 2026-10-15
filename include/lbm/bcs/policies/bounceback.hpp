@@ -2,32 +2,25 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/grid.hpp>
 
 namespace lbm::bcs {
     
-    template <velocity::VelocitySet VS>
-    struct BouncebackBC{
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
+    class BouncebackBC {
+        public:
+            explicit BouncebackBC(grid::Grid<VS, L>& grid) noexcept :
+                grid_{grid} {}
 
-        template <grid::Grid1D G>
-        void apply(G& g, Coord x) const{
-            for(PopIndex q = 0; q < VS::Q; ++q)
-                g.f_new(x, q) = g.f(x, VS::opp[q]);
-        }
-        
-        template <grid::Grid2D G>
-        void apply(G& g, Coord x, Coord y) const{
-            const Index node_idx = g.nodeIndex({x, y});
-            for(PopIndex q = 0; q < VS::Q; ++q)
-                g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
-        }
-        
-        template <grid::Grid3D G>
-        void apply(G& g, Coord x, Coord y, Coord z) const{
-            const Index node_idx = g.nodeIndex({x, y, z});
-            for(PopIndex q = 0; q < VS::Q; ++q)
-                g.f_new(node_idx, q) = g.f(node_idx, VS::opp[q]);
-        }
+            void apply(Coords<VS::D> coords) const noexcept {
+                const Index node_idx = grid_.layout().nodeIndex(coords);
+                for(PopIndex q = 0; q < VS::Q; ++q)
+                    grid_.populations().f_new(node_idx, q) = grid_.populations().f(node_idx, VS::opp[q]);
+            }
+
+        private:
+            grid::Grid<VS, L>& grid_;
     };
     
 } // namespace lbm::bcs

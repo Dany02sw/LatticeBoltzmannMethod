@@ -5,7 +5,6 @@
 #include <lbm/bcs/detail/apply_sides_1d.hpp>
 #include <lbm/bcs/detail/apply_sides_2d.hpp>
 #include <lbm/bcs/detail/apply_sides_3d.hpp>
-#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs {
 
@@ -20,7 +19,6 @@ namespace lbm::bcs {
         using policies_tuple = std::tuple<Right, Left>;
         policies_tuple policies;
 
-        template<grid::Grid1D G>
         requires BCPolicy1D<Right, G> && BCPolicy1D<Left, G>
         void apply(G& g) const{
             applyRight(g, std::get<0>(policies));
@@ -46,13 +44,14 @@ namespace lbm::bcs {
 
     template <typename Right, typename Top, typename Left, typename Bottom, typename Front, typename Back>
     struct DomainBC<3, Right, Top, Left, Bottom, Front, Back> {
+
         using policies_tuple = std::tuple<Right, Top, Left, Bottom, Front, Back>;
         policies_tuple policies;
 
         template<grid::Grid3D G>
         requires BCPolicy3D<Right,  G> && BCPolicy3D<Top,   G> && BCPolicy3D<Left, G> &&
                  BCPolicy3D<Bottom, G> && BCPolicy3D<Front, G> && BCPolicy3D<Back, G>
-        void apply(G& g) const{
+        void apply(G& g) const {
             applyRight( g, std::get<0>(policies));
             applyTop(   g, std::get<1>(policies));
             applyLeft(  g, std::get<2>(policies));
