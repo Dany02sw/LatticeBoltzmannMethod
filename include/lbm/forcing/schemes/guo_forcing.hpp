@@ -1,22 +1,38 @@
 #pragma once
 
+#include <concepts>
+
 #include <lbm/types.hpp>
-#include <lbm/linalg/linalg.hpp>
+#include <lbm/linalg/operators/elementwise.hpp>
+#include <lbm/linalg/operators/inner.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <type_traits>
 
 namespace lbm::force {
+
+    namespace detail {
+    
+        template <typename F, typename VS>
+        concept ForceField = 
+            velocity::VelocitySet<VS> &&
+            requires(const F& f, Index idx) {
+                { f(idx) } -> std::same_as<Field<VS::D>>;
+            };
+    
+    } // namespace detail
 
     using linalg::operator+;
     using linalg::operator-;
     using linalg::operator*;
     using linalg::operator/;
     
-    template <typename VS, typename F>
+    template <typename VS, detail::ForceField<VS> F>
     class GuoForcing {
         public:
-            explicit GuoForcing(F force, Real omega) noexcept :
-                force_{std::move(force)}, one_minus_omega_half{(Real(1) - Real(0.5) * omega)} {}
+            explicit GuoForcing(F force, Real omega) noexcept(std::is_nothrow_move_constructible_v<F>) :
+                force_{std::move(force)}, one_minus_omega_half_{(k::one - k::one_half * omega)} {}
 
             [[nodiscard]] Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real rho, Index idx) const {
                 const Field<VS::D> correction_term = force_(idx) / (Real(2)*rho);
@@ -31,7 +47,7 @@ namespace lbm::force {
                     const Direction<VS::D> cq         = VS::directions[q];
                     const Real             cq_times_u = linalg::inner(cq, u);
                     const Field<VS::D>     cq_minus_u = cq - u;
-                    source_term[q] = one_minus_omega_half * VS::weights[q] * linalg::inner(
+                    source_term[q] = one_minus_omega_half_ * VS::weights[q] * linalg::inner(
                         (k::one_over_cs2 * cq_minus_u) + (k::one_over_cs4 * cq_times_u * cq),
                         f_idx
                     );
@@ -43,7 +59,7 @@ namespace lbm::force {
         private:
             using k = velocity::HermiteConstants<VS>;
             const F    force_;
-            const Real one_minus_omega_half;
+            const Real one_minus_omega_half_;
 
     };
 } // namespace lbm::force

@@ -8,9 +8,12 @@
 
 namespace lbm::linalg {
 
-    template <std::size_t N, typename A, typename B>
+    template <typename A, typename B, std::size_t N>
         requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr std::array<detail::division_comm_t<A,B>, N> operator/(const std::array<A, N>& a, const B& b){
+    [[nodiscard]] constexpr std::array<detail::division_comm_t<A,B>, N> operator/(
+        const std::array<A, N>& a,
+        const B& b
+    ) noexcept {
         using result_t = detail::division_comm_t<A,B>;
         std::array<result_t, N> result{};
         for(std::size_t i = 0; i < N; ++i)
@@ -20,9 +23,9 @@ namespace lbm::linalg {
     }
 
 
-    template <std::size_t N, typename A, typename B>
+    template <typename A, typename B, std::size_t N>
         requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr std::array<A, N>& operator/=(std::array<A, N>& a, const B& b){
+    [[nodiscard]] constexpr std::array<A, N>& operator/=(std::array<A, N>& a, const B& b) noexcept {
         for(std::size_t i = 0; i < N; ++i)
             a[i] = static_cast<A>(a[i] / b);
         return a;
