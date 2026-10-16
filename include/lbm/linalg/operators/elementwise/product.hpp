@@ -4,31 +4,47 @@
 #include <array>
 #include <span>
 
-#include <lbm/linalg/detail/type_check.hpp>
-#include <lbm/linalg/detail/type_traits.hpp>
+#include <lbm/linalg/operators/detail/concepts.hpp>
+#include <lbm/linalg/operators/detail/policies/product_op.hpp>
+#include <lbm/linalg/operators/elementwise/detail/elementwise_core.hpp>
 
 namespace lbm::linalg {
 
-    template<typename A, typename B, std::size_t N>
-        requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr detail::array_result_t<A, B, N> operator*(
-        std::span<const A, N> a,
-        std::span<const B, N> b
-    ) noexcept {
-        detail::array_result_t<A, B, N> result{};
-        for(std::size_t i = 0; i < N; ++i)
-            result[i] = a[i] * b[i];
-
-        return result;
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(std::span<const A, N> a, std::span<const B, N> b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
     }
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(const std::array<A, N>& a, const std::array<B, N>& b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
+    }
+
+
+
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(std::span<const A, N> a, B b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
+    }
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(const std::array<A, N>& a, B b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
+    }
+
     
-    template<typename A, typename B, std::size_t N>
-        requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr detail::array_result_t<A, B, N> operator*(
-        const std::array<A,N>& a,
-        const std::array<B,N>& b
-    ) noexcept {
-        return std::span<const A, N>(a) * std::span<const B, N>(b);
+
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(A a, std::span<const B, N> b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
+    }
+    template <typename A, typename B, std::size_t N>
+        requires detail::ElementwiseOperator<detail::ProductOp, A, B>
+    [[nodiscard]] constexpr auto operator*(A a, const std::array<B, N>& b) noexcept {
+        return detail::elementwiseCore<detail::ProductOp>(a, b);
     }
 
 } // namespace lbm::linalg

@@ -2,31 +2,25 @@
 
 #include <cstddef>
 #include <array>
-#include <concepts>
+#include <span>
 
-#include <lbm/linalg/detail/type_check.hpp>
-#include <lbm/linalg/operators/reduction/policies.hpp>
+#include <lbm/linalg/operators/detail/concepts.hpp>
 
 namespace lbm::linalg {
 
-    namespace detail {
-    
-        template <typename Op, typename T>
-        concept ReductionOperator = requires(T& result, T current) {
-            { Op::template identity<T>()             } -> std::same_as<T>;
-            { Op::template apply<T>(result, current) } -> std::same_as<void>;
-        };
-    
-    } // namespace detail
-
-
-    template<typename Op, detail::Arithmetic T, std::size_t N>
+    template<typename Op, typename T, std::size_t N>
         requires detail::ReductionOperator<Op, T>
-    [[nodiscard]] constexpr T reduction(const std::array<T, N>& a) noexcept {
+    [[nodiscard]] constexpr T reduction(std::span<const T, N> a) noexcept {
         T result = Op::template identity<T>();
         for (std::size_t i = 0; i < N; ++i)
-            Op::template apply<T>(result, a[i]);
+            result = Op::apply(result, a[i]);
         return result;
+    }
+
+    template<typename Op, typename T, std::size_t N>
+        requires detail::ReductionOperator<Op, T>
+    [[nodiscard]] constexpr T reduction(const std::array<T, N>& a) noexcept {
+        return reduction<Op>(std::span<const T, N>(a));
     }
 
 } // namespace lbm::linalg
