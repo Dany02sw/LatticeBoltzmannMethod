@@ -3,24 +3,15 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/layout/concepts.hpp>
-#include <lbm/grid/grid.hpp>
+#include <lbm/bcs/detail/bcs_input.hpp>
 
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    class BouncebackBC {
-        public:
-            explicit BouncebackBC(grid::Grid<VS, L>& grid) noexcept :
-                grid_{grid} {}
-
-            void apply(const Coords<VS::D>& coords) const noexcept {
-                const Index node_idx = grid_.layout().nodeIndex(coords);
-                for(PopIndex q = 0; q < VS::Q; ++q)
-                    grid_.populations().f_new(node_idx, q) = grid_.populations().f(node_idx, VS::opp[q]);
-            }
-
-        private:
-            grid::Grid<VS, L>& grid_;
+    struct BouncebackBC {
+        [[nodiscard]] Real operator()(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
+            return node_context.populations.f(node_context.node_idx, VS::opp[q]);
+        }
     };
     
 } // namespace lbm::bcs

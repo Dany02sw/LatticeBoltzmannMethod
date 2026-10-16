@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/moments/macro_state.hpp>
-#include <lbm/linalg/operators/elementwise/elementwise.hpp>
+#include <lbm/linalg/operators/elementwise.hpp>
 #include <lbm/grid/fields/populations_buffer.hpp>
 #include <lbm/velocity/concepts.hpp>
 
