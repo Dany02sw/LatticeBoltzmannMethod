@@ -4,19 +4,16 @@
 #include <array>
 #include <span>
 
-#include <lbm/linalg/operators/detail/concepts.hpp>
 #include <lbm/linalg/operators/binary/mod_op.hpp>
 #include <lbm/linalg/operators/elementwise/detail/elementwise_core.hpp>
 
 namespace lbm::linalg {
 
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(std::span<const A, N> a, std::span<const B, N> b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(const std::array<A, N>& a, const std::array<B, N>& b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }
@@ -24,12 +21,10 @@ namespace lbm::linalg {
 
     
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(std::span<const A, N> a, B b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(const std::array<A, N>& a, B b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }
@@ -37,12 +32,10 @@ namespace lbm::linalg {
 
 
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(A a, std::span<const B, N> b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }
     template <typename A, typename B, std::size_t N>
-        requires detail::BinaryOperator<ModOp, A, B>
     [[nodiscard]] constexpr auto operator%(A a, const std::array<B, N>& b) noexcept {
         return detail::elementwiseCore<ModOp>(a, b);
     }

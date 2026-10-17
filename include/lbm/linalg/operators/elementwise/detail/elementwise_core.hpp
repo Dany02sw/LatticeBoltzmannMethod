@@ -19,7 +19,6 @@ namespace lbm::linalg::detail {
         return result;
     }
     template<typename Op, typename A, typename B, std::size_t N>
-        requires BinaryOperator<Op, A, B>
     [[nodiscard]] constexpr auto elementwiseCore(const std::array<A, N>& a, const std::array<B, N>& b) noexcept {
         return elementwiseCore<Op>(std::span<const A, N>(a), std::span<const B, N>(b));
     }
@@ -36,7 +35,6 @@ namespace lbm::linalg::detail {
         return result;
     }
     template<typename Op, typename A, typename B, std::size_t N>
-        requires BinaryOperator<Op, A, B>
     [[nodiscard]] constexpr auto elementwiseCore(A a, const std::array<B, N>& b) noexcept {
         return elementwiseCore<Op>(a, std::span<const B, N>(b));
     }
@@ -53,7 +51,6 @@ namespace lbm::linalg::detail {
         return result;
     }
     template<typename Op, typename A, typename B, std::size_t N>
-        requires BinaryOperator<Op, A, B>
     [[nodiscard]] constexpr auto elementwiseCore(const std::array<A, N>& a, B b) noexcept {
         return elementwiseCore<Op>(std::span<const A, N>(a), b);
     }

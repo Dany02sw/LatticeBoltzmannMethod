@@ -72,8 +72,7 @@ namespace lbm::linalg {
 
 
 
-    template <typename A, typename B, std::size_t R, std::size_t C>
-        requires detail::ArithmeticPair<A, B>
+    template <detail::Arithmetic A, detail::Arithmetic B, std::size_t R, std::size_t C>
     [[nodiscard]] constexpr detail::array_result_t<A, B, R> operator*(const Matrix<A,R,C>& M, const std::array<B, C>& v) noexcept {
         detail::array_result_t<A, B, R> result{};
         for(std::size_t i = 0; i < R; ++i)
@@ -81,9 +80,8 @@ namespace lbm::linalg {
         return result;
     }
 
-    template<typename A, typename B, std::size_t R, std::size_t C>
-        requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr std::common_type_t<A,B> inner(
+    template <detail::Arithmetic A, detail::Arithmetic B, std::size_t R, std::size_t C>
+    [[nodiscard]] constexpr auto inner(
         const Matrix<A, R, C>& a,
         const Matrix<B, R, C>& b
     ) noexcept {
@@ -91,9 +89,8 @@ namespace lbm::linalg {
     }
 
 
-    template<typename A, typename B, std::size_t R, std::size_t C>
-        requires detail::ArithmeticPair<A, B>
-    [[nodiscard]] constexpr std::common_type_t<A,B> doubleContraction(
+    template <detail::Arithmetic A, detail::Arithmetic B, std::size_t R, std::size_t C>
+    [[nodiscard]] constexpr auto doubleContraction(
         const Matrix<A, R, C>& a,
         const Matrix<B, R, C>& b
     ) noexcept {
