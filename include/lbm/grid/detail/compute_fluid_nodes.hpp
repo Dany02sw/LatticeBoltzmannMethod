@@ -3,40 +3,24 @@
 #include <vector>
 
 #include <lbm/types.hpp>
-#include <lbm/grid/concepts.hpp>
-#include <lbm/grid/detail/helpers/compute_inner_nodes.hpp>
+#include <lbm/grid/detail/for_each_coord.hpp>
+#include <lbm/linalg/operators/elementwise/subtraction.hpp>
+#include <lbm/linalg/operators/reduction.hpp>
+#include <lbm/linalg/operators/detail/policies/product_op.hpp>
 
 namespace lbm::grid::detail {
 
-    template <Grid1D G>
-    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
+    template <Dim D>
+    [[nodiscard]] std::vector<Index> computeFluidNodes(const Coords<D>& sizes) {
+        const GridVolume grid_volume = linalg::reduction<linalg::detail::ProductOp>(sizes);
         std::vector<Index> nodes;
-        nodes.reserve(computeInnerNodes(g));
-        for (Coord x = 1; x < g.nx() - 1; ++x)
-            nodes.push_back(g.nodeIndex({x}));
+        nodes.reserve(grid_volume);
+        forEachCoord(
+            sizes,
+        [&](const Coords<D>& coords) {
+            if()
+        });
         return nodes;
     }
-
-    template <Grid2D G>
-    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
-        std::vector<Index> nodes;
-        nodes.reserve(computeInnerNodes(g));
-        for (Coord x = 1; x < g.nx() - 1; ++x)
-            for (Coord y = 1; y < g.ny() - 1; ++y)
-                nodes.push_back(g.nodeIndex({x, y}));
-        return nodes;
-    }
-
-    template <Grid3D G>
-    [[nodiscard]] std::vector<Index> computeFluidNodes(const G& g) {
-        std::vector<Index> nodes;
-        nodes.reserve(computeInnerNodes(g));
-        for (Coord x = 1; x < g.nx() - 1; ++x)
-            for (Coord y = 1; y < g.ny() - 1; ++y)
-                for (Coord z = 1; z < g.nz() - 1; ++z)
-                    nodes.push_back(g.nodeIndex({x, y, z}));
-        return nodes;
-    }
-
 
 } // namespace lbm::grid::detail

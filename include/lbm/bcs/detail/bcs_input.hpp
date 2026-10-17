@@ -3,7 +3,7 @@
 #include "lbm/grid/fields/populations_buffer.hpp"
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 
 namespace lbm::bcs::detail {
 

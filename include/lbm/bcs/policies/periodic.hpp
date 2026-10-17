@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
@@ -25,6 +25,7 @@ namespace lbm::bcs {
                 const Coords<VS::D>& sizes
             ) noexcept {
                 using linalg::operator+;
+                using linalg::operator%;
                 return (coords + c_q + sizes) % sizes;
             }
             

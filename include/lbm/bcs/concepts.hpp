@@ -4,7 +4,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 
 namespace lbm::bcs {
@@ -16,5 +16,12 @@ namespace lbm::bcs {
         requires(const P p, detail::NodeContext<VS, L> node_context, PopIndex q) {
             { p(node_context, q) } -> std::same_as<Real>;
         };
+
+
+    template <typename M>
+    concept BCManagerLike = requires(const M& m) {
+        { m.apply() } noexcept -> std::same_as<void>;
+    };
+    
 
 } // namespace lbm::bcs

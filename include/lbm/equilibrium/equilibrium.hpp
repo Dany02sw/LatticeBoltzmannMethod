@@ -1,6 +1,6 @@
 #pragma once
 
-#include <type_traits>
+#include <tbx/concepts/not_self.hpp>
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/inner.hpp>
@@ -14,7 +14,7 @@ namespace lbm::equilibrium {
     class Equilibrium {
         public:
             template <typename... Args>
-                requires (!std::same_as<std::remove_cvref_t<Args>, Equilibrium> && ...)
+                requires tbx::concepts::NotSelf<Equilibrium, Args...>
             explicit Equilibrium(Args&&... args) noexcept :
                 policy_(std::forward<Args>(args)...) {}
 

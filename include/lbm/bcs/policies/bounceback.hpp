@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 
 namespace lbm::bcs {

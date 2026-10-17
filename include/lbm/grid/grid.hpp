@@ -1,7 +1,7 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/grid/fields/fields.hpp>
 #include <lbm/velocity/concepts.hpp>
 

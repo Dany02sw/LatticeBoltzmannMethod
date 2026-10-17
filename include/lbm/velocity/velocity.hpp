@@ -12,15 +12,15 @@
 
 namespace lbm::velocity::detail {
     
-    static_assert(VelocitySet1D<D1Q3>);
+    static_assert(VelocitySet<D1Q3>);
 
-    static_assert(VelocitySet2D<D2Q5>);
-    static_assert(VelocitySet2D<D2Q9>);
+    static_assert(VelocitySet<D2Q5>);
+    static_assert(VelocitySet<D2Q9>);
 
-    static_assert(VelocitySet3D<D3Q7>);
-    static_assert(VelocitySet3D<D3Q15>);
-    static_assert(VelocitySet3D<D3Q19>);
-    static_assert(VelocitySet3D<D3Q27>);
+    static_assert(VelocitySet<D3Q7>);
+    static_assert(VelocitySet<D3Q15>);
+    static_assert(VelocitySet<D3Q19>);
+    static_assert(VelocitySet<D3Q27>);
 
 } // namespace lbm::velocity::detail
 

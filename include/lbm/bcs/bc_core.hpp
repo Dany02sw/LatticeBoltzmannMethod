@@ -1,9 +1,11 @@
 #pragma once
 
+#include <tbx/concepts/not_self.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/grid.hpp>
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
 #include <lbm/bcs/concepts.hpp>
@@ -15,10 +17,11 @@ namespace lbm::bcs {
     class BCCore {
         public:
             template <typename... Args>
-                requires (!std::same_as<std::remove_cvref_t<Args>, BCCore> && ...)
+                requires tbx::concepts::NotSelf<BCCore, Args...>
             explicit BCCore(grid::Grid<VS, L>& grid, Args&&... args) noexcept :
                 grid_{grid},
                 policy_{std::forward<Args>(args)...} {}
+
                 
             void apply(const Coords<VS::D>& coords) const noexcept {
                 const Index node_idx = grid_.layout().nodeIndex(coords);
