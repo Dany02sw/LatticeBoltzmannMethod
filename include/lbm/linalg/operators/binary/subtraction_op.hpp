@@ -2,13 +2,13 @@
 
 #include <lbm/linalg/detail/type_check.hpp>
 
-namespace lbm::linalg::detail {
+namespace lbm::linalg {
 
     struct SubtractionOp {
-        template <Arithmetic A, Arithmetic B>
+        template <detail::Arithmetic A, detail::Arithmetic B>
         [[nodiscard]] static constexpr auto apply(A a, B b) noexcept {
             return a - b;
         }
     };
 
-} // namespace lbm::linalg::detail
+} // namespace lbm::linalg

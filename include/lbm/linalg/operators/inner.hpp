@@ -5,6 +5,7 @@
 #include <span>
 
 #include <lbm/linalg/detail/type_check.hpp>
+#include <lbm/linalg/operators/transform_reduce.hpp>
 
 namespace lbm::linalg {
 

@@ -3,14 +3,14 @@
 #include <lbm/linalg/detail/type_check.hpp>
 #include <lbm/linalg/detail/type_traits.hpp>
 
-namespace lbm::linalg::detail {
+namespace lbm::linalg {
 
     struct DivisionOp {
-        template <Arithmetic A, Arithmetic B>
+        template <detail::Arithmetic A, detail::Arithmetic B>
         [[nodiscard]] static constexpr auto apply(A a, B b) noexcept {
-            using R = division_comm_t<A, B>;
+            using R = detail::division_comm_t<A, B>;
             return static_cast<R>(a) / static_cast<R>(b);
         }
     };
 
-} // namespace lbm::linalg::detail
+} // namespace lbm::linalg

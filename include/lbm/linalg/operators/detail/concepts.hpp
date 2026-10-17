@@ -7,18 +7,27 @@
 namespace lbm::linalg::detail {
     
     template <typename Op, typename A, typename B>
-    concept ElementwiseOperator =
+    concept BinaryOperator =
         ArithmeticPair<A, B> && 
-        requires(A left, B right) {
-            { Op::template apply<A, B>(left, right) } -> std::same_as<decltype(Op::apply(std::declval<A>(), std::declval<B>()))>;
+        requires(A a, B b) {
+            { Op::apply(a, b) } noexcept;
         };
         
 
     template <typename Op, typename T>
     concept ReductionOperator =
-        ElementwiseOperator<Op, T, T> &&
-        requires {
-            { Op::template identity<T>() } -> std::same_as<T>;
+        BinaryOperator<Op, T, T> &&
+        requires (T a, T b) {
+            { Op::apply(a, b) }            noexcept -> std::convertible_to<T>;
+            { Op::template identity<T>() } noexcept -> std::same_as<T>;
+        };
+
+    
+    template <typename Op, typename T> 
+    concept UnaryOperator = 
+        Arithmetic<T> &&
+        requires(T a) {
+            { Op::apply(a) } noexcept -> std::convertible_to<T>;
         };
 
 } // namespace lbm::linalg::detail

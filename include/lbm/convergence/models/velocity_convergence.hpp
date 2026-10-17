@@ -10,17 +10,8 @@
 namespace lbm::convergence {
 
     enum class NormKind                  { L1, L2, LInf };
-    enum class ConvergenceMode           { Asolute, Relative };
-    enum class RelativeIncrementMode     { FieldDifference, NormIncrement };
-    enum class RelativeIncrementFallback { EpsilonFloor, SwitchToAbsolute };
 
-    template <
-        velocity::VelocitySet     VS,
-        NormKind                  NK   = NormKind::L2,
-        ConvergenceMode           Mode = ConvergenceMode::Relative,
-        RelativeIncrementMode     RIM  = RelativeIncrementMode::FieldDifference,
-        RelativeIncrementFallback RIF  = RelativeIncrementFallback::EpsilonFloor
-    >
+    template <velocity::VelocitySet VS, NormKind NK = NormKind::L2>
     class VelocityNorm {
         public:
             VelocityNorm(Real tol_) noexcept :

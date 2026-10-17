@@ -3,7 +3,6 @@
 #include <utility>
 
 #include <lbm/types.hpp>
-#include <lbm/convergence/concepts.hpp>
 #include <lbm/grid/fields/populations_buffer.hpp>
 #include <lbm/grid/grid.hpp>
 

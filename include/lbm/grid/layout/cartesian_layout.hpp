@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/reduction.hpp>
-#include <lbm/linalg/operators/detail/policies/product_op.hpp>
+#include <lbm/linalg/operators/policies/product_op.hpp>
 
 namespace lbm::grid {
 
@@ -11,7 +11,7 @@ namespace lbm::grid {
         public:
             explicit CartesianLayout(Coords<D> sizes) noexcept :
                 sizes_{std::move(sizes)},
-                grid_volume_{linalg::reduction<linalg::detail::ProductOp>(sizes_)} {}
+                grid_volume_{linalg::reduction<linalg::ProductOp>(sizes_)} {}
 
 
             [[nodiscard]] Index nodeIndex(const Coords<D>& coords) const noexcept {

@@ -2,7 +2,7 @@
 
 #include <concepts>
 
-namespace lbm::linalg::detail {
+namespace lbm::linalg {
 
     struct ModOp {
         template <std::integral A, std::integral B> 
@@ -11,4 +11,4 @@ namespace lbm::linalg::detail {
         }
     };
 
-} // namespace lbm::linalg::detail
+} // namespace lbm::linalg

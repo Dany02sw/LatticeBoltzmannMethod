@@ -2,16 +2,16 @@
 
 #include <lbm/linalg/detail/type_check.hpp>
 
-namespace lbm::linalg::detail {
+namespace lbm::linalg {
 
     struct SumOp {
-        template <Arithmetic A, Arithmetic B>
+        template <detail::Arithmetic A, detail::Arithmetic B>
         [[nodiscard]] static constexpr auto apply(A a, B b) noexcept {
             return a + b;
         }
 
-        template <Arithmetic T>
+        template <detail::Arithmetic T>
         [[nodiscard]] static constexpr T identity() noexcept { return T{0}; }
     };
 
-} // namespace lbm::linalg::detail
+} // namespace lbm::linalg
