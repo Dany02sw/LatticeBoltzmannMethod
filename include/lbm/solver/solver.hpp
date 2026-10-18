@@ -8,11 +8,18 @@
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/grid.hpp>
+#include <lbm/grid/detail/compute_fluid_nodes.hpp>
 
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/collision/concepts.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/solver/detail/collision_step.hpp>
+
+#include <lbm/bcs/concepts.hpp>
+#include <lbm/bcs/domain_bcs.hpp>
+
+#include <lbm/convergence/concepts.hpp>
+#include <lbm/convergence/convergence_group.hpp>
 
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 
@@ -23,7 +30,8 @@ namespace lbm::solver {
         equilibrium::EquilibriumPolicy EqPolicy,
         collision::CollisionalOperator<VS> CollOp,
         force::ForcingScheme<VS> Force,
-        typename BCs
+        bcs::BoundaryConditionSet BCs,
+        convergence::CheckableCriterion Convergence
     >
     class LBMSolver{
         public:
@@ -32,20 +40,29 @@ namespace lbm::solver {
                 EqPolicy eq_policy,
                 CollOp collisional_operator,
                 Force forcing_scheme,
-                BCs bcs
+                BCs bcs,
+                Convergence convergence
             ) noexcept :
                 grid_{std::move(layout)},
                 collision_step_{std::move(eq_policy), std::move(collisional_operator), std::move(forcing_scheme)},
-                bcs_{std::move(bcs)}
+                bcs_{std::move(bcs)},
+                convergence_{std::move(convergence)},
+                fluid_nodes_{grid::detail::computeFluidNodes<VS::D>(grid_.layout())}
                 {} 
+            
 
-            void solve(TimeIndex timesteps){
-                for(TimeIndex t = 0; t < timesteps; ++t){
-                    tbx::io::print("Time: ", t);
+            void solve(IterIndex max_it){
+                for(IterIndex it = 0; it < max_it; ++it) {
+                    tbx::io::print("Iteration: ", it);
                     collisionStep();
                     streamingStep();
-                    bcs_.apply(grid_);
-                    grid_.swapBuffers();
+                    bcs_.applyBoundaryConditions();
+                    grid_.populations().swapBuffers();
+                    if(convergence_.checkConvergence(it)) {
+                        tbx::io::print("Converged reached at iteration: ", it);
+                        break;
+                    }
+                    grid_.macroState().swapVelocityBuffers();
                 }
             }
 
@@ -53,24 +70,28 @@ namespace lbm::solver {
             grid::Grid<VS, L> grid_;
             collision::CollisionStep<VS, EqPolicy, CollOp, Force>  collision_step_;
             BCs bcs_;
+            Convergence convergence_;
+            const GridBuffer<Index> fluid_nodes_;
 
             void collisionStep() {
-                for(Index idx : grid_.fluidNodes())
+                for(Index idx : fluid_nodes_)
                     collision_step_.collide(grid_, idx);
             }
 
             void streamingStep() {
-                for(Index idx : grid_.fluidNodes())
-                    for(PopIndex q = 0; q < VS::Q; ++q)
-                        grid_.f_new(computeTargetFlatIndex(idx, q), q) = grid_.f(idx, q);
+                for(Index idx : fluid_nodes_)
+                    for(PopIndex q = 0; q < VS::Q; ++q) {
+                        const Index target_idx = computeTargetFlatIndex(idx, q);
+                        grid_.populations().f_new(target_idx, q) = grid_.f(idx, q);
+                    }
             }
 
             [[nodiscard]] Index computeTargetFlatIndex(Index idx, PopIndex q) const noexcept {
                 using linalg::operator+;
                 const Direction<VS::D> c_q            = VS::directions[q];
-                const Coords<VS::D>    current_coords = grid_.idxToCoords(idx);
+                const Coords<VS::D>    current_coords = grid_.layout().idxToCoords(idx);
                 const Coords<VS::D>    new_coords     = current_coords + c_q;
-                return grid_.nodeIndex(new_coords);
+                return grid_.layout().nodeIndex(new_coords);
             }
 
     };

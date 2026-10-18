@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/reduction.hpp>
-#include <lbm/linalg/operators/policies/product_op.hpp>
+#include <lbm/linalg/operators/binary/product_op.hpp>
 
 namespace lbm::grid {
 

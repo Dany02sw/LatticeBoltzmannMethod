@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include <lbm/types.hpp>
 #include <lbm/grid/norm/norm_kind.hpp>
 #include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
@@ -13,6 +15,8 @@ namespace lbm::grid {
     template <>
     struct NormTraits<NormKind::L1> {
         using GridReductionOp = linalg::SumOp;
+
+        static constexpr std::string_view name = "L1";
 
         template <Dim D>
         [[nodiscard]] static constexpr Real nodalContribution(const Field<D>& a) noexcept {

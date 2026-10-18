@@ -18,6 +18,7 @@ namespace lbm::bcs {
                 return node_context.populations.f(target_idx, q);
             }
 
+            
         private:
             [[nodiscard]] static Coords<VS::D> oppositeTarget(
                 const Coords<VS::D>& coords,

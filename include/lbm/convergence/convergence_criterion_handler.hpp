@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include <tbx/io/print.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/convergence/concepts.hpp>
 
@@ -16,9 +18,11 @@ namespace lbm::convergence {
                 check_every_{check_every} {}
 
                 
-            [[nodiscard]] bool check(IterIndex current_iteration) noexcept {
-                if (!convergence_reached_ && current_iteration % check_every_ == 0)
+            [[nodiscard]] bool checkConvergence(IterIndex current_iteration) noexcept {
+                if (!convergence_reached_ && current_iteration % check_every_ == 0) {
                     convergence_reached_ = criterion_.isConverged();
+                    tbx::io::print(criterion_.name(), "norm: ", criterion_.currentError());
+                }
                 return convergence_reached_;
             }
 

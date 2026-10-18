@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include <lbm/grid/norm/norm_kind.hpp>
 #include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
 #include <lbm/grid/norm/traits/detail/l2_base.hpp>
@@ -11,6 +13,7 @@ namespace lbm::grid {
     template <>
     struct NormTraits<NormKind::L2> : detail::L2Base {
         using GridReductionOp = linalg::SumOp;
+        static constexpr std::string_view name = "L2";
     };
 
 } // namespace lbm::grid

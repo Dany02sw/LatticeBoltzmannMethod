@@ -7,8 +7,7 @@
 
 namespace lbm::bcs {
 
-    template <typename... Managers>
-        requires (BCManagerLike<Managers> && ...)
+    template <BCManagerLike... Managers>
     class DomainBCs {
         public:
             explicit DomainBCs(Managers... managers) :

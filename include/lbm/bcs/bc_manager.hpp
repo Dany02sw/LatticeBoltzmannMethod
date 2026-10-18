@@ -17,8 +17,7 @@ namespace lbm::bcs {
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, BCPolicy<VS, L> Policy>
     class BCManager {
         public:
-            template <typename MaskPredicate, typename... Args>
-                requires tbx::concepts::NotSelf<BCManager, Args...>
+            template <typename MaskPredicate, tbx::concepts::NotSelf<BCManager>... Args>
             explicit BCManager(grid::Grid<VS, L>& grid, MaskPredicate&& mask_predicate, Args&&... args) :
                 bc_core_{grid, std::forward<Args>(args)...},
                 nodes_{buildNodesVector(grid, mask_predicate)} {}

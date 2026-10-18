@@ -16,8 +16,7 @@ namespace lbm::bcs {
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, BCPolicy<VS, L> Policy>
     class BCCore {
         public:
-            template <typename... Args>
-                requires tbx::concepts::NotSelf<BCCore, Args...>
+            template <tbx::concepts::NotSelf<BCCore>... Args>
             explicit BCCore(grid::Grid<VS, L>& grid, Args&&... args) noexcept :
                 grid_{grid},
                 policy_{std::forward<Args>(args)...} {}

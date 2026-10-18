@@ -2,6 +2,9 @@
 
 #include <utility>
 #include <tuple>
+#include <algorithm>
+#include <array>
+#include <functional>
 
 #include <lbm/types.hpp>
 #include <lbm/convergence/concepts.hpp>
@@ -31,10 +34,11 @@ namespace lbm::convergence {
 
             template <typename... C>
             [[nodiscard]] static bool combineCriteria(IterIndex current_iteration, C&... c) noexcept {
+                std::array<bool, sizeof...(C)> result{c.checkConvergence(current_iteration)...};
                 if constexpr (Mode == CombineMode::All)
-                    return (c.check(current_iteration) && ...);
+                    return std::all_of(result.begin(), result.end(), std::identity{});
                 else if constexpr (Mode == CombineMode::Any)
-                    return (c.check(current_iteration) || ...);
+                    return std::any_of(result.begin(), result.end(), std::identity{});
             }
     };
 

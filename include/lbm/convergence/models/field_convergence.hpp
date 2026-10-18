@@ -1,10 +1,13 @@
 #pragma once
 
 #include <algorithm>
+#include <limits>
+#include <string_view>
 
 #include <lbm/types.hpp>
 #include <lbm/grid/norm/norm.hpp>
 #include <lbm/grid/norm/norm_kind.hpp>
+
 
 namespace lbm::convergence {
 
@@ -22,10 +25,16 @@ namespace lbm::convergence {
 
 
             [[nodiscard]] bool isConverged() const noexcept {
-                const Real err = grid::gridError<NK>(grid_field_new_, grid_field_old_);
-                const Real den = std::max(EPS, grid::gridNorm<NK>(grid_field_new_));
-                return (err / den) < tol_;
+                current_error_ = computeCurrentError();
+                return current_error_ < tol_;
             }
+
+            [[nodiscard]] Real currentError() const noexcept { return current_error_; }
+
+            [[nodiscard]] static constexpr std::string_view name() noexcept {
+                return grid::gridNormName<NK>();
+            }
+
 
         private:
             static constexpr Real EPS = Real(1e-14);
@@ -33,6 +42,13 @@ namespace lbm::convergence {
             const GridBuffer<Field<D>>& grid_field_new_;
             const GridBuffer<Field<D>>& grid_field_old_;
             const Real tol_;
+            mutable Real current_error_ = std::numeric_limits<Real>::infinity();
+
+            [[nodiscard]] Real computeCurrentError() const noexcept {
+                const Real err = grid::gridError<NK>(grid_field_new_, grid_field_old_);
+                const Real den = std::max(EPS, grid::gridNorm<NK>(grid_field_new_));
+                return err / den;
+            }
             
     };
 

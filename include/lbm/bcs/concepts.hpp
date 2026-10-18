@@ -22,6 +22,12 @@ namespace lbm::bcs {
     concept BCManagerLike = requires(const M& m) {
         { m.apply() } noexcept -> std::same_as<void>;
     };
+
+
+    template <typename D>
+    concept BoundaryConditionSet = requires(const D& d) {
+        { d.applyBoundaryConditions() } noexcept -> std::same_as<void>;
+    };
     
 
 } // namespace lbm::bcs

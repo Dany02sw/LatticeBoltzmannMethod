@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include <lbm/types.hpp>
 #include <lbm/convergence/models/field_convergence.hpp>
 #include <lbm/grid/fields/macro_state_buffer.hpp>
@@ -13,7 +15,10 @@ namespace lbm::convergence {
             explicit VelocityConvergence(const grid::MacroStateBuffer<D>& macro, Real tol) noexcept :
                 field_convergence_{macro.velocityField(), macro.velocityFieldOld(), tol} {}
 
-            [[nodiscard]] bool isConverged() const noexcept { return field_convergence_.isConverged(); }
+            [[nodiscard]] bool isConverged()  const noexcept { return field_convergence_.isConverged();  }
+            [[nodiscard]] Real currentError() const noexcept { return field_convergence_.currentError(); }
+
+            [[nodiscard]] constexpr std::string_view name() const noexcept { return field_convergence_.name(); }
 
         private:
             const FieldConvergence<D, NK> field_convergence_;
