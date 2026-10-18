@@ -1,12 +1,12 @@
 #pragma once
 
-#include <toolbox/io/print.hpp>
+#include <tbx/io/print.hpp>
 
 #include <lbm/types.hpp>
 
 #include <lbm/velocity/concepts.hpp>
 
-#include <lbm/grid/layout/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
 #include <lbm/grid/grid.hpp>
 
 #include <lbm/equilibrium/concepts.hpp>
@@ -41,7 +41,7 @@ namespace lbm::solver {
 
             void solve(TimeIndex timesteps){
                 for(TimeIndex t = 0; t < timesteps; ++t){
-                    toolbox::io::print("Time: ", t);
+                    tbx::io::print("Time: ", t);
                     collisionStep();
                     streamingStep();
                     bcs_.apply(grid_);
