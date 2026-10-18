@@ -19,8 +19,9 @@ namespace lbm::grid {
                 u_grid_[node_idx]   = u_node;
             }
 
-            [[nodiscard]] const GridBuffer<Real>&     densityField()  const noexcept { return rho_grid_; }
-            [[nodiscard]] const GridBuffer<Field<D>>& velocityField() const noexcept { return u_grid_; }
+            [[nodiscard]] const GridBuffer<Real>&     densityField()     const noexcept { return rho_grid_;   }
+            [[nodiscard]] const GridBuffer<Field<D>>& velocityField()    const noexcept { return u_grid_;     }
+            [[nodiscard]] const GridBuffer<Field<D>>& velocityFieldOld() const noexcept { return u_grid_old_; }
 
             void swapVelocityBuffers() noexcept { std::swap(u_grid_, u_grid_old_); }
 

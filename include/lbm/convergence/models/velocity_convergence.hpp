@@ -1,41 +1,22 @@
 #pragma once
 
-#include <cmath>
-
 #include <lbm/types.hpp>
-#include <lbm/linalg/linalg.hpp>
-#include <lbm/grid/fields/populations_buffer.hpp>
-#include <lbm/velocity/concepts.hpp>
+#include <lbm/convergence/models/field_convergence.hpp>
+#include <lbm/grid/fields/macro_state_buffer.hpp>
+#include <lbm/grid/norm/norm_kind.hpp>
 
 namespace lbm::convergence {
 
-    enum class NormKind { L1, L2, LInf };
-
-    template <velocity::VelocitySet VS, NormKind NK = NormKind::L2>
-    class VelocityNorm {
+    template <Dim D, grid::NormKind NK = grid::NormKind::L2>
+    class VelocityConvergence {
         public:
-            VelocityNorm(Real tol_) noexcept :
-                tol{tol_} {}
+            explicit VelocityConvergence(const grid::MacroStateBuffer<D>& macro, Real tol) noexcept :
+                field_convergence_{macro.velocityField(), macro.velocityFieldOld(), tol} {}
 
-            [[nodiscard]] bool isConverged(
-                const grid::PopulationsBuffer<VS::Q>& g,
-                IterIndex current_iteration
-            ) const noexcept {
-                /*TODO*/
-            }
+            [[nodiscard]] bool isConverged() const noexcept { return field_convergence_.isConverged(); }
 
         private:
-            static constexpr Real EPS{1e-14};
-            Real tol;
-            bool has_previous{false};
-            std::vector<Field<VS::D>> previous;
-
-            [[nodiscard]] Real L2NormGrid(const std::vector<Field<VS::D>>& u) const noexcept {
-                Real L2_norm = 0;
-                for(Index node = 0; node < GridSize(u.size()); ++node)
-                    L2_norm += inner(u[node], u[node]);
-                return std::sqrt(L2_norm);
-            }
+            const FieldConvergence<D, NK> field_convergence_;
     };
 
 } // namespace lbm::convergence
