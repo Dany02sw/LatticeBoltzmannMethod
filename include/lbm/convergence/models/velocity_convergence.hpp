@@ -9,7 +9,7 @@
 
 namespace lbm::convergence {
 
-    enum class NormKind                  { L1, L2, LInf };
+    enum class NormKind { L1, L2, LInf };
 
     template <velocity::VelocitySet VS, NormKind NK = NormKind::L2>
     class VelocityNorm {

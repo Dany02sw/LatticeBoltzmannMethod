@@ -11,6 +11,7 @@ namespace lbm::grid {
             explicit MacroStateBuffer(GridVolume grid_volume) {
                 rho_grid_.resize(grid_volume);
                 u_grid_.resize(grid_volume);
+                u_grid_old_.resize(grid_volume);
             }
 
             void storeMacroState(Index node_idx, Real rho_node, const Field<D>& u_node) noexcept {
@@ -21,9 +22,13 @@ namespace lbm::grid {
             [[nodiscard]] const GridBuffer<Real>&     densityField()  const noexcept { return rho_grid_; }
             [[nodiscard]] const GridBuffer<Field<D>>& velocityField() const noexcept { return u_grid_; }
 
+            void swapVelocityBuffers() noexcept { std::swap(u_grid_, u_grid_old_); }
+
+            
         private:
             GridBuffer<Real>     rho_grid_;
             GridBuffer<Field<D>> u_grid_;
+            GridBuffer<Field<D>> u_grid_old_;
 
     };
 

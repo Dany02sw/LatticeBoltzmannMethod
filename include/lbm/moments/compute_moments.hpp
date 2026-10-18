@@ -28,7 +28,7 @@ namespace lbm::moments {
 
         return {
             .rho = rho,
-            .u = u
+            .u   = u
         };
     }
 

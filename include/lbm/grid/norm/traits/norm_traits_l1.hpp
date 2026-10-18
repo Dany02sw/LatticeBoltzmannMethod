@@ -1,0 +1,30 @@
+#pragma once
+
+#include <lbm/types.hpp>
+#include <lbm/grid/norm/norm_kind.hpp>
+#include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
+#include <lbm/linalg/operators/elementwise/subtraction.hpp>
+#include <lbm/linalg/operators/binary/sum_op.hpp>
+#include <lbm/linalg/operators/norm/norm_l1.hpp>
+
+
+namespace lbm::grid {
+
+    template <>
+    struct NormTraits<NormKind::L1> {
+        using GridReductionOp = linalg::SumOp;
+
+        template <Dim D>
+        [[nodiscard]] static constexpr Real nodalContribution(const Field<D>& a) noexcept {
+            return linalg::normL1(a);
+        }
+
+        template <Dim D>
+        [[nodiscard]] static constexpr Real nodalContribution(const Field<D>& a, const Field<D>& b) noexcept {
+            return linalg::normL1(a - b);
+        }
+
+        [[nodiscard]] static Real finalize(Real x) noexcept { return x; }
+    };
+
+} // namespace lbm::grid

@@ -11,6 +11,6 @@ namespace lbm::grid {
         { l.idxToCoords(idx)  } -> std::same_as<Coords<D>>;
         { l.sizes()           } -> std::same_as<const Coords<D>&>;
         { l.gridVolume()      } -> std::same_as<GridVolume>;
-    };    
+    };
 
 } // namespace lbm::grid

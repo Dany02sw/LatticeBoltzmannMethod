@@ -28,19 +28,16 @@ namespace lbm::grid {
 
             void swapBuffers() noexcept { std::swap(f_, f_new_); }
 
-            // [[nodiscard]] const GridBuffer<Index>& fluidNodes() const noexcept { return fluid_nodes_; }
-
-        protected:
-            GridBuffer<Real>  f_;
-            GridBuffer<Real>  f_new_;
-            // GridBuffer<Index> fluid_nodes_;
-            // GridBuffer<int> solid_nodes_;
-            // GridBuffer<int> interface_nodes_;
 
         private:
+            GridBuffer<Real>  f_;
+            GridBuffer<Real>  f_new_;
+
+
             [[nodiscard]] static constexpr Index flatIndex(Index node_idx, PopIndex q) noexcept {
                 return node_idx * Q + q;
             }
             
     };
+    
 } // namespace lbm::grid
