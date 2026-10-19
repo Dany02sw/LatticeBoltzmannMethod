@@ -1,7 +1,6 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/moments/moments.hpp>
 
 namespace lbm::grid {
 
@@ -15,8 +14,7 @@ namespace lbm::grid {
             }
 
             void initialize(Index node_idx, Real rho_0, const Field<D>& u_0) noexcept {
-                rho_grid_[node_idx]   = rho_0;
-                u_grid_[node_idx]     = u_0;
+                storeMacroState(node_idx, rho_0, u_0);
                 u_grid_old_[node_idx] = u_0;
             }
 

@@ -22,7 +22,8 @@ namespace lbm::grid {
 
 
     
-    template <Dim D, detail::GridReductionTraits<D> Traits>
+    template <typename Traits, Dim D>
+        requires detail::GridReductionTraits<Traits, D>
     [[nodiscard]] Real gridReduce(const GridBuffer<Field<D>>& grid_field) noexcept {
         Real accumulator = Traits::GridReductionOp::template identity<Real>();
         for (const auto& nodal_field : grid_field)
@@ -31,7 +32,8 @@ namespace lbm::grid {
     }
 
 
-    template <Dim D, detail::GridReductionTraits<D> Traits>
+    template <typename Traits, Dim D>
+        requires detail::GridReductionTraits<Traits, D>
     [[nodiscard]] Real gridReduce(
         const GridBuffer<Field<D>>& grid_field_new,
         const GridBuffer<Field<D>>& grid_field_old

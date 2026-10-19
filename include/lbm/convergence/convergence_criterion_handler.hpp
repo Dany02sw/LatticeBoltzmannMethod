@@ -21,7 +21,7 @@ namespace lbm::convergence {
             [[nodiscard]] bool checkConvergence(IterIndex current_iteration) noexcept {
                 if (!convergence_reached_ && current_iteration % check_every_ == 0) {
                     convergence_reached_ = criterion_.isConverged();
-                    tbx::io::print(criterion_.name(), "norm: ", criterion_.currentError());
+                    tbx::io::print("[Iteration ", current_iteration, "] ", criterion_.name(), "norm=", criterion_.currentError());
                 }
                 return convergence_reached_;
             }

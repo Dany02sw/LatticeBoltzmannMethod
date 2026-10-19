@@ -1,2 +1,1 @@
-add_executable(poiseuille_2d EXCLUDE_FROM_ALL main.cpp)
-target_link_libraries(poiseuille_2d PRIVATE lbm_core)
+lbm_add_simulation(poiseuille_2d)

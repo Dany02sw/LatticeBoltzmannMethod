@@ -12,12 +12,13 @@ namespace lbm {
     using Coord       = std::ptrdiff_t; // alias for indexing of single coordinates x, y, z
     using TimeIndex   = std::ptrdiff_t; // alias for indexing time iterations inside the solver
     using IterIndex   = std::ptrdiff_t; // alias for indexing pseudo-time iterations inside the solver
+    using DimIndex    = int;
 
     using Real        = double;         // real numbers (float, double, long double)
     using DirComp     = int;            // component of a discrete velocity direction (-1, 0, 1 for standard lattices)
     using PopIndex    = int;            // index over the Q populations/directions (d2q9 --> q = 0,...,8, d3q27 --> q = 0,...,26)
-    using Dim         = int;            // alias for physical dimension (Dim = 1, 2, 3)
-    using LatticeSize = int;            // alias for the number of discrete populations/directions of a lattice (Q = 3, 5, 9, 7, 15, 19, 27, ...)
+    using Dim         = std::size_t;    // alias for physical dimension (Dim = 1, 2, 3)
+    using LatticeSize = std::size_t;    // alias for the number of discrete populations/directions of a lattice (Q = 3, 5, 9, 7, 15, 19, 27, ...)
 
     template<Dim D>         using Field       = std::array<Real,    D>; // physical fields (D = 1, 2, 3)
     template<LatticeSize Q> using Populations = std::array<Real,    Q>; // velocity populations field (Q = 3, 5, 9, 7, 15, ...)

@@ -64,7 +64,6 @@ namespace lbm::solver {
 
             void solve(IterIndex max_it) {
                 for(IterIndex it = 0; it < max_it; ++it) {
-                    tbx::io::print("Iteration: ", it);
                     collisionStep();
                     streamingStep();
                     bcs_.applyBoundaryConditions();
@@ -99,7 +98,7 @@ namespace lbm::solver {
 
             [[nodiscard]] Index computeTargetFlatIndex(Index idx, PopIndex q) const noexcept {
                 using linalg::operator+;
-                const Direction<VS::D> c_q            = VS::directions[q];
+                const Direction<VS::D>& c_q           = VS::directions[q];
                 const Coords<VS::D>    current_coords = grid_.layout().idxToCoords(idx);
                 const Coords<VS::D>    new_coords     = current_coords + c_q;
                 return grid_.layout().nodeIndex(new_coords);
