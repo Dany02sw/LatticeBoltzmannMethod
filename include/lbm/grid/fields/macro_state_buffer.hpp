@@ -14,6 +14,12 @@ namespace lbm::grid {
                 u_grid_old_.resize(grid_volume);
             }
 
+            void initialize(Index node_idx, Real rho_0, const Field<D>& u_0) noexcept {
+                rho_grid_[node_idx]   = rho_0;
+                u_grid_[node_idx]     = u_0;
+                u_grid_old_[node_idx] = u_0;
+            }
+
             void storeMacroState(Index node_idx, Real rho_node, const Field<D>& u_node) noexcept {
                 rho_grid_[node_idx] = rho_node;
                 u_grid_[node_idx]   = u_node;

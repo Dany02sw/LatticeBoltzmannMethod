@@ -23,6 +23,3 @@ namespace lbm::velocity::detail {
     static_assert(VelocitySet<D3Q27>);
 
 } // namespace lbm::velocity::detail
-
-
-

@@ -2,6 +2,7 @@
 
 #include <utility>
 #include <span>
+#include <algorithm>
 
 #include <lbm/types.hpp>
 
@@ -14,15 +15,23 @@ namespace lbm::grid {
                 f_(grid_volume * Q, Real(0)),
                 f_new_(f_) {}
 
+            void initialize(Index node_idx, const Populations<Q>& f_eq_0) noexcept {
+                std::ranges::copy(f_eq_0, f(node_idx).begin());
+                std::ranges::copy(f_eq_0, f_new(node_idx).begin());
+            }
+
             [[nodiscard]] Real  f(Index node_idx, PopIndex q) const noexcept { return f_[flatIndex(node_idx, q)]; }
             [[nodiscard]] Real& f(Index node_idx, PopIndex q)       noexcept { return f_[flatIndex(node_idx, q)]; }
 
             [[nodiscard]] std::span<const Real, Q> f(Index node_idx) const noexcept {
                 return std::span<const Real, Q>(f_.data() + flatIndex(node_idx, PopIndex(0)), Q);
             }
+            [[nodiscard]] std::span<Real, Q> f(Index node_idx) noexcept {
+                return std::span<Real, Q>(f_.data() + flatIndex(node_idx, PopIndex(0)), Q);
+            }
             [[nodiscard]] std::span<Real, Q> f_new(Index node_idx) noexcept {
                 return std::span<Real, Q>(f_new_.data() + flatIndex(node_idx, PopIndex(0)), Q);
-            }
+            } 
 
             [[nodiscard]] Real& f_new(Index node_idx, PopIndex q)   noexcept { return f_new_[flatIndex(node_idx, q)]; }
 

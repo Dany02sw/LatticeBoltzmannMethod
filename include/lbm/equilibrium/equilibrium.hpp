@@ -13,8 +13,7 @@ namespace lbm::equilibrium {
     template <velocity::VelocitySet VS, EquilibriumPolicy Policy>
     class Equilibrium {
         public:
-            template <typename... Args>
-                requires tbx::concepts::NotSelf<Equilibrium, Args...>
+            template <tbx::concepts::NotSelf<Equilibrium>... Args>
             explicit Equilibrium(Args&&... args) noexcept :
                 policy_(std::forward<Args>(args)...) {}
 

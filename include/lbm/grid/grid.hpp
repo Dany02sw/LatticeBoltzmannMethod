@@ -23,7 +23,6 @@ namespace lbm::grid {
             [[nodiscard]] const MacroStateBuffer<VS::D>& macroState() const noexcept { return macro_state_; }
             [[nodiscard]]       MacroStateBuffer<VS::D>& macroState()       noexcept { return macro_state_; }
 
-
         private:
             L layout_;
             PopulationsBuffer<VS::Q> populations_;

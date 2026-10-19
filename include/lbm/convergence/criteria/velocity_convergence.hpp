@@ -3,9 +3,10 @@
 #include <string_view>
 
 #include <lbm/types.hpp>
-#include <lbm/convergence/models/field_convergence.hpp>
+#include <lbm/convergence/criteria/field_convergence.hpp>
 #include <lbm/grid/fields/macro_state_buffer.hpp>
 #include <lbm/grid/norm/norm_kind.hpp>
+
 
 namespace lbm::convergence {
 
