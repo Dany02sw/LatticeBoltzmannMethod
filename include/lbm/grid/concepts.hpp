@@ -1,7 +1,6 @@
 #pragma once
 
 #include <concepts>
-#include <type_traits>
 #include <lbm/types.hpp>
 
 namespace lbm::grid {
@@ -16,7 +15,9 @@ namespace lbm::grid {
 
 
     template <typename F, typename T, Dim D>
-    concept GridField = std::is_invocable_r_v<T, F, const Coords<D>&>;
+    concept GridField = requires(const F& f, const Coords<D>& coords) {
+        { f(coords) } -> std::same_as<T>;
+    };
 
     template <typename F, Dim D>
     concept GridScalarField = GridField<F, Real, D>;

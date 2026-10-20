@@ -16,7 +16,7 @@ namespace lbm {
 
     using Real        = double;         // real numbers (float, double, long double)
     using DirComp     = int;            // component of a discrete velocity direction (-1, 0, 1 for standard lattices)
-    using PopIndex    = int;            // index over the Q populations/directions (d2q9 --> q = 0,...,8, d3q27 --> q = 0,...,26)
+    using PopIndex    = std::size_t;    // index over the Q populations/directions (d2q9 --> q = 0,...,8, d3q27 --> q = 0,...,26)
     using Dim         = std::size_t;    // alias for physical dimension (Dim = 1, 2, 3)
     using LatticeSize = std::size_t;    // alias for the number of discrete populations/directions of a lattice (Q = 3, 5, 9, 7, 15, 19, 27, ...)
 

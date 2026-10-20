@@ -5,6 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
+#include <lbm/utils/compute_omega_from_viscosity.hpp>
 
 namespace lbm::collision {
 
@@ -32,11 +33,19 @@ namespace lbm::collision {
         public: 
             explicit TRTOperator(Real omega_plus) noexcept :
                 omega_plus_{omega_plus},
-                omega_minus_{(sixteen - eight * omega_plus) / (eight - omega_plus)} {}
+                omega_minus_{computeOmegaMinus(omega_plus)} {}
 
             explicit TRTOperator(Real omega_plus, Real omega_minus) noexcept :
                 omega_plus_{omega_plus},
                 omega_minus_{omega_minus} {}
+
+            [[nodiscard]] static TRTOperator fromViscosity(Real nu) noexcept {
+                return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu)};
+            }
+
+            [[nodiscard]] static TRTOperator fromViscosity(Real nu, Real omega_minus) noexcept {
+                return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu), omega_minus};
+            }
 
             void apply(
                 std::span<Real, VS::Q> f_new,
@@ -61,8 +70,7 @@ namespace lbm::collision {
             const Real omega_plus_;
             const Real omega_minus_;
 
-            inline static constexpr Real eight   = Real(8);
-            inline static constexpr Real sixteen = Real(16);
+            inline static constexpr Real magic_number = Real(3) / Real(16);
 
             constexpr void runCore(
                 Real& f_new,
@@ -73,6 +81,13 @@ namespace lbm::collision {
                 f_new = relax(f_parts.sym, f_eq_parts.sym, omega_plus_) + relax(f_parts.asym, f_eq_parts.asym, omega_minus_);
             }
 
+            [[nodiscard]] static Real computeOmegaMinus(Real omega_plus) noexcept {
+                constexpr Real one      = Real(1);
+                constexpr Real one_half = Real(0.5);
+                const Real tau_plus  = one / omega_plus;
+                const Real tau_minus = (magic_number / (tau_plus - one_half)) + one_half;
+                return one / tau_minus;
+            }
     };
     
 } // namespace lbm::collision

@@ -25,6 +25,7 @@ namespace lbm::grid {
 
         template <Dim D>
         [[nodiscard]] static constexpr Real nodalContribution(const Field<D>& a, const Field<D>& b) noexcept {
+            using linalg::operator-;
             return linalg::normL1(a - b);
         }
 

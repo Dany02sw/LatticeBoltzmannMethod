@@ -5,6 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
+#include <lbm/utils/compute_omega_from_viscosity.hpp>
 
 namespace lbm::collision {
 
@@ -12,6 +13,10 @@ namespace lbm::collision {
     class BGKOperator {
         public: 
             explicit BGKOperator(Real omega) noexcept : omega_{omega} {}
+
+            [[nodiscard]] static BGKOperator fromViscosity(Real nu) noexcept {
+                return BGKOperator{utils::computeOmegaFromViscosity<VS>(nu)};
+            }
 
             void apply(
                 std::span<Real, VS::Q> f_new,

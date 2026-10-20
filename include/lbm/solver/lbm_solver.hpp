@@ -21,6 +21,8 @@
 #include <lbm/convergence/concepts.hpp>
 #include <lbm/convergence/convergence_group.hpp>
 
+#include <lbm/moments/initial_macro_state.hpp>
+
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 
 
@@ -36,6 +38,7 @@ namespace lbm::solver {
     >
     class LBMSolver{
         public:
+            template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
             explicit LBMSolver(
                 grid::Grid<VS, L>& grid,
                 EqPolicy eq_policy,
@@ -43,8 +46,7 @@ namespace lbm::solver {
                 Force forcing_scheme,
                 BCs bcs,
                 Convergence convergence,
-                Real rho_0,
-                const Field<VS::D>& u_0
+                const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state
             ) noexcept :
                 grid_{grid},
                 collision_step_{
@@ -57,8 +59,8 @@ namespace lbm::solver {
                 bcs_{std::move(bcs)},
                 convergence_{std::move(convergence)},
                 fluid_nodes_{grid::detail::computeFluidNodes<VS::D>(grid_.layout())} {
-                    initializePopulations(rho_0, u_0);
-                    initializeMacroState(rho_0, u_0);
+                    initializePopulations(initial_macro_state);
+                    initializeMacroState(initial_macro_state);
                 } 
             
 
@@ -98,22 +100,35 @@ namespace lbm::solver {
 
             [[nodiscard]] Index computeTargetFlatIndex(Index idx, PopIndex q) const noexcept {
                 using linalg::operator+;
-                const Direction<VS::D>& c_q           = VS::directions[q];
-                const Coords<VS::D>    current_coords = grid_.layout().idxToCoords(idx);
-                const Coords<VS::D>    new_coords     = current_coords + c_q;
+                const Direction<VS::D>& c_q            = VS::directions[q];
+                const Coords<VS::D>     current_coords = grid_.layout().idxToCoords(idx);
+                const Coords<VS::D>     new_coords     = current_coords + c_q;
                 return grid_.layout().nodeIndex(new_coords);
             }
 
 
-            void initializePopulations(Real rho_0, const Field<VS::D>& u_0) noexcept {
-                const Populations<VS::Q> f_eq_0 = collision_step_.computeInitialEquilibriumDistribution(rho_0, u_0);
-                for (Index idx = 0; idx < grid_.layout().gridVolume(); ++idx)
+            template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
+            void initializePopulations(const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state) noexcept {
+                for (Index idx = 0; idx < grid_.layout().gridVolume(); ++idx) {
+                    const Coords<VS::D> coords      = grid_.layout().idxToCoords(idx);
+                    const Populations<VS::Q> f_eq_0 = collision_step_.computeInitialEquilibriumDistribution(
+                        initial_macro_state.rho0(coords),
+                        initial_macro_state.u0(coords)
+                    );
                     grid_.populations().initialize(idx, f_eq_0);
+                }    
             }
 
-            void initializeMacroState(Real rho_0, const Field<VS::D>& u_0) noexcept {
-                for (Index idx : fluid_nodes_)
-                    grid_.macroState().initialize(idx, rho_0, u_0);
+            template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
+            void initializeMacroState(const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state) noexcept {
+                for (Index idx : fluid_nodes_) {
+                    const Coords<VS::D> coords = grid_.layout().idxToCoords(idx);
+                    grid_.macroState().initialize(
+                        idx,
+                        initial_macro_state.rho0(coords),
+                        initial_macro_state.u0(coords)
+                    );
+                }     
             }
 
     };
