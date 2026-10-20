@@ -10,6 +10,10 @@
 #include <lbm/bcs/bcs.hpp>
 #include <lbm/equilibrium/policies/policies.hpp>
 #include <lbm/convergence/convergence.hpp>
+
+#include <lbm/moments/macro_state_field.hpp>
 #include <lbm/moments/initial_macro_state.hpp>
+
+
 #include <lbm/grid/norm/norm.hpp>
 #include <lbm/utils/utils.hpp>
