@@ -65,7 +65,7 @@ namespace lbm::solver {
             
 
             void solve(IterIndex max_it) {
-                for(IterIndex it = 0; it < max_it; ++it) {
+                for(IterIndex it = 1; it <= max_it; ++it) {
                     collisionStep();
                     streamingStep();
                     bcs_.applyBoundaryConditions();
@@ -74,6 +74,7 @@ namespace lbm::solver {
                         tbx::io::print("Converged reached at iteration: ", it);
                         break;
                     }
+                    if (it == max_it) break;
                     grid_.macroState().swapVelocityBuffers();
                 }
             }

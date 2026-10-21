@@ -42,7 +42,7 @@ namespace lbm::convergence {
             const GridBuffer<Field<D>>& grid_field_new_;
             const GridBuffer<Field<D>>& grid_field_old_;
             const Real tol_;
-            mutable Real current_error_ = std::numeric_limits<Real>::infinity();
+            mutable Real current_error_ = std::numeric_limits<Real>::max();
 
             [[nodiscard]] Real computeCurrentError() const noexcept {
                 const Real err = grid::gridError<NK>(grid_field_new_, grid_field_old_);

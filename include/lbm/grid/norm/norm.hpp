@@ -28,8 +28,8 @@ namespace lbm::grid {
         Real linf = std::numeric_limits<Real>::quiet_NaN();
 
         void printErrors() {
-            tbx::io::print("||err||_L1 =", l1);
-            tbx::io::print("||err||_L2 =", l2);
+            tbx::io::print("||err||_L1   =",   l1);
+            tbx::io::print("||err||_L2   =",   l2);
             tbx::io::print("||err||_LInf =", linf);
         }
     };

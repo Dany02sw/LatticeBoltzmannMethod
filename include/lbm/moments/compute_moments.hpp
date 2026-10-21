@@ -2,7 +2,9 @@
 
 #include <lbm/types.hpp>
 #include <lbm/moments/macro_state.hpp>
-#include <lbm/linalg/operators/elementwise.hpp>
+#include <lbm/linalg/operators/elementwise/sum_in_place.hpp>
+#include <lbm/linalg/operators/elementwise/product.hpp>
+#include <lbm/linalg/operators/elementwise/division_in_place.hpp>
 #include <lbm/grid/fields/populations_buffer.hpp>
 #include <lbm/velocity/concepts.hpp>
 
@@ -18,8 +20,8 @@ namespace lbm::moments {
         Field<VS::D> u{};
 
         for (PopIndex q = 0; q < VS::Q; ++q) {
-            const Direction<VS::D> c_q = VS::directions[q];
-            const Real             f_q = populations.f(idx, q);
+            const Direction<VS::D>& c_q = VS::directions[q];
+            const Real              f_q = populations.f(idx, q);
 
             rho += f_q;
             u   += f_q * c_q;
