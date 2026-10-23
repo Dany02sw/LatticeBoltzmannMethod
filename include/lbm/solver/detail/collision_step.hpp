@@ -48,6 +48,14 @@ namespace lbm::collision {
                 return computeEquilibriumDistribution(ms_0);
             }
 
+            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx) const noexcept {
+                auto [rho, u_raw] = moments::computeMoments<VS>(populations_, idx);
+                return {
+                    .rho = rho,
+                    .u   = forcing_scheme_.correctVelocity(u_raw, rho, idx)
+                };
+            }
+            
 
         private:
             equilibrium::Equilibrium<VS, EqPolicy> eq_policy_;
@@ -57,14 +65,6 @@ namespace lbm::collision {
             grid::PopulationsBuffer<VS::Q>& populations_;
             grid::MacroStateBuffer<VS::D>& macro_state_;
 
-
-            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx) const noexcept {
-                auto [rho, u_raw] = moments::computeMoments<VS>(populations_, idx);
-                return {
-                    .rho = rho,
-                    .u   = forcing_scheme_.correctVelocity(u_raw, rho, idx)
-                };
-            }
 
             [[nodiscard]] Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const noexcept {
                 Populations<VS::Q> f_eq;

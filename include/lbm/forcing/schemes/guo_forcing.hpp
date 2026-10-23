@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <type_traits>
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise.hpp>
@@ -8,7 +9,6 @@
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <type_traits>
 
 namespace lbm::force {
 

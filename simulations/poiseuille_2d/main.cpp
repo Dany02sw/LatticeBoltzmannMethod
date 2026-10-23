@@ -13,7 +13,7 @@ namespace {
     using VS = lbm::velocity::D2Q9;
     using L  = lbm::grid::CartesianLayout<VS::D>;
 
-    constexpr lbm::Coord length_ratio = 2;
+    constexpr lbm::Coord length_ratio = 1;
 
     template <std::size_t N, typename T>
     [[nodiscard]] constexpr T pow(const T base) {
@@ -51,7 +51,7 @@ namespace {
 
     [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>& grid) {
         const lbm::Coords<VS::D>& sizes = grid.layout().sizes(); 
-        const auto bounceback_mask = [&] (const lbm::Coords<VS::D>& coords) {
+        const auto bounceback_mask = [=] (const lbm::Coords<VS::D>& coords) {
             return (coords[1] == 0) || (coords[1] == (sizes[1] - 1));
         };
         lbm::bcs::BCManager<VS, L, lbm::bcs::BouncebackBC<VS, L>> bounceback{
@@ -89,7 +89,7 @@ namespace {
     }
 
 
-    [[nodiscard]] lbm::grid::Errors runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it = 50000) {
+    [[nodiscard]] lbm::grid::Errors runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it = 10000) {
         const lbm::Coord nx = length_ratio * ny;
         const lbm::Coords<VS::D> sizes = {nx, ny};
 
@@ -105,7 +105,7 @@ namespace {
 
         constexpr lbm::grid::NormKind NK     = lbm::grid::NormKind::L2;
 
-        constexpr lbm::Real      tol         = lbm::Real(1e-8);
+        constexpr lbm::Real      tol         = lbm::Real(1e-6);
         constexpr lbm::IterIndex check_every = lbm::IterIndex(1000);
 
 
@@ -138,7 +138,15 @@ namespace {
         };
         lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(grid.layout(), lambda_u_ex);
         
+        tbx::io::print(nx, ny);
         auto errors = lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid);
+        auto idx = 4;
+        auto idx_to_coords = grid.layout().idxToCoords(idx);
+        tbx::io::print("coords:", idx_to_coords[0], idx_to_coords[1]);
+        tbx::io::print("u:", grid.macroState().velocityField()[idx][0], grid.macroState().velocityField()[idx][1]);
+        tbx::io::print("rho:", grid.macroState().densityField()[idx]);
+        tbx::io::print("f_new:", grid.populations().f_new(idx, 1));
+        tbx::io::print("u_ex:", u_ex_grid[idx][0], u_ex_grid[idx][1]);
         errors.printErrors();
         return errors;
     }
@@ -146,12 +154,13 @@ namespace {
     template <std::size_t Nmax, std::size_t Nmin>
     [[nodiscard]] auto runSpaceTest(const lbm::Coord ny_base, const lbm::Real u_x_max) {
         constexpr lbm::Real Re      = 1;
+        const lbm::Real nu          = lbm::utils::computeViscosityFromReynolds(u_x_max, ny_base, Re);
         constexpr std::size_t n_ref = Nmax - Nmin; 
         const std::array<lbm::Coord, n_ref> ny_vec = makeGridRefinements<Nmax, Nmin>(ny_base);
         std::array<lbm::grid::Errors, n_ref> errors;
         for(std::size_t i = 0; i < n_ref; ++i) {
-            const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(u_x_max, ny_vec[0], Re);
-            errors[i]          = runTestCore(ny_vec[i], u_x_max, nu);
+            const lbm::IterIndex max_it = 10000 * (ny_vec[i] * ny_vec[i]) / (ny_base * ny_base);
+            errors[i]          = runTestCore(ny_vec[i], u_x_max, nu, max_it);
         }
 
         std::array<lbm::Real, n_ref> l2_errors;
@@ -165,16 +174,18 @@ namespace {
 
     template <std::size_t Nmax, std::size_t Nmin>
     [[nodiscard]] auto runTimeTest(const lbm::Coord ny, const lbm::Real u_x_max_base) {
-        constexpr lbm::Real Re      = 1;
+        constexpr lbm::Real Re      = 6.4;
         constexpr std::size_t n_ref = Nmax - Nmin;
  
-        const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(u_x_max_base, ny, Re);
+        
  
         const std::array<lbm::Real, n_ref> u_x_max_vec = makeVelocityRefinements<Nmax, Nmin>(u_x_max_base);
  
         std::array<lbm::grid::Errors, n_ref> errors;
-        for (std::size_t i = 0; i < n_ref; ++i)
+        for (std::size_t i = 0; i < n_ref; ++i) {
+            const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(u_x_max_vec[i], ny, Re);
             errors[i] = runTestCore(ny, u_x_max_vec[i], nu);
+        }
  
         std::array<lbm::Real, n_ref> l2_errors;
         std::ranges::transform(errors, l2_errors.begin(), [](const auto& e) { return e.l2; });
@@ -197,8 +208,8 @@ namespace {
 
 int main() {
 
-    constexpr std::size_t n_min   = 4;
-    constexpr std::size_t n_max   = 7;
+    constexpr std::size_t n_min   = 2;
+    constexpr std::size_t n_max   = 8;
     constexpr lbm::Coord  ny_base = 2;
     constexpr lbm::Real   u_x_max = lbm::Real(1e-2);
 

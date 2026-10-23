@@ -11,7 +11,7 @@
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 
-namespace lbm::bcs {
+namespace lbm::bcs::detail {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, BCPolicy<VS, L> Policy>
     class BCCore {
@@ -41,4 +41,4 @@ namespace lbm::bcs {
 
     };
     
-} // namespace lbm::bcs
+} // namespace lbm::bcs::detail

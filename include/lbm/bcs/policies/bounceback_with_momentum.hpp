@@ -5,6 +5,7 @@
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
+#include <lbm/bcs/detail/solid_boundary_tag.hpp>
 #include <lbm/bcs/policies/bounceback.hpp>
 #include <lbm/moments/compute_density.hpp>
 #include <lbm/linalg/operators/inner.hpp>
@@ -12,7 +13,7 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, grid::GridVectorField<VS::D> UWall>
-    struct BouncebackWithMomentumBC {
+    struct BouncebackWithMomentumBC : public detail::SolidBoundaryTag {
         public:
             explicit BouncebackWithMomentumBC(UWall u_wall) noexcept :
                 u_wall_{u_wall} {} 

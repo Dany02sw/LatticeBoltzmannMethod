@@ -12,21 +12,30 @@
 namespace lbm::grid::detail {
 
     template <Dim D, Layout<D> L>
-    [[nodiscard]] std::vector<Index> computeFluidNodes(const L& layout) {
-        const Coords<D>& sizes = layout.sizes();
+    [[nodiscard]] std::vector<bool> markSolidNodes(const L& layout, const std::vector<Coords<D>>& solid_nodes) {
         const GridVolume grid_volume = layout.gridVolume();
-        std::vector<Index> nodes;
-        nodes.reserve(grid_volume);
-        forEachCoord(
-            sizes,
-            [&](const Coords<D>& coords) {
-                for (Dim d = 0; d < D; ++d)
-                    if (coords[d] == 0 || coords[d] == (sizes[d] - 1))
-                        return;
-                nodes.push_back(layout.nodeIndex(coords));
-            }
-        );
-        return nodes;
+        std::vector<bool> is_solid(grid_volume, false);
+        for (const Coords<D>& coords : solid_nodes)
+            is_solid[layout.nodeIndex(coords)] = true;
+        return is_solid;
+    } 
+
+
+    [[nodiscard]] inline std::vector<Index> buildFluidNodes(const std::vector<bool>& is_solid) {
+        const GridVolume grid_volume = GridVolume(is_solid.size());
+        std::vector<Index> fluid_nodes;
+        fluid_nodes.reserve(grid_volume);
+        for (Index idx = 0; idx < grid_volume; ++idx)
+            if (!is_solid[idx])
+                fluid_nodes.emplace_back(idx);
+        return fluid_nodes;
     }
+
+
+    template <Dim D, Layout<D> L>
+    [[nodiscard]] std::vector<Index> computeFluidNodes(const L& layout, const std::vector<Coords<D>>& solid_nodes) {
+        return buildFluidNodes(markSolidNodes(layout, solid_nodes));
+    } 
+
 
 } // namespace lbm::grid::detail

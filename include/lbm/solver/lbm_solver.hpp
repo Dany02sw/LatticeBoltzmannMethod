@@ -33,7 +33,7 @@ namespace lbm::solver {
         equilibrium::EquilibriumPolicy EqPolicy,
         collision::CollisionalOperator<VS> CollOp,
         force::ForcingScheme<VS> Force,
-        bcs::BoundaryConditionSet BCs,
+        bcs::BoundaryConditionSet<VS::D> BCs,
         convergence::CheckableCriterion Convergence
     >
     class LBMSolver{
@@ -58,7 +58,7 @@ namespace lbm::solver {
                 },
                 bcs_{std::move(bcs)},
                 convergence_{std::move(convergence)},
-                fluid_nodes_{grid::detail::computeFluidNodes<VS::D>(grid_.layout())} {
+                fluid_nodes_{grid::detail::computeFluidNodes<VS::D>(grid_.layout(), bcs_.solidNodes())} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 } 
@@ -66,7 +66,9 @@ namespace lbm::solver {
 
             void solve(IterIndex max_it) {
                 for(IterIndex it = 1; it <= max_it; ++it) {
+                    grid_.macroState().swapVelocityBuffers();
                     collisionStep();
+                    grid_.populations().swapBuffers();
                     streamingStep();
                     bcs_.applyBoundaryConditions();
                     grid_.populations().swapBuffers();
@@ -74,8 +76,6 @@ namespace lbm::solver {
                         tbx::io::print("Converged reached at iteration: ", it);
                         break;
                     }
-                    if (it == max_it) break;
-                    grid_.macroState().swapVelocityBuffers();
                 }
             }
 
@@ -94,19 +94,31 @@ namespace lbm::solver {
             void streamingStep() {
                 for(Index idx : fluid_nodes_)
                     for(PopIndex q = 0; q < VS::Q; ++q) {
-                        const Index target_idx = computeTargetFlatIndex(idx, q);
+                        const Coords<VS::D> target_coords = computeTargetCoords(idx, q);
+                        if (!isInBounds(target_coords))
+                            continue;
+                        const Index target_idx = grid_.layout().nodeIndex(target_coords);
                         grid_.populations().f_new(target_idx, q) = grid_.populations().f(idx, q);
                     }
             }
 
-            [[nodiscard]] Index computeTargetFlatIndex(Index idx, PopIndex q) const noexcept {
+            
+            [[nodiscard]] Coords<VS::D> computeTargetCoords(Index idx, PopIndex q) const noexcept {
                 using linalg::operator+;
                 const Direction<VS::D>& c_q            = VS::directions[q];
                 const Coords<VS::D>     current_coords = grid_.layout().idxToCoords(idx);
-                const Coords<VS::D>     new_coords     = current_coords + c_q;
-                return grid_.layout().nodeIndex(new_coords);
+                return current_coords + c_q;
             }
 
+
+            [[nodiscard]] bool isInBounds(const Coords<VS::D>& coords) const noexcept {
+                const Coords<VS::D>& sizes = grid_.layout().sizes();
+                for (Dim d = 0; d < VS::D; ++d)
+                    if (coords[d] < 0 || coords[d] >= sizes[d])
+                        return false;
+                return true;
+            }
+            
 
             template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
             void initializePopulations(const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state) noexcept {
