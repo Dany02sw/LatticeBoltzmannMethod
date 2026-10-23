@@ -13,25 +13,70 @@ namespace {
     using VS = lbm::velocity::D2Q9;
     using L  = lbm::grid::CartesianLayout<VS::D>;
 
-    constexpr lbm::Coord length_ratio = 1;
+    struct Common {
+        static constexpr lbm::Real           Re             = lbm::Real(6.4);
+        static constexpr lbm::Real           rho_0          = lbm::Real(1);
+        static constexpr lbm::Field<VS::D>   u_0            = lbm::Field<VS::D>{0, 0};
 
+        static constexpr lbm::Coord          length_ratio   = lbm::Coord(1);
+        static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
+        static constexpr lbm::Real           tol            = lbm::Real(1e-9);
+        static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e3);
+        static constexpr lbm::IterIndex      max_it_base    = lbm::IterIndex(1e4);
+        static constexpr auto                error_selector = &lbm::grid::Errors::l2;
+    };
+
+    enum class ConvergenceKind { GridRefinement, MachNumber };
+    template <ConvergenceKind CK> struct TestTraits;
+
+    template <>
+    struct TestTraits<ConvergenceKind::GridRefinement> : public Common {
+        static constexpr std::size_t n_min   = 3;
+        static constexpr std::size_t n_max   = 6;
+        static constexpr std::size_t n_ref   = n_max - n_min;
+        static constexpr lbm::Coord  ny_base = 2;
+        static constexpr lbm::Real   u_x_max = lbm::Real(1e-2);
+    };
+
+    template <>
+    struct TestTraits<ConvergenceKind::MachNumber> : public Common {
+        static constexpr lbm::Coord  ny_fixed            = 64;
+        static constexpr lbm::Real   u_x_max_base        = lbm::Real(1e-2);
+        static constexpr lbm::Real   u_refinement_factor = lbm::Real(0.5);
+        static constexpr std::size_t n_min               = 2;
+        static constexpr std::size_t n_max               = 8;
+        static constexpr std::size_t n_ref               = n_max - n_min;
+    };
+
+
+    // FIX-ME: to be done with reductions ops
     template <std::size_t N, typename T>
     [[nodiscard]] constexpr T pow(const T base) {
-        T result = base;
-        for (std::size_t i = 1; i < N; ++i)
-            result *= base;
-        return result;
+        if constexpr (N == 0) {
+            return T(1);
+        } else {
+            T result = base;
+            for (std::size_t i = 1; i < N; ++i)
+                result *= base;
+            return result;
+        }
     }
 
     template <std::size_t Nmax, std::size_t Nmin>
-    [[nodiscard]] constexpr auto makeGridRefinements(const lbm::Real base) noexcept {
+    [[nodiscard]] constexpr auto makeRefinements(const lbm::Real initial_value, const lbm::Real refinement_factor) noexcept {
         constexpr std::size_t N = Nmax - Nmin;
         static_assert(Nmax > 0 && Nmin > 0 && N > 0, "Invalid number of refinements!");
-        const lbm::Coord first = pow<Nmin>(base);
+        const lbm::Coord first = pow<Nmin>(initial_value);
         std::array<lbm::Coord, N> result{first};
         for (std::size_t i = 1; i < N; ++i)
-            result[i] = result[i-1] * base;
+            result[i] = result[i-1] * refinement_factor;
         return result;
+    }
+
+
+    [[nodiscard]] constexpr auto makeGridRefinements() noexcept {
+        using SpaceTraits = TestTraits<ConvergenceKind::GridRefinement>;
+        return makeRefinements<SpaceTraits::n_max, SpaceTraits::n_min>(SpaceTraits::ny_base, SpaceTraits::ny_base);
     }
 
 
@@ -71,15 +116,10 @@ namespace {
     }
 
 
-    template <lbm::grid::NormKind NK>
-    [[nodiscard]] auto makeConvergenceCriterion(
-        const lbm::grid::Grid<VS, L>& grid,
-        lbm::Real tol,
-        lbm::IterIndex check_every
-    ) {
-        using C  = lbm::convergence::VelocityConvergence<VS::D, NK>;
-        C velocity_convergence{grid.macroState(), tol};
-        return lbm::convergence::ConvergenceCriterionHandler{velocity_convergence, check_every};
+    [[nodiscard]] auto makeConvergenceCriterion(const lbm::grid::Grid<VS, L>& grid) {
+        using C  = lbm::convergence::VelocityConvergence<VS::D, Common::NK>;
+        C velocity_convergence{grid.macroState(), Common::tol};
+        return lbm::convergence::ConvergenceCriterionHandler{velocity_convergence, Common::check_every};
     }
 
 
@@ -89,34 +129,24 @@ namespace {
     }
 
 
-    [[nodiscard]] lbm::grid::Errors runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it = 10000) {
-        const lbm::Coord nx = length_ratio * ny;
+    [[nodiscard]] lbm::grid::Errors runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it) {
+        const lbm::Coord         nx    = Common::length_ratio * ny;
         const lbm::Coords<VS::D> sizes = {nx, ny};
-
-        
+      
         const lbm::Real omega  = lbm::utils::computeOmegaFromViscosity<VS>(nu);
 
-        constexpr lbm::Real         rho_0 = lbm::Real(1);
-        constexpr lbm::Field<VS::D> u_0   = lbm::Field<VS::D>{0, 0};
-
-        const     lbm::Real f_x = lbm::Real(8) * rho_0 * nu * u_x_max / (ny * ny);
+        const     lbm::Real f_x = lbm::Real(8) * Common::rho_0 * nu * u_x_max / (ny * ny);
         constexpr lbm::Real f_y = lbm::Real(0);
         const     lbm::Field<VS::D> f{f_x, f_y};
 
-        constexpr lbm::grid::NormKind NK     = lbm::grid::NormKind::L2;
-
-        constexpr lbm::Real      tol         = lbm::Real(1e-6);
-        constexpr lbm::IterIndex check_every = lbm::IterIndex(1000);
-
-
         L layout{sizes};
         lbm::grid::Grid<VS, L> grid{layout};
-        lbm::bcs::DomainBCs domain_bcs = makeDomainBCs(grid);
-        auto convergence_criterion_handler = makeConvergenceCriterion<NK>(grid, tol, check_every);
+        lbm::bcs::DomainBCs domain_bcs     = makeDomainBCs(grid);
+        auto convergence_criterion_handler = makeConvergenceCriterion(grid);
         lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
         lbm::collision::BGKOperator<VS> bgk_collision{omega};
         auto forcing_scheme = makeForcingTerm(omega, f);
-        const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(rho_0, u_0);
+        const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
         lbm::solver::LBMSolver lbm_solver{
             grid,
             equilibrium_policy,
@@ -127,76 +157,68 @@ namespace {
             ic
         };
 
-        
         lbm_solver.solve(max_it);
         
         const auto lambda_u_ex  = [&] (const lbm::Coords<VS::D>& coords) -> lbm::Field<VS::D> {
-            const lbm::Coord y  = coords[1];
-            const lbm::Real u_x = (f_x / (lbm::Real(2) * rho_0 * nu)) * y * (ny - y);
+            const     lbm::Coord y  = coords[1];
+            const     lbm::Real u_x = (f_x / (lbm::Real(2) * Common::rho_0 * nu)) * y * (ny - y);
             constexpr lbm::Real u_y = lbm::Real(0);
             return {u_x, u_y};
         };
         lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(grid.layout(), lambda_u_ex);
         
-        tbx::io::print(nx, ny);
         auto errors = lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid);
-        auto idx = 4;
-        auto idx_to_coords = grid.layout().idxToCoords(idx);
-        tbx::io::print("coords:", idx_to_coords[0], idx_to_coords[1]);
-        tbx::io::print("u:", grid.macroState().velocityField()[idx][0], grid.macroState().velocityField()[idx][1]);
-        tbx::io::print("rho:", grid.macroState().densityField()[idx]);
-        tbx::io::print("f_new:", grid.populations().f_new(idx, 1));
-        tbx::io::print("u_ex:", u_ex_grid[idx][0], u_ex_grid[idx][1]);
         errors.printErrors();
         return errors;
     }
 
-    template <std::size_t Nmax, std::size_t Nmin>
-    [[nodiscard]] auto runSpaceTest(const lbm::Coord ny_base, const lbm::Real u_x_max) {
-        constexpr lbm::Real Re      = 1;
-        const lbm::Real nu          = lbm::utils::computeViscosityFromReynolds(u_x_max, ny_base, Re);
-        constexpr std::size_t n_ref = Nmax - Nmin; 
-        const std::array<lbm::Coord, n_ref> ny_vec = makeGridRefinements<Nmax, Nmin>(ny_base);
-        std::array<lbm::grid::Errors, n_ref> errors;
-        for(std::size_t i = 0; i < n_ref; ++i) {
-            const lbm::IterIndex max_it = 10000 * (ny_vec[i] * ny_vec[i]) / (ny_base * ny_base);
-            errors[i]          = runTestCore(ny_vec[i], u_x_max, nu, max_it);
-        }
+    template <std::size_t Nref>
+    [[nodiscard]] auto postprocessResults(
+        const std::array<lbm::grid::Errors, Nref>& full_errors,
+        const std::array<lbm::Real, Nref>&         refinements
+    ) {
+        std::array<lbm::Real, Nref> field_errors;
+        std::ranges::transform(full_errors, field_errors.begin(), [](const auto& e) { return e.*Common::error_selector; });
 
-        std::array<lbm::Real, n_ref> l2_errors;
-        std::ranges::transform(errors, l2_errors.begin(), [](const auto& e) { return e.l2; });
-
-        std::array<lbm::Real, n_ref> h;
-        std::ranges::transform(ny_vec, h.begin(), [] (const auto& ny) { return lbm::Real(1) / ny; });
-        return tbx::analysis::convergenceRate(l2_errors, h);
+        return tbx::analysis::convergenceRate(field_errors, refinements); 
     }
 
 
-    template <std::size_t Nmax, std::size_t Nmin>
-    [[nodiscard]] auto runTimeTest(const lbm::Coord ny, const lbm::Real u_x_max_base) {
-        constexpr lbm::Real Re      = 6.4;
-        constexpr std::size_t n_ref = Nmax - Nmin;
- 
-        
- 
-        const std::array<lbm::Real, n_ref> u_x_max_vec = makeVelocityRefinements<Nmax, Nmin>(u_x_max_base);
- 
-        std::array<lbm::grid::Errors, n_ref> errors;
-        for (std::size_t i = 0; i < n_ref; ++i) {
-            const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(u_x_max_vec[i], ny, Re);
-            errors[i] = runTestCore(ny, u_x_max_vec[i], nu);
+    [[nodiscard]] auto runSpaceTest() {
+        using SpaceTraits = TestTraits<ConvergenceKind::GridRefinement>;
+        const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(SpaceTraits::u_x_max, SpaceTraits::ny_base, Common::Re);
+        const std::array<lbm::Coord, SpaceTraits::n_ref> ny_vec = makeGridRefinements();
+        std::array<lbm::grid::Errors, SpaceTraits::n_ref> errors;
+        for(std::size_t i = 0; i < SpaceTraits::n_ref; ++i) {
+            const lbm::IterIndex max_it = Common::max_it_base * (ny_vec[i] * ny_vec[i]) / (SpaceTraits::ny_base * SpaceTraits::ny_base);
+            errors[i]                   = runTestCore(ny_vec[i], SpaceTraits::u_x_max, nu, max_it);
         }
- 
-        std::array<lbm::Real, n_ref> l2_errors;
-        std::ranges::transform(errors, l2_errors.begin(), [](const auto& e) { return e.l2; });
+
+        std::array<lbm::Real, SpaceTraits::n_ref> h;
+        std::ranges::transform(ny_vec, h.begin(), [] (const auto& ny) { return lbm::Real(1) / ny; });
+        return postprocessResults<SpaceTraits::n_ref>(errors, h);
+    }
+
+
+    [[nodiscard]] auto runTimeTest() {
+        using TimeTraits = TestTraits<ConvergenceKind::MachNumber>; 
+        const std::array<lbm::Real, TimeTraits::n_ref> u_x_max_vec = makeVelocityRefinements<TimeTraits::n_max, TimeTraits::n_min>(TimeTraits::u_x_max_base);
+        std::array<lbm::grid::Errors, TimeTraits::n_ref> errors;
+        for (std::size_t i = 0; i < TimeTraits::n_ref; ++i) {
+            const lbm::Real      nu     = lbm::utils::computeViscosityFromReynolds(u_x_max_vec[i], TimeTraits::ny_fixed, Common::Re);
+            const lbm::IterIndex max_it = Common::max_it_base * (TimeTraits::u_x_max_base / u_x_max_vec[i]);
+            errors[i] = runTestCore(TimeTraits::ny_fixed, u_x_max_vec[i], nu, max_it);
+        }
 
         const lbm::Real c_s = std::sqrt(VS::CS2);
  
-        std::array<lbm::Real, n_ref> ma;
+        std::array<lbm::Real, TimeTraits::n_ref> ma;
         std::ranges::transform(u_x_max_vec, ma.begin(), [c_s] (const auto& u) { return u / c_s; });
  
-        return tbx::analysis::convergenceRate(l2_errors, ma);  
+        return postprocessResults<>(errors, ma);  
     }
+
+    
 
     void printRates(const auto& p, std::string_view header) {
         tbx::io::print("---", header, "---");
@@ -208,22 +230,14 @@ namespace {
 
 int main() {
 
-    constexpr std::size_t n_min   = 2;
-    constexpr std::size_t n_max   = 8;
-    constexpr lbm::Coord  ny_base = 2;
-    constexpr lbm::Real   u_x_max = lbm::Real(1e-2);
-
     tbx::io::print("\nRun space convergence...");
-    const auto space_p_l2 = runSpaceTest<n_max, n_min>(ny_base, u_x_max);
-
-    constexpr lbm::Coord ny_fixed    = 64;
-    constexpr lbm::Real u_x_max_base = lbm::Real(1e-2);
+    const auto space_p_l2 = runSpaceTest();
 
     tbx::io::print("\nRun time convergence...");
-    const auto time_p_l2 = runTimeTest<n_max, n_min>(ny_fixed, u_x_max_base);
+    const auto time_p_l2 = runTimeTest();
 
     printRates(space_p_l2, "Space convergence (h = 1/ny)");
-    printRates(time_p_l2, "Time/Mach convergence (nu, ny fixed)");
+    printRates(time_p_l2,  "Time/Mach convergence (nu, ny fixed)");
     
     return 0;
 }

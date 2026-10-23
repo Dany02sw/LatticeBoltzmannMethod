@@ -5,6 +5,7 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
+#include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
 
 namespace lbm::bcs {
@@ -26,8 +27,9 @@ namespace lbm::bcs {
                 const Coords<VS::D>& sizes
             ) noexcept {
                 using linalg::operator+;
+                using linalg::operator-;
                 using linalg::operator%;
-                return (coords + c_q + sizes) % sizes;
+                return (coords - c_q + sizes) % sizes;
             }
             
     };
