@@ -4,6 +4,7 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
+#include <lbm/bcs/detail/foldable_bc.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
@@ -11,17 +12,23 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct PeriodicBC {
+    struct PeriodicBC : public detail::FoldableBC<VS, L, PeriodicBC<VS, L>> {
         public:
-            [[nodiscard]] Real operator()(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
-                const Coords<VS::D> target     = oppositeTarget(node_context.coords, VS::directions[q], node_context.layout.sizes());
-                const Index         target_idx = node_context.layout.nodeIndex(target);
-                return node_context.populations.f(target_idx, q);
+            [[nodiscard]] static constexpr detail::BCTarget target(
+                detail::TopologyContext<VS, L> topology_context,
+                PopIndex q
+            ) noexcept {
+                const Coords<VS::D> target     = oppositeTarget(topology_context.coords, VS::directions[q], topology_context.layout.sizes());
+                const Index         target_idx = topology_context.layout.nodeIndex(target);
+                return {
+                    .idx = target_idx,
+                    .q   = q
+                };
             }
 
             
         private:
-            [[nodiscard]] static Coords<VS::D> oppositeTarget(
+            [[nodiscard]] static constexpr Coords<VS::D> oppositeTarget(
                 const Coords<VS::D>& coords,
                 const Direction<VS::D>& c_q,
                 const Coords<VS::D>& sizes

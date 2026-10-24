@@ -1,7 +1,5 @@
 #pragma once
 
-#include <cmath>
-
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/norm/norm_l2_squared.hpp>
@@ -20,8 +18,7 @@ namespace lbm::grid::detail {
             using linalg::operator-;
             return linalg::normL2Squared(a - b);
         }
-
-        [[nodiscard]] static Real finalize(Real x) noexcept { return std::sqrt(x); }
+ 
     };
 
 

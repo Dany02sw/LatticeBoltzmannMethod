@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string_view>
+#include <cmath>
 
 #include <lbm/grid/norm/norm_kind.hpp>
 #include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
@@ -14,6 +15,8 @@ namespace lbm::grid {
     struct NormTraits<NormKind::L2> : detail::L2Base {
         using GridReductionOp = linalg::SumOp;
         static constexpr std::string_view name = "L2";
+
+        [[nodiscard]] static Real finalize(Real x, Real w) noexcept { return std::sqrt(w * x); }
     };
 
 } // namespace lbm::grid

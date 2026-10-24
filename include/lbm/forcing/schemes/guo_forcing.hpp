@@ -35,7 +35,7 @@ namespace lbm::force {
                 force_{std::move(force)}, one_minus_omega_half_{(k::one - k::one_half * omega)} {}
 
             [[nodiscard]] Field<VS::D> correctVelocity(const Field<VS::D>& u_raw, Real rho, Index idx) const {
-                const Field<VS::D> correction_term = force_(idx) / (Real(2)*rho);
+                const Field<VS::D> correction_term = force_(idx) / (Real(2) * rho);
                 return u_raw + correction_term;
             }
 

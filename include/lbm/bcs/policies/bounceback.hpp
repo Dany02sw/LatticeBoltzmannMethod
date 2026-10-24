@@ -5,14 +5,23 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 #include <lbm/bcs/detail/solid_boundary_tag.hpp>
-
+#include <lbm/bcs/detail/foldable_bc.hpp>
 
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct BouncebackBC : public detail::SolidBoundaryTag {
-        [[nodiscard]] Real operator()(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
-            return node_context.populations.f(node_context.node_idx, VS::opp[q]);
+    struct BouncebackBC :
+        public detail::SolidBoundaryTag,
+        public detail::FoldableBC<VS, L, BouncebackBC<VS, L>> {
+
+        [[nodiscard]] static constexpr detail::BCTarget target(
+            detail::TopologyContext<VS, L> topology_context,
+            PopIndex q
+        ) noexcept {
+            return {
+                .idx = topology_context.node_idx,
+                .q   = VS::opp[q]
+            };
         }
     };
     

@@ -8,6 +8,7 @@
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/grid.hpp>
+#include <lbm/grid/utils/is_in_bounds.hpp>
 #include <lbm/grid/detail/compute_fluid_nodes.hpp>
 
 #include <lbm/equilibrium/concepts.hpp>
@@ -92,10 +93,11 @@ namespace lbm::solver {
             }
 
             void streamingStep() {
+                const Coords<VS::D>& sizes = grid_.layout().sizes();
                 for(Index idx : fluid_nodes_)
                     for(PopIndex q = 0; q < VS::Q; ++q) {
                         const Coords<VS::D> target_coords = computeTargetCoords(idx, q);
-                        if (!isInBounds(target_coords))
+                        if (!grid::isInBounds(target_coords, sizes))
                             continue;
                         const Index target_idx = grid_.layout().nodeIndex(target_coords);
                         grid_.populations().f_new(target_idx, q) = grid_.populations().f(idx, q);
@@ -108,15 +110,6 @@ namespace lbm::solver {
                 const Direction<VS::D>& c_q            = VS::directions[q];
                 const Coords<VS::D>     current_coords = grid_.layout().idxToCoords(idx);
                 return current_coords + c_q;
-            }
-
-
-            [[nodiscard]] bool isInBounds(const Coords<VS::D>& coords) const noexcept {
-                const Coords<VS::D>& sizes = grid_.layout().sizes();
-                for (Dim d = 0; d < VS::D; ++d)
-                    if (coords[d] < 0 || coords[d] >= sizes[d])
-                        return false;
-                return true;
             }
             
 

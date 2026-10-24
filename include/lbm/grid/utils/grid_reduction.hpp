@@ -10,11 +10,10 @@ namespace lbm::grid {
     namespace detail {
     
         template <typename T, Dim D>
-        concept GridReductionTraits = requires(const Field<D>& a, const Field<D>& b, Real x) {
+        concept GridReductionTraits = requires(const Field<D>& a, const Field<D>& b) {
             typename T::GridReductionOp;
             { T::nodalContribution(a)    } noexcept -> std::convertible_to<Real>;
             { T::nodalContribution(a, b) } noexcept -> std::convertible_to<Real>;
-            { T::finalize(x)             }          -> std::convertible_to<Real>;
         } &&
         linalg::detail::ReductionOperator<typename T::GridReductionOp, Real>;
     
@@ -28,7 +27,7 @@ namespace lbm::grid {
         Real accumulator = Traits::GridReductionOp::template identity<Real>();
         for (const auto& nodal_field : grid_field)
             accumulator = Traits::GridReductionOp::apply(accumulator, Traits::nodalContribution(nodal_field));
-        return Traits::finalize(accumulator);
+        return accumulator;
     }
 
 
@@ -44,7 +43,7 @@ namespace lbm::grid {
                 accumulator,
                 Traits::nodalContribution(grid_field_new[i], grid_field_old[i])
             );
-        return Traits::finalize(accumulator);
+        return accumulator;
     }
 
 } // namespace lbm::grid

@@ -29,7 +29,7 @@ namespace lbm::grid {
             return linalg::normL1(a - b);
         }
 
-        [[nodiscard]] static Real finalize(Real x) noexcept { return x; }
+        [[nodiscard]] static Real finalize(Real x, Real w) noexcept { return w * x; }
     };
 
 } // namespace lbm::grid

@@ -60,9 +60,9 @@ namespace lbm::collision {
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
 
-                    runCore(f_new[q], f_parts, f_eq_parts);
+                    runCore(f_new[q], f_parts, f_eq_parts, Real(1));
                     if (q != q_opp)
-                        runCore(f_new[q_opp], f_parts, f_eq_parts);
+                        runCore(f_new[q_opp], f_parts, f_eq_parts, Real(-1));
                 }
             }
 
@@ -75,10 +75,11 @@ namespace lbm::collision {
             constexpr void runCore(
                 Real& f_new,
                 detail::SymAsymParts f_parts,
-                detail::SymAsymParts f_eq_parts
+                detail::SymAsymParts f_eq_parts,
+                Real asym_sign
             ) const noexcept {
                 using detail::relax;
-                f_new = relax(f_parts.sym, f_eq_parts.sym, omega_plus_) + relax(f_parts.asym, f_eq_parts.asym, omega_minus_);
+                f_new = relax(f_parts.sym, f_eq_parts.sym, omega_plus_) + asym_sign * relax(f_parts.asym, f_eq_parts.asym, omega_minus_);
             }
 
             [[nodiscard]] static Real computeOmegaMinus(Real omega_plus) noexcept {

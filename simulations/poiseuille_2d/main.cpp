@@ -31,7 +31,7 @@ namespace {
 
     template <>
     struct TestTraits<ConvergenceKind::GridRefinement> : public Common {
-        static constexpr std::size_t n_min   = 3;
+        static constexpr std::size_t n_min   = 2;
         static constexpr std::size_t n_max   = 6;
         static constexpr std::size_t n_ref   = n_max - n_min;
         static constexpr lbm::Coord  ny_base = 2;
@@ -40,12 +40,18 @@ namespace {
 
     template <>
     struct TestTraits<ConvergenceKind::MachNumber> : public Common {
-        static constexpr lbm::Coord  ny_fixed            = 64;
+        static constexpr lbm::Coord  ny_fixed            = 32;
         static constexpr lbm::Real   u_x_max_base        = lbm::Real(1e-2);
         static constexpr lbm::Real   u_refinement_factor = lbm::Real(0.5);
-        static constexpr std::size_t n_min               = 2;
-        static constexpr std::size_t n_max               = 8;
+        static constexpr std::size_t n_min               = 4;
+        static constexpr std::size_t n_max               = 6;
         static constexpr std::size_t n_ref               = n_max - n_min;
+    };
+
+
+    struct Results {
+        lbm::grid::Errors errors;
+        lbm::Real         h;
     };
 
 
@@ -53,7 +59,7 @@ namespace {
     template <std::size_t N, typename T>
     [[nodiscard]] constexpr T pow(const T base) {
         if constexpr (N == 0) {
-            return T(1);
+            return T{1};
         } else {
             T result = base;
             for (std::size_t i = 1; i < N; ++i)
@@ -82,14 +88,15 @@ namespace {
 
     template <std::size_t Nmax, std::size_t Nmin>
     [[nodiscard]] constexpr auto makeVelocityRefinements(const lbm::Real base) noexcept {
+        using TimeTraits = TestTraits<ConvergenceKind::MachNumber>;
         constexpr std::size_t N = Nmax - Nmin;
         static_assert(Nmax > 0 && Nmin > 0 && N > 0, "Invalid number of refinements!");
         std::array<lbm::Real, N> result{};
         result[0] = base;
         for (std::size_t i = 0; i < Nmin; ++i)
-            result[0] *= lbm::Real(0.5);
+            result[0] *= TimeTraits::u_refinement_factor;
         for (std::size_t i = 1; i < N; ++i)
-            result[i] = result[i-1] * lbm::Real(0.5);
+            result[i] = result[i-1] * TimeTraits::u_refinement_factor;
         return result;
     }
     
@@ -129,7 +136,7 @@ namespace {
     }
 
 
-    [[nodiscard]] lbm::grid::Errors runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it) {
+    [[nodiscard]] Results runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it) {
         const lbm::Coord         nx    = Common::length_ratio * ny;
         const lbm::Coords<VS::D> sizes = {nx, ny};
       
@@ -167,18 +174,20 @@ namespace {
         };
         lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(grid.layout(), lambda_u_ex);
         
-        auto errors = lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid);
+        const lbm::Real h      = lbm::Real(1) / ny;
+        const lbm::Real weight = pow<VS::D>(h);
+        auto errors = lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid, weight);
         errors.printErrors();
-        return errors;
+        return { .errors = errors, .h = h };
     }
 
     template <std::size_t Nref>
     [[nodiscard]] auto postprocessResults(
-        const std::array<lbm::grid::Errors, Nref>& full_errors,
-        const std::array<lbm::Real, Nref>&         refinements
+        const std::array<Results, Nref>&   full_results,
+        const std::array<lbm::Real, Nref>& refinements
     ) {
         std::array<lbm::Real, Nref> field_errors;
-        std::ranges::transform(full_errors, field_errors.begin(), [](const auto& e) { return e.*Common::error_selector; });
+        std::ranges::transform(full_results, field_errors.begin(), [](const auto& e) { return e.errors.*Common::error_selector; });
 
         return tbx::analysis::convergenceRate(field_errors, refinements); 
     }
@@ -188,34 +197,34 @@ namespace {
         using SpaceTraits = TestTraits<ConvergenceKind::GridRefinement>;
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(SpaceTraits::u_x_max, SpaceTraits::ny_base, Common::Re);
         const std::array<lbm::Coord, SpaceTraits::n_ref> ny_vec = makeGridRefinements();
-        std::array<lbm::grid::Errors, SpaceTraits::n_ref> errors;
+        std::array<Results, SpaceTraits::n_ref> results;
         for(std::size_t i = 0; i < SpaceTraits::n_ref; ++i) {
             const lbm::IterIndex max_it = Common::max_it_base * (ny_vec[i] * ny_vec[i]) / (SpaceTraits::ny_base * SpaceTraits::ny_base);
-            errors[i]                   = runTestCore(ny_vec[i], SpaceTraits::u_x_max, nu, max_it);
+            results[i]                  = runTestCore(ny_vec[i], SpaceTraits::u_x_max, nu, max_it);
         }
 
-        std::array<lbm::Real, SpaceTraits::n_ref> h;
-        std::ranges::transform(ny_vec, h.begin(), [] (const auto& ny) { return lbm::Real(1) / ny; });
-        return postprocessResults<SpaceTraits::n_ref>(errors, h);
+        std::array<lbm::Real, SpaceTraits::n_ref> h_ref;
+        std::ranges::transform(results, h_ref.begin(), [] (const auto& r) { return r.h; });
+        return postprocessResults<SpaceTraits::n_ref>(results, h_ref);
     }
 
 
     [[nodiscard]] auto runTimeTest() {
         using TimeTraits = TestTraits<ConvergenceKind::MachNumber>; 
         const std::array<lbm::Real, TimeTraits::n_ref> u_x_max_vec = makeVelocityRefinements<TimeTraits::n_max, TimeTraits::n_min>(TimeTraits::u_x_max_base);
-        std::array<lbm::grid::Errors, TimeTraits::n_ref> errors;
+        std::array<Results, TimeTraits::n_ref> results;
         for (std::size_t i = 0; i < TimeTraits::n_ref; ++i) {
             const lbm::Real      nu     = lbm::utils::computeViscosityFromReynolds(u_x_max_vec[i], TimeTraits::ny_fixed, Common::Re);
             const lbm::IterIndex max_it = Common::max_it_base * (TimeTraits::u_x_max_base / u_x_max_vec[i]);
-            errors[i] = runTestCore(TimeTraits::ny_fixed, u_x_max_vec[i], nu, max_it);
+            results[i]                  = runTestCore(TimeTraits::ny_fixed, u_x_max_vec[i], nu, max_it);
         }
 
         const lbm::Real c_s = std::sqrt(VS::CS2);
  
-        std::array<lbm::Real, TimeTraits::n_ref> ma;
-        std::ranges::transform(u_x_max_vec, ma.begin(), [c_s] (const auto& u) { return u / c_s; });
+        std::array<lbm::Real, TimeTraits::n_ref> ma_ref;
+        std::ranges::transform(u_x_max_vec, ma_ref.begin(), [c_s] (const auto& u) { return u / c_s; });
  
-        return postprocessResults<>(errors, ma);  
+        return postprocessResults<TimeTraits::n_ref>(results, ma_ref);  
     }
 
     
