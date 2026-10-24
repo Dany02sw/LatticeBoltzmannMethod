@@ -15,7 +15,7 @@ namespace lbm::grid::detail {
     };
 
 
-    struct BCTarget {
+    struct DistrIndices {
         Index    idx;
         PopIndex q;
     };

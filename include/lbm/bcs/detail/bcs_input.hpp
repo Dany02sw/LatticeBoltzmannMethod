@@ -9,7 +9,7 @@
 namespace lbm::bcs::detail {
 
     using grid::detail::TopologyContext;
-    using grid::detail::BCTarget;
+    using grid::detail::DistrIndices;
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
     struct NodeContext {

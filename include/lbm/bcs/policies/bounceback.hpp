@@ -14,7 +14,7 @@ namespace lbm::bcs {
         public detail::SolidBoundaryTag,
         public detail::FoldableBC<VS, L, BouncebackBC<VS, L>> {
 
-        [[nodiscard]] static constexpr detail::BCTarget target(
+        [[nodiscard]] static constexpr detail::DistrIndices target(
             detail::TopologyContext<VS, L> topology_context,
             PopIndex q
         ) noexcept {

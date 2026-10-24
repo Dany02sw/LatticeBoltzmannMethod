@@ -1,10 +1,12 @@
 #pragma once
 
 #include <concepts>
+#include <optional>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
+#include <lbm/grid/detail/topology_context.hpp>
 #include <lbm/bcs/detail/bcs_input.hpp>
 #include <lbm/bcs/detail/solid_boundary_tag.hpp>
 
@@ -44,5 +46,34 @@ namespace lbm::bcs {
     concept MaskPredicate = requires(M m, const Coords<D>& coords) {
         { m(coords) } -> std::same_as<bool>;
     };
+
+
+    template <typename Derived, typename VS, typename L>
+    concept FoldablePolicy =
+        velocity::VelocitySet<VS> &&
+        grid::Layout<L, VS::D>    &&
+        requires(detail::TopologyContext<VS, L> topology, PopIndex q) {
+            { Derived::target(topology, q) } noexcept -> std::same_as<detail::DistrIndices>;
+        };
+
+
+    template <typename F, typename VS, typename L>
+    concept FoldEntryLike = 
+        velocity::VelocitySet<VS> &&
+        grid::Layout<L, VS::D>    &&
+        requires (const F& f) {
+            typename F::PolicyType;
+            requires FoldablePolicy<typename F::PolicyType, VS, L>;
+            requires MaskPredicate<decltype(f.owns), VS::D>;
+        };
+
+
+    template <typename BR, typename VS, typename L>
+    concept BoundaryResolver = 
+        velocity::VelocitySet<VS> &&
+        grid::Layout<L, VS::D>    &&
+        requires (const BR& br, grid::detail::TopologyContext<VS, L> topology, PopIndex q, const Coords<VS::D>& raw_target) {
+            { br.resolve(topology, q, raw_target) } noexcept -> std::same_as<std::optional<grid::detail::DistrIndices>>;
+        };
 
 } // namespace lbm::bcs

@@ -14,7 +14,7 @@ namespace lbm::bcs {
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
     struct PeriodicBC : public detail::FoldableBC<VS, L, PeriodicBC<VS, L>> {
         public:
-            [[nodiscard]] static constexpr detail::BCTarget target(
+            [[nodiscard]] static constexpr detail::DistrIndices target(
                 detail::TopologyContext<VS, L> topology_context,
                 PopIndex q
             ) noexcept {
