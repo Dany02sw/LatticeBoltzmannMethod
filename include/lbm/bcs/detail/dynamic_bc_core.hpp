@@ -4,31 +4,36 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
+
 #include <lbm/grid/grid.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
-#include <lbm/linalg/operators/elementwise/mod.hpp>
-#include <lbm/bcs/concepts.hpp>
-#include <lbm/bcs/detail/bcs_input.hpp>
+#include <lbm/grid/topology_context.hpp>
+
+#include <lbm/bcs/detail/concepts.hpp>
+#include <lbm/bcs/detail/node_context.hpp>
+
 
 namespace lbm::bcs::detail {
     
-    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, BCPolicy<VS, L> Policy>
-    class BCCore {
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, DynamicBCPolicy<VS, L> Policy>
+    class DynamicBCCore {
         public:
-            template <tbx::concepts::NotSelf<BCCore>... Args>
-            explicit BCCore(grid::Grid<VS, L>& grid, Args&&... args) noexcept :
+            template <tbx::concepts::NotSelf<DynamicBCCore>... Args>
+            explicit DynamicBCCore(grid::Grid<VS, L>& grid, Args&&... args) noexcept :
                 grid_{grid},
                 policy_{std::forward<Args>(args)...} {}
 
                 
             void apply(const Coords<VS::D>& coords) const noexcept {
                 const Index node_idx = grid_.layout().nodeIndex(coords);
+                const grid::TopologyContext<VS, L> topology{
+                    .coords   = coords,
+                    .node_idx = node_idx,
+                    .layout   = grid_.layout()
+                };
                 const detail::NodeContext<VS, L> context{
-                    .coords      = coords,
-                    .node_idx    = node_idx,
-                    .populations = grid_.populations(),
-                    .layout      = grid_.layout()
+                    .topology    = topology,
+                    .populations = grid_.populations()
                 };
                 for(PopIndex q = 0; q < VS::Q; ++q)
                     grid_.populations().f_new(node_idx, q) = policy_(context, q);

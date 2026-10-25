@@ -5,7 +5,7 @@
 #include <lbm/grid/concepts.hpp>
 
 
-namespace lbm::grid::detail {
+namespace lbm::grid {
 
     template <velocity::VelocitySet VS, Layout<VS::D> L>
     struct TopologyContext {
@@ -14,10 +14,4 @@ namespace lbm::grid::detail {
         const L&             layout;
     };
 
-
-    struct DistrIndices {
-        Index    idx;
-        PopIndex q;
-    };
-
-} // namespace lbm::grid::detail
+} // namespace lbm::grid

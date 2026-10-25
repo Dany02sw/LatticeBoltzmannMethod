@@ -9,7 +9,7 @@
 #include <lbm/linalg/operators/binary/product_op.hpp>
 
 
-namespace lbm::grid::detail {
+namespace lbm::grid {
 
     template <Dim D, Layout<D> L>
     [[nodiscard]] std::vector<bool> markSolidNodes(const L& layout, const std::vector<Coords<D>>& solid_nodes) {
@@ -38,4 +38,4 @@ namespace lbm::grid::detail {
     } 
 
 
-} // namespace lbm::grid::detail
+} // namespace lbm::grid

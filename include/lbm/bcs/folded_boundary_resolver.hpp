@@ -6,16 +6,18 @@
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/bcs/concepts.hpp>
-#include <lbm/bcs/detail/foldable_bc.hpp>
+#include <lbm/grid/topology_context.hpp>
+#include <lbm/grid/distr_indices.hpp>
+#include <lbm/bcs/detail/concepts.hpp>
+
 
 namespace lbm::bcs {
 
     template <
         velocity::VelocitySet VS,
         grid::Layout<VS::D>   L,
-        FoldablePolicy<VS, L> Policy,
-        MaskPredicate<VS::D>  Predicate
+        detail::FoldablePolicy<VS, L> Policy,
+        detail::MaskPredicate<VS::D>  Predicate
     >
     struct FoldEntry {
         using PolicyType = Policy;
@@ -23,18 +25,18 @@ namespace lbm::bcs {
     };
 
 
-    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, FoldEntryLike<VS, L>... Entries>
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, detail::FoldEntryLike<VS, L>... Entries>
     class FoldedBoundaryResolver {
         public:
             explicit constexpr FoldedBoundaryResolver(Entries... entries) noexcept :
                 entries_{std::move(entries)...} {}
 
-            [[nodiscard]] std::optional<grid::detail::DistrIndices> resolve(
-                grid::detail::TopologyContext<VS, L> topology,
+            [[nodiscard]] std::optional<grid::DistrIndices> resolve(
+                grid::TopologyContext<VS, L> topology,
                 PopIndex q,
                 const Coords<VS::D>& raw_target
             ) const noexcept {
-                std::optional<grid::detail::DistrIndices> result;
+                std::optional<grid::DistrIndices> result;
                 std::apply(
                     [&] (const auto&... e) { (tryEntry(e, result, topology, q, raw_target), ...); },
                     entries_
@@ -49,13 +51,13 @@ namespace lbm::bcs {
             template <typename Entry>
             static void tryEntry(
                 const Entry& entry,
-                std::optional<grid::detail::DistrIndices>& result,
-                grid::detail::TopologyContext<VS, L> topology,
+                std::optional<grid::DistrIndices>& result,
+                grid::TopologyContext<VS, L> topology,
                 PopIndex q,
                 const Coords<VS::D>& raw_target
             ) noexcept {
                 if (!result && entry.owns(raw_target))
-                    result = Entry::PolicyType::target(topology, q);
+                    result = Entry::PolicyType::targetIndices(topology, q, raw_target);
             }
 
     };

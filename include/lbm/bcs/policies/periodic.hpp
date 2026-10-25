@@ -3,8 +3,8 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/bcs/detail/bcs_input.hpp>
-#include <lbm/bcs/detail/foldable_bc.hpp>
+#include <lbm/grid/topology_context.hpp>
+#include <lbm/grid/distr_indices.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
@@ -12,13 +12,14 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct PeriodicBC : public detail::FoldableBC<VS, L, PeriodicBC<VS, L>> {
+    struct PeriodicBC {
         public:
-            [[nodiscard]] static constexpr detail::DistrIndices target(
-                detail::TopologyContext<VS, L> topology_context,
-                PopIndex q
+            [[nodiscard]] static constexpr grid::DistrIndices targetIndices(
+                grid::TopologyContext<VS, L> topology_context,
+                PopIndex q,
+                const Coords<VS::D>& raw_target
             ) noexcept {
-                const Coords<VS::D> target     = oppositeTarget(topology_context.coords, VS::directions[q], topology_context.layout.sizes());
+                const Coords<VS::D> target     = wrap(raw_target, topology_context.layout.sizes());
                 const Index         target_idx = topology_context.layout.nodeIndex(target);
                 return {
                     .idx = target_idx,
@@ -28,15 +29,13 @@ namespace lbm::bcs {
 
             
         private:
-            [[nodiscard]] static constexpr Coords<VS::D> oppositeTarget(
+            [[nodiscard]] static constexpr Coords<VS::D> wrap(
                 const Coords<VS::D>& coords,
-                const Direction<VS::D>& c_q,
                 const Coords<VS::D>& sizes
             ) noexcept {
                 using linalg::operator+;
-                using linalg::operator-;
                 using linalg::operator%;
-                return (coords - c_q + sizes) % sizes;
+                return (coords + sizes) % sizes;
             }
             
     };

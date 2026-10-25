@@ -3,11 +3,11 @@
 #include <tuple>
 #include <utility>
 
-#include <lbm/bcs/concepts.hpp>
+#include <lbm/bcs/detail/concepts.hpp>
 
 namespace lbm::bcs {
 
-    template <BCManagerLike Head, BCManagerLike... Rest>
+    template <detail::DynamicBCManagerLike Head, detail::DynamicBCManagerLike... Rest>
     class DomainBCs {
         public:
             static constexpr Dim D = Head::D;
@@ -42,7 +42,7 @@ namespace lbm::bcs {
 
             template <typename Manager>
             static void appendIfSolid(std::vector<Coords<D>>& solid_nodes, const Manager& m) {
-                if constexpr (SolidBC<typename Manager::PolicyType>)
+                if constexpr (detail::SolidBC<typename Manager::PolicyType>)
                     solid_nodes.insert(solid_nodes.end(), m.nodes().begin(), m.nodes().end());
             }
     };

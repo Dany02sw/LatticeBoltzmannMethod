@@ -8,8 +8,8 @@
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/grid.hpp>
-#include <lbm/grid/utils/is_in_bounds.hpp>
-#include <lbm/grid/detail/compute_fluid_nodes.hpp>
+#include <lbm/grid/utils/compute_fluid_nodes.hpp>
+#include <lbm/grid/utils/compute_streaming_links.hpp>
 
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/collision/concepts.hpp>
@@ -29,17 +29,17 @@
 
 namespace lbm::solver {
     template <
-        velocity::VelocitySet VS,
-        grid::Layout<VS::D>   L,
-        equilibrium::EquilibriumPolicy EqPolicy,
+        velocity::VelocitySet              VS,
+        grid::Layout<VS::D>                L,
+        equilibrium::EquilibriumPolicy     EqPolicy,
         collision::CollisionalOperator<VS> CollOp,
-        force::ForcingScheme<VS> Force,
-        bcs::BoundaryConditionSet<VS::D> BCs,
-        convergence::CheckableCriterion Convergence
+        force::ForcingScheme<VS>           Force,
+        bcs::BoundaryConditionSet<VS::D>   BCs,
+        convergence::CheckableCriterion    Convergence
     >
     class LBMSolver{
         public:
-            template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
+            template <grid::BoundaryResolver<VS, L> BR, grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
             explicit LBMSolver(
                 grid::Grid<VS, L>& grid,
                 EqPolicy eq_policy,
@@ -47,6 +47,7 @@ namespace lbm::solver {
                 Force forcing_scheme,
                 BCs bcs,
                 Convergence convergence,
+                BR boundary_resolver,
                 const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state
             ) noexcept :
                 grid_{grid},
@@ -59,7 +60,8 @@ namespace lbm::solver {
                 },
                 bcs_{std::move(bcs)},
                 convergence_{std::move(convergence)},
-                fluid_nodes_{grid::detail::computeFluidNodes<VS::D>(grid_.layout(), bcs_.solidNodes())} {
+                fluid_nodes_{grid::computeFluidNodes<VS::D>(grid_.layout(), bcs_.solidNodes())},
+                streaming_links_{grid::computeStreamingLinks<VS>(grid_.layout(), fluid_nodes_, boundary_resolver)} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 } 
@@ -83,9 +85,11 @@ namespace lbm::solver {
         private:
             grid::Grid<VS, L>& grid_;
             collision::CollisionStep<VS, EqPolicy, CollOp, Force>  collision_step_;
-            BCs bcs_;
+            BCs         bcs_;
             Convergence convergence_;
-            const GridBuffer<Index> fluid_nodes_;
+
+            const GridBuffer<Index>               fluid_nodes_;
+            const GridBuffer<grid::StreamingLink> streaming_links_;
 
             void collisionStep() {
                 for(Index idx : fluid_nodes_)
@@ -93,24 +97,10 @@ namespace lbm::solver {
             }
 
             void streamingStep() {
-                const Coords<VS::D>& sizes = grid_.layout().sizes();
-                for(Index idx : fluid_nodes_)
-                    for(PopIndex q = 0; q < VS::Q; ++q) {
-                        const Coords<VS::D> target_coords = computeTargetCoords(idx, q);
-                        if (!grid::isInBounds(target_coords, sizes))
-                            continue;
-                        const Index target_idx = grid_.layout().nodeIndex(target_coords);
-                        grid_.populations().f_new(target_idx, q) = grid_.populations().f(idx, q);
-                    }
+                for (const grid::StreamingLink& link : streaming_links_)
+                    grid_.populations().f_new(link.target.idx, link.target.q) = grid_.populations().f(link.source.idx, link.source.q); 
             }
 
-            
-            [[nodiscard]] Coords<VS::D> computeTargetCoords(Index idx, PopIndex q) const noexcept {
-                using linalg::operator+;
-                const Direction<VS::D>& c_q            = VS::directions[q];
-                const Coords<VS::D>     current_coords = grid_.layout().idxToCoords(idx);
-                return current_coords + c_q;
-            }
             
 
             template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>

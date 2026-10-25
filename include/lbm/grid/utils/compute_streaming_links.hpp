@@ -3,14 +3,23 @@
 #include <optional>
 
 #include <lbm/types.hpp>
-#include <lbm/bcs/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/utils/is_in_bounds.hpp>
-#include <lbm/grid/detail/topology_context.hpp>
+#include <lbm/grid/topology_context.hpp>
+#include <lbm/grid/distr_indices.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 
-namespace lbm::grid::detail {
+namespace lbm::grid {
+    
+    template <typename BR, typename VS, typename L>
+    concept BoundaryResolver = 
+        velocity::VelocitySet<VS> &&
+        Layout<L, VS::D>    &&
+        requires (const BR& br, TopologyContext<VS, L> topology, PopIndex q, const Coords<VS::D>& raw_target) {
+            { br.resolve(topology, q, raw_target) } noexcept -> std::same_as<std::optional<DistrIndices>>;
+        };
+
 
     struct StreamingLink {
         DistrIndices source;
@@ -26,7 +35,7 @@ namespace lbm::grid::detail {
     }
 
 
-    template <velocity::VelocitySet VS, Layout<VS::D> L, bcs::BoundaryResolver<VS, L> BR>
+    template <velocity::VelocitySet VS, Layout<VS::D> L, BoundaryResolver<VS, L> BR>
     [[nodiscard]] GridBuffer<StreamingLink> computeStreamingLinks(
         const L& layout,
         const std::vector<Index>& fluid_nodes,
@@ -34,7 +43,7 @@ namespace lbm::grid::detail {
     ) {
         const Coords<VS::D>& sizes = layout.sizes();
         GridBuffer<StreamingLink> streaming_links;
-        streaming_links.reserve(layout.gridVolume() * VS::Q);
+        streaming_links.reserve(fluid_nodes.size() * VS::Q);
 
         for (const Index source_idx : fluid_nodes) {
             const Coords<VS::D> source_coords = layout.idxToCoords(source_idx);
@@ -62,4 +71,4 @@ namespace lbm::grid::detail {
         return streaming_links;
     }
 
-} // namespace lbm::grid::detail
+} // namespace lbm::grid

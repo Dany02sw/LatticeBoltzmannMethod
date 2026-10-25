@@ -102,24 +102,24 @@ namespace {
     
 
     [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>& grid) {
-        const lbm::Coords<VS::D>& sizes = grid.layout().sizes(); 
+        const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
         const auto bounceback_mask = [=] (const lbm::Coords<VS::D>& coords) {
             return (coords[1] == 0) || (coords[1] == (sizes[1] - 1));
         };
-        lbm::bcs::BCManager<VS, L, lbm::bcs::BouncebackBC<VS, L>> bounceback{
+        lbm::bcs::DynamicBCManager<VS, L, lbm::bcs::BouncebackBC<VS, L>> bounceback{
             grid,
             bounceback_mask
         };
+        return lbm::bcs::DomainBCs{bounceback};
+    }
 
-        const auto periodic_mask = [&] (const lbm::Coords<VS::D>& coords) {
-            return !bounceback_mask(coords) && ((coords[0] == 0) || (coords[0] == (sizes[0] - 1)));
+    [[nodiscard]] auto makeBoundaryResolver(const lbm::grid::Grid<VS, L>& grid) {
+        const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
+        const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
+            return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
-        lbm::bcs::BCManager<VS, L, lbm::bcs::PeriodicBC<VS, L>> periodic{
-            grid,
-            periodic_mask
-        };
-
-        return lbm::bcs::DomainBCs{bounceback, periodic};
+        const lbm::bcs::FoldEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
+        return lbm::bcs::FoldedBoundaryResolver<VS, L, decltype(periodic_entry)>{periodic_entry};
     }
 
 
@@ -149,6 +149,7 @@ namespace {
         L layout{sizes};
         lbm::grid::Grid<VS, L> grid{layout};
         lbm::bcs::DomainBCs domain_bcs     = makeDomainBCs(grid);
+        auto boundary_resolver             = makeBoundaryResolver(grid);
         auto convergence_criterion_handler = makeConvergenceCriterion(grid);
         lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
         lbm::collision::BGKOperator<VS> bgk_collision{omega};
@@ -161,6 +162,7 @@ namespace {
             forcing_scheme,
             domain_bcs,
             convergence_criterion_handler,
+            boundary_resolver,
             ic
         };
 
