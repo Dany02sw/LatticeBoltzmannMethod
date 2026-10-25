@@ -8,8 +8,8 @@
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/grid.hpp>
-#include <lbm/grid/utils/compute_fluid_nodes.hpp>
-#include <lbm/grid/utils/compute_streaming_links.hpp>
+#include <lbm/grid/grid_topology.hpp>
+#include <lbm/grid/boundary_resolver_concept.hpp>
 
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/collision/concepts.hpp>
@@ -60,8 +60,7 @@ namespace lbm::solver {
                 },
                 bcs_{std::move(bcs)},
                 convergence_{std::move(convergence)},
-                fluid_nodes_{grid::computeFluidNodes<VS::D>(grid_.layout(), bcs_.solidNodes())},
-                streaming_links_{grid::computeStreamingLinks<VS>(grid_.layout(), fluid_nodes_, boundary_resolver)} {
+                grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), bcs_.solidNodes(), boundary_resolver)}{
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 } 
@@ -88,16 +87,15 @@ namespace lbm::solver {
             BCs         bcs_;
             Convergence convergence_;
 
-            const GridBuffer<Index>               fluid_nodes_;
-            const GridBuffer<grid::StreamingLink> streaming_links_;
+            const grid::GridTopology grid_topology_;
 
             void collisionStep() {
-                for(Index idx : fluid_nodes_)
+                for(Index idx : grid_topology_.fluid_nodes)
                     collision_step_.collide(idx);
             }
 
             void streamingStep() {
-                for (const grid::StreamingLink& link : streaming_links_)
+                for (const grid::StreamingLink& link : grid_topology_.streaming_links)
                     grid_.populations().f_new(link.target.idx, link.target.q) = grid_.populations().f(link.source.idx, link.source.q); 
             }
 
@@ -117,7 +115,7 @@ namespace lbm::solver {
 
             template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
             void initializeMacroState(const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state) noexcept {
-                for (Index idx : fluid_nodes_) {
+                for (Index idx : grid_topology_.fluid_nodes) {
                     const Coords<VS::D> coords = grid_.layout().idxToCoords(idx);
                     grid_.macroState().initialize(
                         idx,

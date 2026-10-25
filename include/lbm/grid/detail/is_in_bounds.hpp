@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 
-namespace lbm::grid {
+namespace lbm::grid::detail {
 
     template <Dim D>
     [[nodiscard]] constexpr bool isInBounds(const Coords<D>& coords, const Coords<D>& sizes) noexcept {
@@ -12,4 +12,4 @@ namespace lbm::grid {
         return true;
     }
 
-} // namespace lbm::grid
+} // namespace lbm::grid::detail

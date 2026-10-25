@@ -1,6 +1,7 @@
 #include <array>
 #include <cstddef>
 #include <string_view>
+#include <chrono>
 
 #include <lbm/core.hpp>
 #include <lbm/types.hpp>
@@ -106,7 +107,7 @@ namespace {
         const auto bounceback_mask = [=] (const lbm::Coords<VS::D>& coords) {
             return (coords[1] == 0) || (coords[1] == (sizes[1] - 1));
         };
-        lbm::bcs::DynamicBCManager<VS, L, lbm::bcs::BouncebackBC<VS, L>> bounceback{
+        lbm::bcs::DynamicBCManager<VS, L, lbm::bcs::NodalBouncebackBC<VS, L>> bounceback{
             grid,
             bounceback_mask
         };
@@ -115,9 +116,11 @@ namespace {
 
     [[nodiscard]] auto makeBoundaryResolver(const lbm::grid::Grid<VS, L>& grid) {
         const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
+
         const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
+
         const lbm::bcs::FoldEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
         return lbm::bcs::FoldedBoundaryResolver<VS, L, decltype(periodic_entry)>{periodic_entry};
     }
@@ -148,7 +151,7 @@ namespace {
 
         L layout{sizes};
         lbm::grid::Grid<VS, L> grid{layout};
-        lbm::bcs::DomainBCs domain_bcs     = makeDomainBCs(grid);
+        auto domain_bcs                    = makeDomainBCs(grid);
         auto boundary_resolver             = makeBoundaryResolver(grid);
         auto convergence_criterion_handler = makeConvergenceCriterion(grid);
         lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
@@ -166,7 +169,11 @@ namespace {
             ic
         };
 
+        const auto start = std::chrono::steady_clock::now();
         lbm_solver.solve(max_it);
+        const auto end = std::chrono::steady_clock::now();
+        const std::chrono::duration<lbm::Real> elapsed = end - start;
+        tbx::io::print("Elapsed time:", elapsed.count(), " s\n");
         
         const auto lambda_u_ex  = [&] (const lbm::Coords<VS::D>& coords) -> lbm::Field<VS::D> {
             const     lbm::Coord y  = coords[1];

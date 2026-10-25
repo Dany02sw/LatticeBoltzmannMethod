@@ -63,7 +63,7 @@ namespace lbm::collision {
             Force  forcing_scheme_;
 
             grid::PopulationsBuffer<VS::Q>& populations_;
-            grid::MacroStateBuffer<VS::D>& macro_state_;
+            grid::MacroStateBuffer<VS::D>&  macro_state_;
 
 
             [[nodiscard]] Populations<VS::Q> computeEquilibriumDistribution(const moments::MacroState<VS::D>& ms) const noexcept {
