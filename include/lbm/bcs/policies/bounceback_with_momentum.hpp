@@ -1,14 +1,19 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/velocity/concepts.hpp>
-#include <lbm/velocity/hermite_constants.hpp>
-#include <lbm/grid/concepts.hpp>
-#include <lbm/bcs/detail/node_context.hpp>
-#include <lbm/bcs/detail/solid_boundary_tag.hpp>
-#include <lbm/bcs/policies/bounceback.hpp>
+
 #include <lbm/moments/compute_density.hpp>
 #include <lbm/linalg/operators/inner.hpp>
+
+#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/distr_indices.hpp>
+
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/velocity/hermite_constants.hpp>
+
+#include <lbm/bcs/detail/node_context.hpp>
+#include <lbm/bcs/detail/solid_boundary_tag.hpp>
+#include <lbm/bcs/policies/detail/bounceback_core.hpp>
 
 
 namespace lbm::bcs {
@@ -20,13 +25,14 @@ namespace lbm::bcs {
                 u_wall_{u_wall} {} 
 
             [[nodiscard]] Real operator()(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
-                return bounceback_(node_context, q) + wallCorrection(node_context, q);
+                const grid::DistrIndices source_reverted_indices = detail::BouncebackCore<VS, L>::revertAt(node_context.topology, q);
+                const Real f_reverted = node_context.populations.f(source_reverted_indices.idx, source_reverted_indices.q);
+                return f_reverted + wallCorrection(node_context, q);
             }
 
 
         private:
-            const BouncebackBC<VS, L> bounceback_;
-            const UWall               u_wall_;
+            const UWall u_wall_;
 
             using k = velocity::HermiteConstants<VS>;
 

@@ -32,8 +32,8 @@ namespace {
 
     template <>
     struct TestTraits<ConvergenceKind::GridRefinement> : public Common {
-        static constexpr std::size_t n_min   = 2;
-        static constexpr std::size_t n_max   = 6;
+        static constexpr std::size_t n_min   = 1;
+        static constexpr std::size_t n_max   = 5;
         static constexpr std::size_t n_ref   = n_max - n_min;
         static constexpr lbm::Coord  ny_base = 2;
         static constexpr lbm::Real   u_x_max = lbm::Real(1e-2);
@@ -41,10 +41,10 @@ namespace {
 
     template <>
     struct TestTraits<ConvergenceKind::MachNumber> : public Common {
-        static constexpr lbm::Coord  ny_fixed            = 32;
+        static constexpr lbm::Coord  ny_fixed            = 64;
         static constexpr lbm::Real   u_x_max_base        = lbm::Real(1e-2);
         static constexpr lbm::Real   u_refinement_factor = lbm::Real(0.5);
-        static constexpr std::size_t n_min               = 4;
+        static constexpr std::size_t n_min               = 3;
         static constexpr std::size_t n_max               = 6;
         static constexpr std::size_t n_ref               = n_max - n_min;
     };
@@ -102,27 +102,24 @@ namespace {
     }
     
 
-    [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>& grid) {
-        const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
-        const auto bounceback_mask = [=] (const lbm::Coords<VS::D>& coords) {
-            return (coords[1] == 0) || (coords[1] == (sizes[1] - 1));
-        };
-        lbm::bcs::DynamicBCManager<VS, L, lbm::bcs::NodalBouncebackBC<VS, L>> bounceback{
-            grid,
-            bounceback_mask
-        };
-        return lbm::bcs::DomainBCs{bounceback};
+    [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>&) {
+        return lbm::bcs::DomainBCs<VS::D>{};
     }
 
     [[nodiscard]] auto makeBoundaryResolver(const lbm::grid::Grid<VS, L>& grid) {
         const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
 
+        const auto bounceback_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
+            return (raw_target[1] < 0) || (raw_target[1] > (sizes[1] - 1));
+        };
+        const lbm::bcs::FoldEntry<VS, L, lbm::bcs::HalfwayBouncebackBC<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
+
         const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
-
         const lbm::bcs::FoldEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
-        return lbm::bcs::FoldedBoundaryResolver<VS, L, decltype(periodic_entry)>{periodic_entry};
+
+        return lbm::bcs::FoldedBoundaryResolver<VS, L, decltype(bounceback_entry), decltype(periodic_entry)>{bounceback_entry, periodic_entry};
     }
 
 
@@ -177,7 +174,7 @@ namespace {
         
         const auto lambda_u_ex  = [&] (const lbm::Coords<VS::D>& coords) -> lbm::Field<VS::D> {
             const     lbm::Coord y  = coords[1];
-            const     lbm::Real u_x = (f_x / (lbm::Real(2) * Common::rho_0 * nu)) * y * (ny - y);
+            const     lbm::Real u_x = (f_x / (lbm::Real(2) * Common::rho_0 * nu)) * (y + lbm::Real(0.5)) * (ny - lbm::Real(0.5) - y);
             constexpr lbm::Real u_y = lbm::Real(0);
             return {u_x, u_y};
         };

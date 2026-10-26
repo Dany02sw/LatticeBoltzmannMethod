@@ -11,6 +11,7 @@
 #include <lbm/grid/grid.hpp>
 #include <lbm/bcs/detail/concepts.hpp>
 #include <lbm/bcs/detail/dynamic_bc_core.hpp>
+#include <lbm/bcs/detail/collect_masked_nodes.hpp>
 #include <lbm/moments/compute_moments.hpp>
 
 namespace lbm::bcs {
@@ -43,15 +44,7 @@ namespace lbm::bcs {
                 const grid::Grid<VS, L>& grid,
                 Predicate&& mask_predicate
             ) {
-                std::vector<Coords<VS::D>> nodes;
-                grid::forEachCoord(
-                    grid.layout().sizes(),
-                    [&](const Coords<VS::D>& coords) {
-                        if(mask_predicate(coords))
-                            nodes.push_back(coords);
-                    }
-                );
-                return nodes;
+                return detail::collectMaskedNodes(grid.layout().sizes(), mask_predicate);
             }
     };
 

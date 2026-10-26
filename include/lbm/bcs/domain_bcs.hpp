@@ -7,15 +7,13 @@
 
 namespace lbm::bcs {
 
-    template <detail::DynamicBCManagerLike Head, detail::DynamicBCManagerLike... Rest>
+    template <Dim D, detail::BCManagerLike... Managers>
     class DomainBCs {
         public:
-            static constexpr Dim D = Head::D;
-
-            explicit DomainBCs(Head head, Rest... rest) :
-                managers_{std::move(head), std::move(rest)...} {
+            explicit DomainBCs(Managers... managers) :
+                managers_{std::move(managers)...} {
                     static_assert(
-                        (... && (Rest::D == D)),
+                        (... && (Managers::D == D)),
                         "All BC managers must share the same grid physical dimension!"
                     );
                 } 
@@ -38,13 +36,18 @@ namespace lbm::bcs {
 
 
         private:
-            std::tuple<Head, Rest...> managers_;
+            std::tuple<Managers...> managers_;
 
             template <typename Manager>
             static void appendIfSolid(std::vector<Coords<D>>& solid_nodes, const Manager& m) {
-                if constexpr (detail::SolidBC<typename Manager::PolicyType>)
-                    solid_nodes.insert(solid_nodes.end(), m.nodes().begin(), m.nodes().end());
+                if constexpr (detail::SolidBC<typename Manager::PolicyType>) {
+                    const auto& nodes = m.nodes();
+                    solid_nodes.insert(solid_nodes.end(), nodes().begin(), nodes().end());
+                }
             }
     };
+
+    template <detail::BCManagerLike Head, detail::BCManagerLike... Rest>
+    DomainBCs(Head, Rest...) -> DomainBCs<Head::D, Head, Rest...>;
 
 } // namespace lbm::bcs

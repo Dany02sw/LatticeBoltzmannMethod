@@ -23,12 +23,18 @@ namespace lbm::bcs::detail {
 
 
     template <typename M>
-    concept DynamicBCManagerLike = requires(const M& m) {
+    concept BCManagerLike = requires(const M& m) {
         typename M::PolicyType;
         { M::D      }          -> std::convertible_to<Dim>;
         { m.apply() } noexcept -> std::same_as<void>;
-        { m.nodes() } noexcept -> std::same_as<const std::vector<Coords<M::D>>&>;
-    };
+    } && (
+        requires(const M& m) {
+            { m.nodes() } noexcept -> std::same_as<const std::vector<Coords<M::D>>&>;
+        } || 
+        requires(const M& m) {
+            { m.nodes() } -> std::same_as<std::vector<Coords<M::D>>>;
+        }
+    );
 
     
     template <typename Policy>
