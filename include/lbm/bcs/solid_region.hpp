@@ -18,11 +18,11 @@ namespace lbm::bcs {
 
             static void apply() noexcept {}
 
-            [[nodiscard]] const std::vector<Coords<D>>& nodes() const noexcept {
+            [[nodiscard]] std::vector<Coords<D>> nodes() const noexcept {
                 return detail::collectMaskedNodes(sizes_, mask_predicate_);
             }
 
-            using PolicyType       = detail::SolidBoundaryTag; 
+            using PolicyType = detail::SolidBoundaryTag; 
 
         private:
             const Coords<D> sizes_;

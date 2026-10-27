@@ -70,7 +70,7 @@ namespace lbm::collision {
             const Real omega_plus_;
             const Real omega_minus_;
 
-            inline static constexpr Real magic_number = Real(3) / Real(16);
+            inline static constexpr Real magic_number_ = Real(3) / Real(16);
 
             constexpr void runCore(
                 Real& f_new,
@@ -86,7 +86,7 @@ namespace lbm::collision {
                 constexpr Real one      = Real(1);
                 constexpr Real one_half = Real(0.5);
                 const Real tau_plus  = one / omega_plus;
-                const Real tau_minus = (magic_number / (tau_plus - one_half)) + one_half;
+                const Real tau_minus = (magic_number_ / (tau_plus - one_half)) + one_half;
                 return one / tau_minus;
             }
     };

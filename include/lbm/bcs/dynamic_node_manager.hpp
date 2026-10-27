@@ -17,10 +17,10 @@
 namespace lbm::bcs {
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, detail::DynamicBCPolicy<VS, L> Policy>
-    class DynamicBCManager {
+    class DynamicNodeManager {
         public:
-            template <detail::MaskPredicate<VS::D> Predicate, tbx::concepts::NotSelf<DynamicBCManager>... Args>
-            explicit DynamicBCManager(grid::Grid<VS, L>& grid, Predicate&& mask_predicate, Args&&... args) :
+            template <detail::MaskPredicate<VS::D> Predicate, tbx::concepts::NotSelf<DynamicNodeManager>... Args>
+            explicit DynamicNodeManager(grid::Grid<VS, L>& grid, Predicate&& mask_predicate, Args&&... args) :
                 bc_core_{grid, std::forward<Args>(args)...},
                 nodes_{buildNodesVector(grid, mask_predicate)} {}
 
@@ -37,7 +37,7 @@ namespace lbm::bcs {
             
         private:
             detail::DynamicBCCore<VS, L, Policy> bc_core_;
-            std::vector<Coords<VS::D>>    nodes_;
+            std::vector<Coords<VS::D>>           nodes_;
 
             template <detail::MaskPredicate<VS::D> Predicate>
             [[nodiscard]] static std::vector<Coords<VS::D>> buildNodesVector(

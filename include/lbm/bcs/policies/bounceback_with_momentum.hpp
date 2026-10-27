@@ -19,9 +19,9 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, grid::GridVectorField<VS::D> UWall>
-    struct BouncebackWithMomentumBC : public detail::SolidBoundaryTag {
+    struct BouncebackWithMomentumCore {
         public:
-            explicit BouncebackWithMomentumBC(UWall u_wall) noexcept :
+            explicit BouncebackWithMomentumCore(UWall u_wall) noexcept :
                 u_wall_{u_wall} {} 
 
             [[nodiscard]] Real operator()(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
@@ -37,11 +37,11 @@ namespace lbm::bcs {
             using k = velocity::HermiteConstants<VS>;
 
             [[nodiscard]] Real wallCorrection(detail::NodeContext<VS, L> node_context, PopIndex q) const noexcept {
-                constexpr Real two = Real(2);
+                constexpr Real two_over_cs2 = Real(2) * k::one_over_cs2;
                 const Real              rho = moments::computeDensity<VS>(node_context.populations, node_context.topology.node_idx);
                 const Direction<VS::D>& c_q = VS::directions[q];
                 const Field<VS::D>      u_w = u_wall_(node_context.topology.coords);
-                return k::one_over_cs2 * two * VS::weights[q] * rho * linalg::inner(c_q, u_w);
+                return two_over_cs2 * VS::weights[q] * rho * linalg::inner(c_q, u_w);
             }
     };
     

@@ -42,7 +42,7 @@ namespace lbm::bcs {
             static void appendIfSolid(std::vector<Coords<D>>& solid_nodes, const Manager& m) {
                 if constexpr (detail::SolidBC<typename Manager::PolicyType>) {
                     const auto& nodes = m.nodes();
-                    solid_nodes.insert(solid_nodes.end(), nodes().begin(), nodes().end());
+                    solid_nodes.insert(solid_nodes.end(), nodes.begin(), nodes.end());
                 }
             }
     };

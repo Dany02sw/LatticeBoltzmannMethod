@@ -23,6 +23,7 @@ namespace lbm {
     template<Dim D>         using Field       = std::array<Real,    D>; // physical fields (D = 1, 2, 3)
     template<LatticeSize Q> using Populations = std::array<Real,    Q>; // velocity populations field (Q = 3, 5, 9, 7, 15, ...)
     template<Dim D>         using Coords      = std::array<Coord,   D>; // alias for coordinate arrays ({x, y, z})
+    template<Dim D>         using PhysCoords  = Field<D>;
     template<Dim D>         using Direction   = std::array<DirComp, D>; // components of the velocity vector ({cx}, {cx, cy}, {cx, cy, cz})
     
     template <Dim D, LatticeSize Q> using DirectionSet = std::array<Direction<D>, Q>;

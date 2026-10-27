@@ -10,20 +10,12 @@
 #include <lbm/grid/distr_indices.hpp>
 #include <lbm/grid/boundary_resolver_concept.hpp>
 #include <lbm/grid/detail/is_in_bounds.hpp>
+#include <lbm/grid/detail/compute_raw_target_coords.hpp>
 
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
+
 
 namespace lbm::grid::detail {
-
-
-    template <velocity::VelocitySet VS>
-    [[nodiscard]] constexpr Coords<VS::D> computeRawTargetCoords(const Coords<VS::D>& source_coords, PopIndex q) noexcept {
-        using linalg::operator+;
-        const Direction<VS::D>& c_q = VS::directions[q];
-        return source_coords + c_q;
-    }
-
 
     template <velocity::VelocitySet VS, Layout<VS::D> L, BoundaryResolver<VS, L> BR>
     [[nodiscard]] GridBuffer<StreamingLink> computeStreamingLinks(

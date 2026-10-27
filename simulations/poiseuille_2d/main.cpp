@@ -41,7 +41,7 @@ namespace {
 
     template <>
     struct TestTraits<ConvergenceKind::MachNumber> : public Common {
-        static constexpr lbm::Coord  ny_fixed            = 64;
+        static constexpr lbm::Coord  ny_fixed            = 32;
         static constexpr lbm::Real   u_x_max_base        = lbm::Real(1e-2);
         static constexpr lbm::Real   u_refinement_factor = lbm::Real(0.5);
         static constexpr std::size_t n_min               = 3;

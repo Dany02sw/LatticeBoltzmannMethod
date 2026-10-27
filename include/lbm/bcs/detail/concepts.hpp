@@ -9,6 +9,7 @@
 #include <lbm/grid/distr_indices.hpp>
 #include <lbm/bcs/detail/node_context.hpp>
 #include <lbm/bcs/detail/solid_boundary_tag.hpp>
+#include <lbm/bcs/detail/wall_link.hpp>
 
 
 namespace lbm::bcs::detail {
@@ -21,6 +22,16 @@ namespace lbm::bcs::detail {
             { p(node_context, q) } -> std::same_as<Real>;
         };
 
+    // inutile, da togliere
+    template <typename P, typename VS, typename L>
+    concept WallBCPolicy = 
+        velocity::VelocitySet<VS> &&
+        grid::Layout<L, VS::D>    &&
+        requires(const P p, const grid::PopulationsBuffer<VS::Q>& populations, const detail::WallLink<VS::D>& link) {
+            { p(populations, link) } -> std::same_as<Real>;
+        };
+
+    
 
     template <typename M>
     concept BCManagerLike = requires(const M& m) {
@@ -57,13 +68,20 @@ namespace lbm::bcs::detail {
 
 
     template <typename F, typename VS, typename L>
-    concept FoldEntryLike = 
+    concept EntryLike = 
         velocity::VelocitySet<VS> &&
         grid::Layout<L, VS::D>    &&
         requires (const F& f) {
             typename F::PolicyType;
-            requires FoldablePolicy<typename F::PolicyType, VS, L>;
             requires MaskPredicate<decltype(f.owns), VS::D>;
+        };
+
+
+    template <typename F, typename VS, typename L>
+    concept FoldEntryLike = 
+        EntryLike<F, VS, L> &&
+        requires (const F& f) {
+            requires FoldablePolicy<typename F::PolicyType, VS, L>;
         };
     
 
