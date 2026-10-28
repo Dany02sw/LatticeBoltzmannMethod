@@ -2,8 +2,8 @@
 
 #include <lbm/types.hpp>
 #include <lbm/bcs/detail/concepts.hpp>
-#include <lbm/bcs/detail/solid_boundary_tag.hpp>
-#include <lbm/bcs/detail/collect_masked_nodes.hpp>
+#include <lbm/bcs/solid/detail/collect_masked_nodes.hpp>
+
 
 namespace lbm::bcs {
 
@@ -16,17 +16,16 @@ namespace lbm::bcs {
                 sizes_{sizes},
                 mask_predicate_{mask_predicate} {}
 
-            static void apply() noexcept {}
 
-            [[nodiscard]] std::vector<Coords<D>> nodes() const noexcept {
+            [[nodiscard]] GridBuffer<Coords<D>> nodes() const {
                 return detail::collectMaskedNodes(sizes_, mask_predicate_);
             }
 
-            using PolicyType = detail::SolidBoundaryTag; 
 
         private:
             const Coords<D> sizes_;
             Predicate mask_predicate_;
+
     }; 
 
 } // namespace lbm::bcs

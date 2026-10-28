@@ -5,7 +5,7 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/fields/populations_buffer.hpp>
 
-#include <lbm/bcs/detail/wall_link.hpp>
+#include <lbm/bcs/dynamic/detail/wall_link.hpp>
 #include <lbm/moments/compute_density.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 

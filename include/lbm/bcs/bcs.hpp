@@ -1,8 +1,9 @@
 #pragma once
 
-#include <lbm/bcs/policies/policies.hpp>
+#include <lbm/bcs/solid/solid.hpp>
+#include <lbm/bcs/static/static.hpp>
+#include <lbm/bcs/dynamic/dynamic.hpp>
 
-#include <lbm/bcs/dynamic_node_manager.hpp>
-#include <lbm/bcs/domain_bcs.hpp>
-
-#include <lbm/bcs/folded_boundary_resolver.hpp>
+#include <lbm/bcs/solid_regions.hpp>
+#include <lbm/bcs/static_domain_bcs.hpp>
+#include <lbm/bcs/dynamic_domain_bcs.hpp>

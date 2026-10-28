@@ -5,21 +5,21 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/topology_context.hpp>
 #include <lbm/grid/distr_indices.hpp>
-#include <lbm/bcs/policies/detail/bounceback_core.hpp>
 
 
-namespace lbm::bcs {
+namespace lbm::bcs::detail {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct HalfwayBouncebackBC {
-
-        [[nodiscard]] static constexpr grid::DistrIndices targetIndices(
+    struct BouncebackCore {
+        [[nodiscard]] static constexpr grid::DistrIndices revertAt(
             grid::TopologyContext<VS, L> topology_context,
-            PopIndex q,
-            const Coords<VS::D>&
+            PopIndex q
         ) noexcept {
-            return detail::BouncebackCore<VS, L>::revertAt(topology_context, q);
+            return {
+                .idx = topology_context.node_idx,
+                .q   = VS::opp[q]
+            };
         }
     };
     
-} // namespace lbm::bcs
+} // namespace lbm::bcs::detail

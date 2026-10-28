@@ -103,7 +103,7 @@ namespace {
     
 
     [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>&) {
-        return lbm::bcs::DomainBCs<VS::D>{};
+        return lbm::bcs::DynamicDomainBCs<VS::D>{};
     }
 
     [[nodiscard]] auto makeBoundaryResolver(const lbm::grid::Grid<VS, L>& grid) {
@@ -112,14 +112,14 @@ namespace {
         const auto bounceback_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[1] < 0) || (raw_target[1] > (sizes[1] - 1));
         };
-        const lbm::bcs::FoldEntry<VS, L, lbm::bcs::HalfwayBouncebackBC<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
+        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::HalfwayBouncebackBC<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
 
         const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
-        const lbm::bcs::FoldEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
+        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
 
-        return lbm::bcs::FoldedBoundaryResolver<VS, L, decltype(bounceback_entry), decltype(periodic_entry)>{bounceback_entry, periodic_entry};
+        return lbm::bcs::StaticDomainBCs<VS, L, decltype(bounceback_entry), decltype(periodic_entry)>{bounceback_entry, periodic_entry};
     }
 
 

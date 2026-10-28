@@ -4,9 +4,9 @@
 #include <lbm/velocity/concepts.hpp>
 
 #include <lbm/bcs/detail/concepts.hpp>
-#include <lbm/bcs/detail/wall_link.hpp>
-#include <lbm/bcs/detail/wall_correction.hpp>
-#include <lbm/bcs/detail/collect_bounceback_links.hpp>
+#include <lbm/bcs/dynamic/detail/wall_link.hpp>
+#include <lbm/bcs/dynamic/detail/wall_correction.hpp>
+#include <lbm/bcs/dynamic/detail/collect_bounceback_links.hpp>
 
 #include <lbm/grid/streaming_link.hpp>
 #include <lbm/grid/grid.hpp>

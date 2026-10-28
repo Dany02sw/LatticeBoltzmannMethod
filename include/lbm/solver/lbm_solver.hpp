@@ -17,7 +17,7 @@
 #include <lbm/solver/detail/collision_step.hpp>
 
 #include <lbm/bcs/concepts.hpp>
-#include <lbm/bcs/domain_bcs.hpp>
+#include <lbm/bcs/dynamic_domain_bcs.hpp>
 
 #include <lbm/convergence/concepts.hpp>
 #include <lbm/convergence/convergence_group.hpp>
@@ -34,7 +34,7 @@ namespace lbm::solver {
         equilibrium::EquilibriumPolicy     EqPolicy,
         collision::CollisionalOperator<VS> CollOp,
         force::ForcingScheme<VS>           Force,
-        bcs::BoundaryConditionSet<VS::D>   BCs,
+        bcs::DynamicBoundaryConditionSet   DynamicBCs,
         convergence::CheckableCriterion    Convergence
     >
     class LBMSolver{
@@ -45,7 +45,7 @@ namespace lbm::solver {
                 EqPolicy eq_policy,
                 CollOp collisional_operator,
                 Force forcing_scheme,
-                BCs bcs,
+                DynamicBCs dynamic_bcs,
                 Convergence convergence,
                 BR boundary_resolver,
                 const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state
@@ -58,9 +58,9 @@ namespace lbm::solver {
                     grid_.populations(),
                     grid_.macroState()
                 },
-                bcs_{std::move(bcs)},
+                dynamic_bcs_{std::move(dynamic_bcs)},
                 convergence_{std::move(convergence)},
-                grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), bcs_.solidNodes(), boundary_resolver)}{
+                grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), dynamic_bcs_.solidNodes(), boundary_resolver)}{
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 } 
@@ -72,7 +72,7 @@ namespace lbm::solver {
                     collisionStep();
                     grid_.populations().swapBuffers();
                     streamingStep();
-                    bcs_.applyBoundaryConditions();
+                    dynamic_bcs_.apply();
                     grid_.populations().swapBuffers();
                     if(convergence_.checkConvergence(it)) {
                         tbx::io::print("Converged reached at iteration: ", it);
@@ -84,7 +84,7 @@ namespace lbm::solver {
         private:
             grid::Grid<VS, L>& grid_;
             collision::CollisionStep<VS, EqPolicy, CollOp, Force>  collision_step_;
-            BCs         bcs_;
+            DynamicBCs  dynamic_bcs_;
             Convergence convergence_;
 
             const grid::GridTopology grid_topology_;

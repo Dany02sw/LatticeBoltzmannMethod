@@ -7,10 +7,9 @@
 
 namespace lbm::bcs {
 
-    template <typename BCSet, Dim D>
-    concept BoundaryConditionSet = requires(const BCSet& d) {
-        { d.applyBoundaryConditions() } noexcept -> std::same_as<void>;
-        { d.solidNodes()              }          -> std::same_as<std::vector<Coords<D>>>;
+    template <typename D>
+    concept DynamicBoundaryConditionSet = requires(const D& d) {
+        { d.apply() } noexcept -> std::same_as<void>;
     };
 
 } // namespace lbm::bcs

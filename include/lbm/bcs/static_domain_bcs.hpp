@@ -14,21 +14,21 @@
 namespace lbm::bcs {
 
     template <
-        velocity::VelocitySet VS,
-        grid::Layout<VS::D>   L,
-        detail::FoldablePolicy<VS, L> Policy,
-        detail::MaskPredicate<VS::D>  Predicate
+        velocity::VelocitySet        VS,
+        grid::Layout<VS::D>          L,
+        detail::StaticBC<VS, L>      Policy,
+        detail::MaskPredicate<VS::D> Predicate
     >
-    struct FoldEntry {
+    struct StaticEntry {
         using PolicyType = Policy;
         Predicate owns;
     };
 
 
-    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, detail::FoldEntryLike<VS, L>... Entries>
-    class FoldedBoundaryResolver {
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, typename... Entries>
+    class StaticDomainBCs {
         public:
-            explicit constexpr FoldedBoundaryResolver(Entries... entries) noexcept :
+            explicit constexpr StaticDomainBCs(Entries... entries) noexcept :
                 entries_{std::move(entries)...} {}
 
             [[nodiscard]] std::optional<grid::DistrIndices> resolve(
@@ -61,5 +61,9 @@ namespace lbm::bcs {
             }
 
     };
+
+
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, typename Policy, typename Predicate, typename... Rest>
+    StaticDomainBCs(StaticEntry<VS, L, Policy, Predicate>, Rest...) -> StaticDomainBCs<VS, L, StaticEntry<VS, L, Policy, Predicate>, Rest...>;
 
 } // namespace lbm::bcs

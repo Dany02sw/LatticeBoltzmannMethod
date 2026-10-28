@@ -14,9 +14,9 @@
 #include <lbm/grid/utils/for_each_coord.hpp>
 #include <lbm/grid/detail/compute_raw_target_coords.hpp>
 
-#include <lbm/bcs/policies/detail/bounceback_core.hpp>
+#include <lbm/bcs/detail/bounceback_core.hpp>
 #include <lbm/bcs/detail/concepts.hpp>
-#include <lbm/bcs/detail/wall_link.hpp>
+#include <lbm/bcs/dynamic/detail/wall_link.hpp>
 
 
 namespace lbm::bcs::detail {
