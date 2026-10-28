@@ -3,13 +3,15 @@
 #include <tuple>
 #include <utility>
 
-#include <lbm/bcs/detail/concepts.hpp>
+#include <lbm/bcs/concepts.hpp>
 
 namespace lbm::bcs {
 
-    template <Dim D, detail::DynamicBC... Managers>
+    template <Dim D_, DynamicBC... Managers>
     class DynamicDomainBCs {
         public:
+            static constexpr Dim D = D_;
+
             explicit DynamicDomainBCs(Managers... managers) noexcept :
                 managers_{std::move(managers)...} {
                     static_assert(
@@ -30,7 +32,10 @@ namespace lbm::bcs {
 
     };
 
-    template <detail::DynamicBC Head, detail::DynamicBC... Rest>
+    template <DynamicBC Head, DynamicBC... Rest>
     DynamicDomainBCs(Head, Rest...) -> DynamicDomainBCs<Head::D, Head, Rest...>;
+
+    template <Dim D>
+    using NoDynamicDomainBCs = DynamicDomainBCs<D>;
 
 } // namespace lbm::bcs

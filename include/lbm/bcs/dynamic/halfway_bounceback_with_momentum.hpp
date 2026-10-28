@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 
@@ -22,9 +24,9 @@ namespace lbm::bcs {
             static constexpr Dim D = VS::D;
 
             template <detail::MaskPredicate<D> Predicate>
-            explicit HalfwayBouncebackWithMomentum(grid::Grid<VS, L>& grid, UWall&& u_wall, Predicate owns_raw_target) :
+            explicit HalfwayBouncebackWithMomentum(grid::Grid<VS, L>& grid, UWall u_wall, Predicate owns_raw_target) :
                 populations_{grid.populations()},
-                u_wall_{u_wall},
+                u_wall_{std::move(u_wall)},
                 links_{detail::collectBouncebackLinks<VS>(grid.layout(), owns_raw_target)} {}
 
             void apply() const noexcept {

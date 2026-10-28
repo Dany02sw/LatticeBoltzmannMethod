@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <lbm/types.hpp>
 #include <lbm/bcs/detail/concepts.hpp>
 #include <lbm/bcs/solid/detail/collect_masked_nodes.hpp>
@@ -12,9 +14,9 @@ namespace lbm::bcs {
         public:
             static constexpr Dim D = D_;
 
-            explicit SolidRegion(const Coords<D_>& sizes, Predicate&& mask_predicate) :
+            explicit SolidRegion(const Coords<D_>& sizes, Predicate mask_predicate) :
                 sizes_{sizes},
-                mask_predicate_{mask_predicate} {}
+                mask_predicate_{std::move(mask_predicate)} {}
 
 
             [[nodiscard]] GridBuffer<Coords<D>> nodes() const {

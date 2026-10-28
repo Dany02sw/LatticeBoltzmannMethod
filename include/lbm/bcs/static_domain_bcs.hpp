@@ -3,6 +3,7 @@
 #include <tuple>
 #include <utility>
 #include <optional>
+#include <concepts>
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
@@ -30,6 +31,9 @@ namespace lbm::bcs {
         public:
             explicit constexpr StaticDomainBCs(Entries... entries) noexcept :
                 entries_{std::move(entries)...} {}
+
+            explicit constexpr StaticDomainBCs() noexcept requires(std::default_initializable<Entries> && ...) :
+                entries_{} {}
 
             [[nodiscard]] std::optional<grid::DistrIndices> resolve(
                 grid::TopologyContext<VS, L> topology,

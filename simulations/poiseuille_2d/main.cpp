@@ -100,11 +100,7 @@ namespace {
             result[i] = result[i-1] * TimeTraits::u_refinement_factor;
         return result;
     }
-    
 
-    [[nodiscard]] auto makeDomainBCs(lbm::grid::Grid<VS, L>&) {
-        return lbm::bcs::DynamicDomainBCs<VS::D>{};
-    }
 
     [[nodiscard]] auto makeBoundaryResolver(const lbm::grid::Grid<VS, L>& grid) {
         const lbm::Coords<VS::D>& sizes = grid.layout().sizes();
@@ -148,7 +144,6 @@ namespace {
 
         L layout{sizes};
         lbm::grid::Grid<VS, L> grid{layout};
-        auto domain_bcs                    = makeDomainBCs(grid);
         auto boundary_resolver             = makeBoundaryResolver(grid);
         auto convergence_criterion_handler = makeConvergenceCriterion(grid);
         lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
@@ -160,10 +155,9 @@ namespace {
             equilibrium_policy,
             bgk_collision,
             forcing_scheme,
-            domain_bcs,
             convergence_criterion_handler,
-            boundary_resolver,
-            ic
+            ic,
+            boundary_resolver
         };
 
         const auto start = std::chrono::steady_clock::now();

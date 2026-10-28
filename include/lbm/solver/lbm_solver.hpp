@@ -18,6 +18,7 @@
 
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/dynamic_domain_bcs.hpp>
+#include <lbm/bcs/default_static_domain_bcs.hpp>
 
 #include <lbm/convergence/concepts.hpp>
 #include <lbm/convergence/convergence_group.hpp>
@@ -34,21 +35,26 @@ namespace lbm::solver {
         equilibrium::EquilibriumPolicy     EqPolicy,
         collision::CollisionalOperator<VS> CollOp,
         force::ForcingScheme<VS>           Force,
-        bcs::DynamicBoundaryConditionSet   DynamicBCs,
-        convergence::CheckableCriterion    Convergence
+        convergence::CheckableCriterion    Convergence,        
+        bcs::DynamicBC                     DynamicBCs = bcs::NoDynamicDomainBCs<VS::D>
     >
     class LBMSolver{
         public:
-            template <grid::BoundaryResolver<VS, L> BR, grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
+            template <
+                grid::GridScalarField<VS::D> Rho0,
+                grid::GridVectorField<VS::D> U0,
+                grid::BoundaryResolver<VS, L> BR = bcs::DefaultStaticDomainBCs<VS, L>
+            >
             explicit LBMSolver(
                 grid::Grid<VS, L>& grid,
                 EqPolicy eq_policy,
                 CollOp collisional_operator,
                 Force forcing_scheme,
-                DynamicBCs dynamic_bcs,
                 Convergence convergence,
-                BR boundary_resolver,
-                const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state
+                const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state,
+                BR boundary_resolver                         = BR{},
+                const GridBuffer<Coords<VS::D>>& solid_nodes = {},
+                DynamicBCs dynamic_bcs                       = DynamicBCs{}
             ) noexcept :
                 grid_{grid},
                 collision_step_{
@@ -60,7 +66,7 @@ namespace lbm::solver {
                 },
                 dynamic_bcs_{std::move(dynamic_bcs)},
                 convergence_{std::move(convergence)},
-                grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), dynamic_bcs_.solidNodes(), boundary_resolver)}{
+                grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), solid_nodes, boundary_resolver)}{
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 } 

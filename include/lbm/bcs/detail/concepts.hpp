@@ -12,13 +12,6 @@
 
 namespace lbm::bcs::detail {
 
-    template <typename BC>
-    concept DynamicBC = requires(const BC& bc) {
-        { BC::D      }          -> std::convertible_to<Dim>;
-        { bc.apply() } noexcept -> std::same_as<void>;
-    };
-
-
     template <typename Derived, typename VS, typename L>
     concept StaticBC =
         velocity::VelocitySet<VS> &&

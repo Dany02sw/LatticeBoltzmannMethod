@@ -22,8 +22,8 @@
 namespace lbm::bcs::detail {
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, MaskPredicate<VS::D> Predicate>
-    [[nodiscard]] std::vector<WallLink<VS::D>> collectBouncebackLinks(const L& layout, Predicate&& owns_raw_target) {
-        std::vector<WallLink<VS::D>> links;
+    [[nodiscard]] GridBuffer<WallLink<VS::D>> collectBouncebackLinks(const L& layout, Predicate&& owns_raw_target) {
+        GridBuffer<WallLink<VS::D>> links;
         constexpr Real one_half = Real(0.5);
         grid::forEachCoord(
             layout.sizes(),
