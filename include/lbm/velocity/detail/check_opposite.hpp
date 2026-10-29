@@ -5,7 +5,7 @@
 namespace lbm::velocity::detail {
 
     template <Dim D>
-    [[nodiscard]] constexpr bool isOpposite(const Direction<D>& a, const Direction<D>& b) {
+    [[nodiscard]] consteval bool isOpposite(const Direction<D>& a, const Direction<D>& b) {
         for (Dim d = 0; d < D; ++d)
             if (a[d] != - b[d]) return false;
         return true;
@@ -13,7 +13,7 @@ namespace lbm::velocity::detail {
 
     
     template <Dim D, LatticeSize Q>
-    [[nodiscard]] constexpr bool checkOpposite(
+    [[nodiscard]] consteval bool checkOpposite(
         const DirectionSet<D, Q>& dirs,
         const OppIndices<Q>& opp
     ) {

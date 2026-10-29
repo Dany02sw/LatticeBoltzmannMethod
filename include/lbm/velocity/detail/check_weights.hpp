@@ -6,7 +6,7 @@
 namespace lbm::velocity::detail {
 
     template <LatticeSize Q>
-    [[nodiscard]] constexpr bool checkWeightsBounds(const std::array<Real, Q>& weights) {
+    [[nodiscard]] consteval bool checkWeightsBounds(const std::array<Real, Q>& weights) {
         for(Real w_q : weights)
             if(w_q < 0.0 || w_q > Real(1))
                 return false;
@@ -16,7 +16,7 @@ namespace lbm::velocity::detail {
 
 
     template <LatticeSize Q>
-    [[nodiscard]] constexpr bool checkWeightsSum(const std::array<Real, Q>& weights) {
+    [[nodiscard]] consteval bool checkWeightsSum(const std::array<Real, Q>& weights) {
         constexpr Real tol = 1e-12;
         Real sum{};
 
