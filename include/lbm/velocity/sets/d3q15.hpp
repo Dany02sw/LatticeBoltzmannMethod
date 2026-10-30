@@ -1,66 +1,27 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/constants/constants.hpp>
-#include <lbm/velocity/detail/check.hpp>
+#include <lbm/velocity/detail/set_descriptor.hpp>
 
 
 namespace lbm::velocity{
 
-    namespace detail {
-    
-        /**
-         * Literal weights for D3Q15
-         */
-        struct D3Q15Weights {
-            static constexpr Real rest      = Real(2)/9;
-            static constexpr Real cartesian = Real(1)/9;
-            static constexpr Real corner    = Real(1)/72;
-        };
-    
-    } // namespace detail
-
-    /**
-    * D3Q15 velocity set — 3D, 15 directions.
-    * 
-    * Index layout:
-    *   q= 0                      : ( 0, 0, 0)  rest
-    *   q= 1.. 6  cartesian axes  : (+x,-x,+y,-y,+z,-z)
-    *   q= 7..10  corners  cz=+1  : CCW from (+1,+1,+1)
-    *   q=11..14  corners  cz=-1  : CCW from (+1,+1,-1)
-    */
-    struct [[deprecated("Use D3Q19 or D3Q27 instead")]] D3Q15 {
-
-        using W = detail::D3Q15Weights;
-
-        static constexpr Dim         D   = 3;
-        static constexpr LatticeSize Q   = 15;
-        static constexpr Real        CS2 = constants::cs2;
-
-        static constexpr WeightsSet<Q> weights = {
-            W::rest,                                                // rest
-            W::cartesian, W::cartesian, W::cartesian, W::cartesian, // cartesian +x,-x,+y,-y
-            W::cartesian, W::cartesian,                             // cartesian +z, -z
-            W::corner,    W::corner,    W::corner,    W::corner,    // corners cz=+1
-            W::corner,    W::corner,    W::corner,    W::corner     // corners
-        };
-        static constexpr DirectionSet<D, Q> directions = {{
-            { 0, 0, 0},
-            { 1, 0, 0}, { 0, 1, 0}, {-1, 0, 0}, { 0,-1, 0}, { 0, 0, 1}, { 0, 0,-1},
-            { 1, 1, 1}, {-1, 1, 1}, {-1,-1, 1}, { 1,-1, 1},
-            { 1, 1,-1}, {-1, 1,-1}, {-1,-1,-1}, { 1,-1,-1}
-        }};
-
-        static constexpr std::array<PopIndex, 15> opp = {
-            0,
-            3, 4, 1, 2, 6, 5, // cartesian 
-            13,14,11,12,      // corners cz=+1
-            9,10, 7, 8        // corners cz=-1
-        };
-
-        static_assert(detail::checkOpposite<D, Q>(directions, opp), "Error: opposite velocities do not match!");
-        static_assert(detail::checkWeightsBounds<Q>(weights),       "Error: weights out of bounds!");
-        static_assert(detail::checkWeightsSum<Q>(weights),          "Error: weights do not sum to 1.0!");
-};
+    using D3Q15 [[deprecated("Use D3Q19 or D3Q27 instead")]] = detail::SetDescriptor<
+        3, 15,
+        std::array<detail::GeneratorKind, detail::pair_counts<15>>{
+            detail::GeneratorKind::E1,
+            detail::GeneratorKind::E2,
+            detail::GeneratorKind::E3,
+            detail::GeneratorKind::E1PlusE2PlusE3,
+            detail::GeneratorKind::E1MinusE2PlusE3,
+            detail::GeneratorKind::E1PlusE2MinusE3,
+            detail::GeneratorKind::E1MinusE2MinusE3
+        },
+        detail::LatticeWeights{
+            .rest      = Real(2) / 9,
+            .cartesian = Real(1) / 9,
+            .corner    = Real(1) / 72 
+        }
+    >;
 
 } // namespace lbm::velocity

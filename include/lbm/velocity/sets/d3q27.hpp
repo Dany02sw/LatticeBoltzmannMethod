@@ -1,79 +1,34 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/constants/constants.hpp>
-#include <lbm/velocity/detail/check.hpp>
+#include <lbm/velocity/detail/set_descriptor.hpp>
+
 
 namespace lbm::velocity {
 
-    namespace detail {
-    
-        /**
-         * Literal weights for D3Q27
-         */
-        struct D3Q27Weights {
-            static constexpr Real rest      = Real(8)/27;
-            static constexpr Real cartesian = Real(2)/27;
-            static constexpr Real edge      = Real(1)/54;
-            static constexpr Real corner    = Real(1)/216;
-        };
-    
-    } // namespace detail
-
-    /**
-    * D3Q27 velocity set — 3D, 27 directions.
-    * Full cube stencil. Better rotational invariance than D3Q19.
-    * Recommended for compressible flows or high-accuracy simulations.
-    *
-    * Index layout:
-    *   q= 0                      : ( 0, 0, 0)  rest
-    *   q= 1.. 6  cartesian axes  : (+x,-x,+y,-y,+z,-z)
-    *   q= 7..10  xy-plane edges  : CCW from (+1,+1, 0)
-    *   q=11..14  xz-plane edges  : CCW from (+1, 0,+1)
-    *   q=15..18  yz-plane edges  : CCW from ( 0,+1,+1)
-    *   q=19..22  corners  cz=+1  : CCW from (+1,+1,+1)
-    *   q=23..26  corners  cz=-1  : CCW from (+1,+1,-1)
-    */
-    struct D3Q27 {
-
-        using W = detail::D3Q27Weights;
-
-        static constexpr Dim         D   = 3;
-        static constexpr LatticeSize Q   = 27;
-        static constexpr Real        CS2 = constants::cs2;
-
-        static constexpr WeightsSet<Q> weights = {
-            W::rest,                                                // rest
-            W::cartesian, W::cartesian, W::cartesian, W::cartesian, // cartesian +x,-x,+y,-y
-            W::cartesian, W::cartesian,                             // cartesian +z,-z
-            W::edge, W::edge, W::edge, W::edge,                     // xy plane edges
-            W::edge, W::edge, W::edge, W::edge,                     // xz plane edges
-            W::edge, W::edge, W::edge, W::edge,                     // yz plane edges
-            W::corner, W::corner, W::corner, W::corner,             // corners
-            W::corner, W::corner, W::corner, W::corner              // corners
-        };
-        static constexpr DirectionSet<D, Q> directions = {{
-            { 0, 0, 0},
-            { 1, 0, 0}, { 0, 1, 0}, {-1, 0, 0}, { 0,-1, 0}, { 0, 0, 1}, { 0, 0,-1},
-            { 1, 1, 0}, {-1, 1, 0}, {-1,-1, 0}, { 1,-1, 0},
-            { 1, 0, 1}, {-1, 0, 1}, {-1, 0,-1}, { 1, 0,-1},
-            { 0, 1, 1}, { 0,-1, 1}, { 0,-1,-1}, { 0, 1,-1},
-            { 1, 1, 1}, {-1, 1, 1}, {-1,-1, 1}, { 1,-1, 1},
-            { 1, 1,-1}, {-1, 1,-1}, {-1,-1,-1}, { 1,-1,-1}
-        }};
-        static constexpr OppIndices<Q> opp = {
-            0,
-            3, 4, 1, 2, 6, 5, // cartesian 
-            9,10, 7, 8,       // xy plane edges
-            13,14,11,12,      // xz plane edges
-            17,18,15,16,      // yz plane edges
-            25,26,23,24,      // corners cz=+1 -> cz=-1
-            21,22,19,20       // corners cz=-1 -> cz=+1
-        };
-
-        static_assert(detail::checkOpposite<D, Q>(directions, opp), "Error: opposite velocities do not match!");
-        static_assert(detail::checkWeightsBounds<Q>(weights),       "Error: weights out of bounds!");
-        static_assert(detail::checkWeightsSum<Q>(weights),          "Error: weights do not sum to 1.0!");
-    };
+    using D3Q27 = detail::SetDescriptor<
+        3, 27,
+        std::array{
+            detail::GeneratorKind::E1,
+            detail::GeneratorKind::E2,
+            detail::GeneratorKind::E3,
+            detail::GeneratorKind::E1PlusE2,
+            detail::GeneratorKind::E1MinusE2,
+            detail::GeneratorKind::E2PlusE3,
+            detail::GeneratorKind::E2MinusE3,
+            detail::GeneratorKind::E1PlusE3,
+            detail::GeneratorKind::E1MinusE3,
+            detail::GeneratorKind::E1PlusE2PlusE3,
+            detail::GeneratorKind::E1MinusE2PlusE3,
+            detail::GeneratorKind::E1PlusE2MinusE3,
+            detail::GeneratorKind::E1MinusE2MinusE3
+        },
+        detail::LatticeWeights{
+            .rest      = Real(8) / 27,
+            .cartesian = Real(2) / 27,
+            .edge      = Real(1) / 54,
+            .corner    = Real(1) / 216 
+        }
+    >;
 
 } // namespace lbm::velocity

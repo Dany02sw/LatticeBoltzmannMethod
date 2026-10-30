@@ -52,17 +52,16 @@ namespace lbm::collision {
                 std::span<const Real, VS::Q> f,
                 const Populations<VS::Q>& f_eq
             ) const noexcept {
-                for (PopIndex q = 0; q < VS::Q; ++q) {
-                    const PopIndex q_opp = VS::opp[q];
-                    if (q < q_opp)
-                        continue;
+                f_new[0] = detail::relax(f[0], f_eq[0], omega_plus_);
+                for (PopIndex n = 0; n < VS::num_generators; ++n) {
+                    const PopIndex q     = 2 * n + 1;
+                    const PopIndex q_opp = q + 1;
 
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
 
-                    runCore(f_new[q], f_parts, f_eq_parts, Real(1));
-                    if (q != q_opp)
-                        runCore(f_new[q_opp], f_parts, f_eq_parts, Real(-1));
+                    runCore(f_new[q],     f_parts, f_eq_parts, Real(1));
+                    runCore(f_new[q_opp], f_parts, f_eq_parts, Real(-1));
                 }
             }
 

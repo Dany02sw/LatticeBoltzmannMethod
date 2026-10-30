@@ -5,6 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
+#include <lbm/velocity/detail/require.hpp>
 
 namespace lbm::velocity::detail {
 
@@ -18,6 +19,19 @@ namespace lbm::velocity::detail {
         E1PlusE2PlusE3, E1MinusE2PlusE3, E1PlusE2MinusE3, E1MinusE2MinusE3 
     };
 
+
+    template <LatticeSize Q>
+    inline constexpr LatticeSize pair_counts = (Q - 1) / 2;
+
+
+    template <LatticeSize Q>
+    consteval void checkUniqueGenerators(const std::array<GeneratorKind, pair_counts<Q>>& generators) {
+        for (PopIndex current = 0; current < pair_counts<Q>; ++current)
+            for (PopIndex other = current + 1; other < pair_counts<Q>; ++other) {
+                const bool duplicated = (generators[current] == generators[other]);
+                require<std::invalid_argument>(!duplicated, "Generators list must have unique indices!");
+            }
+    }
     
 
     class Generators {
@@ -43,6 +57,10 @@ namespace lbm::velocity::detail {
                     case GeneratorKind::E1MinusE2PlusE3:  return truncate<D>(e1_minus_e2_plus_e3);
                     case GeneratorKind::E1PlusE2MinusE3:  return truncate<D>(e1_plus_e2_minus_e3);
                     case GeneratorKind::E1MinusE2MinusE3: return truncate<D>(e1_minus_e2_minus_e3);
+
+                    default:
+                        require<std::invalid_argument>(false, "Not valid kind provided!");
+                        return Direction<D>{};
                 }
             }
 
@@ -66,14 +84,16 @@ namespace lbm::velocity::detail {
             template <Dim D>
             [[nodiscard]] static consteval Direction<D> truncate(const Direction<3>& direction) {
                 Direction<D> truncated_direction;
-                for (Dim d = 0; d < D; ++d) truncated_direction = direction[d];
+                for (Dim d = 0; d < D; ++d) truncated_direction[d] = direction[d];
                 for (Dim d = D; d < 3; ++d) checkZeroEntry(direction[d]);
                 return truncated_direction;
             }
 
             static consteval void checkZeroEntry(DirComp component) {
-                if (component != DirComp(0))
-                    throw std::invalid_argument("Non zero entry cannot be truncated. Check your generator inputs!");
+                require<std::invalid_argument>(
+                    component == DirComp(0),
+                    "Non zero entry cannot be truncated. Check your generator inputs!"
+                );
             }
 
     };

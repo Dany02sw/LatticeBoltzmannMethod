@@ -1,9 +1,13 @@
 #pragma once
 
+#include <stdexcept>
+
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/reduction.hpp>
 #include <lbm/linalg/operators/binary/sum_op.hpp>
 #include <lbm/linalg/operators/norm/norm_l2_squared.hpp>
+#include <lbm/velocity/detail/require.hpp>
+
 
 namespace lbm::velocity::detail {
 
@@ -20,18 +24,17 @@ namespace lbm::velocity::detail {
 
 
     template <LatticeSize Q>
-    [[nodiscard]] consteval bool checkWeightsBounds(const std::array<Real, Q>& weights) {
+    consteval void checkWeightsBounds(const std::array<Real, Q>& weights) {
         for(Real w_q : weights)
-            if(w_q < 0.0 || w_q > Real(1))
-                return false;
-        return true;
+            require<std::domain_error>((Real(0) < w_q && w_q < Real(1)), "Input weights must be inside the interval [0, 1]!");
     }
 
     template <LatticeSize Q>
-    [[nodiscard]] consteval bool checkWeightsSum(const std::array<Real, Q>& weights) {
-        constexpr Real tol = 1e-12;
+    consteval void checkWeightsSum(const std::array<Real, Q>& weights) {
+        constexpr Real tol = Real(1e-12);
+        constexpr Real one = Real(1);
         const     Real sum = linalg::reduction<linalg::SumOp>(weights);
-        return ( (sum > Real(1) - tol) && (sum < Real(1) + tol) );
+        require<std::domain_error>((one - tol < sum) && (sum < one + tol), "Input weights must sum to 1!");
     }
 
 
