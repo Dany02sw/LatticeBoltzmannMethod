@@ -2,27 +2,19 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/detail/set_descriptor.hpp>
+#include <lbm/velocity/detail/generator_kind.hpp>
+#include <lbm/velocity/detail/concatenate.hpp>
 
 
 namespace lbm::velocity {
 
     using D3Q27 = detail::SetDescriptor<
-        3, 27,
-        std::array{
-            detail::GeneratorKind::E1,
-            detail::GeneratorKind::E2,
-            detail::GeneratorKind::E3,
-            detail::GeneratorKind::E1PlusE2,
-            detail::GeneratorKind::E1MinusE2,
-            detail::GeneratorKind::E2PlusE3,
-            detail::GeneratorKind::E2MinusE3,
-            detail::GeneratorKind::E1PlusE3,
-            detail::GeneratorKind::E1MinusE3,
-            detail::GeneratorKind::E1PlusE2PlusE3,
-            detail::GeneratorKind::E1MinusE2PlusE3,
-            detail::GeneratorKind::E1PlusE2MinusE3,
-            detail::GeneratorKind::E1MinusE2MinusE3
-        },
+        3,
+        detail::concatenate(
+            detail::cartesian_block,
+            detail::edge_block,
+            detail::corner_block
+        ),
         detail::LatticeWeights{
             .rest      = Real(8) / 27,
             .cartesian = Real(2) / 27,
@@ -30,5 +22,8 @@ namespace lbm::velocity {
             .corner    = Real(1) / 216 
         }
     >;
+
+
+    static_assert(D3Q27::Q == 27);
 
 } // namespace lbm::velocity

@@ -1,14 +1,17 @@
 #pragma once
 
+#include <array>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/detail/set_descriptor.hpp>
+#include <lbm/velocity/detail/generator_kind.hpp>
 
 
 namespace lbm::velocity {
 
     using D2Q5 = detail::SetDescriptor<
-        2, 5,
-        std::array<detail::GeneratorKind, detail::pair_counts<5>>{
+        2,
+        std::array{
             detail::GeneratorKind::E1,
             detail::GeneratorKind::E2
         },
@@ -17,5 +20,8 @@ namespace lbm::velocity {
             .cartesian = Real(1) / 6 
         }
     >;
+
+
+    static_assert(D2Q5::Q == 5);
 
 } // namespace lbm::velocity

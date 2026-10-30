@@ -1,11 +1,14 @@
 #pragma once
 
 #include <stdexcept>
+#include <array>
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/velocity/detail/require.hpp>
+#include <lbm/velocity/detail/generator_kind.hpp>
+
 
 namespace lbm::velocity::detail {
 
@@ -13,21 +16,10 @@ namespace lbm::velocity::detail {
     using linalg::operator-;
 
 
-    enum class GeneratorKind {
-        E1, E2, E3,
-        E1PlusE2, E1MinusE2, E2PlusE3, E2MinusE3, E1PlusE3, E1MinusE3,
-        E1PlusE2PlusE3, E1MinusE2PlusE3, E1PlusE2MinusE3, E1MinusE2MinusE3 
-    };
-
-
-    template <LatticeSize Q>
-    inline constexpr LatticeSize pair_counts = (Q - 1) / 2;
-
-
-    template <LatticeSize Q>
-    consteval void checkUniqueGenerators(const std::array<GeneratorKind, pair_counts<Q>>& generators) {
-        for (PopIndex current = 0; current < pair_counts<Q>; ++current)
-            for (PopIndex other = current + 1; other < pair_counts<Q>; ++other) {
+    template <LatticeSize N>
+    consteval void checkUniqueGenerators(const std::array<GeneratorKind, N>& generators) {
+        for (PopIndex current = 0; current < N; ++current)
+            for (PopIndex other = current + 1; other < N; ++other) {
                 const bool duplicated = (generators[current] == generators[other]);
                 require<std::invalid_argument>(!duplicated, "Generators list must have unique indices!");
             }
