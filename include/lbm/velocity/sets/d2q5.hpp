@@ -5,6 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/detail/set_descriptor.hpp>
 #include <lbm/velocity/detail/generator_kind.hpp>
+#include <lbm/velocity/detail/lattice_weights.hpp>
 
 
 namespace lbm::velocity {

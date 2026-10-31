@@ -7,30 +7,19 @@
 #include <lbm/linalg/operators/binary/sum_op.hpp>
 #include <lbm/linalg/operators/norm/norm_l2_squared.hpp>
 #include <lbm/velocity/detail/require.hpp>
+#include <lbm/velocity/detail/lattice_weights.hpp>
 
 
 namespace lbm::velocity::detail {
 
-    struct LatticeWeights {
-        public:
-            Real rest      = sentinel;
-            Real cartesian = sentinel;
-            Real edge      = sentinel;
-            Real corner    = sentinel;
-
-        private:
-            static constexpr Real sentinel = Real(-1); 
-    };
-
-
     template <LatticeSize Q>
-    consteval void checkWeightsBounds(const std::array<Real, Q>& weights) {
+    consteval void checkWeightsBounds(const WeightsSet<Q>& weights) {
         for(Real w_q : weights)
             require<std::domain_error>((Real(0) < w_q && w_q < Real(1)), "Input weights must be inside the interval [0, 1]!");
     }
 
     template <LatticeSize Q>
-    consteval void checkWeightsSum(const std::array<Real, Q>& weights) {
+    consteval void checkWeightsSum(const WeightsSet<Q>& weights) {
         constexpr Real tol = Real(1e-12);
         constexpr Real one = Real(1);
         const     Real sum = linalg::reduction<linalg::SumOp>(weights);

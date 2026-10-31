@@ -7,6 +7,7 @@ namespace lbm::moments {
     template<Dim D>
     struct MacroState {
         Real     rho;
+        Real     one_over_rho;
         Field<D> u;
     };
 

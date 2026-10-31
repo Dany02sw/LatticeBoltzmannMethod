@@ -5,6 +5,9 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
+#include <lbm/collision/operators/detail/forcing_weight.hpp>
+#include <lbm/forcing/concepts.hpp>
+#include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
 
 namespace lbm::collision {
@@ -32,12 +35,13 @@ namespace lbm::collision {
     class TRTOperator {
         public: 
             explicit TRTOperator(Real omega_plus) noexcept :
-                omega_plus_{omega_plus},
-                omega_minus_{computeOmegaMinus(omega_plus)} {}
+                TRTOperator{omega_plus, computeOmegaMinus(omega_plus)} {}
 
             explicit TRTOperator(Real omega_plus, Real omega_minus) noexcept :
                 omega_plus_{omega_plus},
-                omega_minus_{omega_minus} {}
+                omega_minus_{omega_minus},
+                one_minus_half_omega_plus_{detail::forcingWeight(omega_plus_)},
+                one_minus_half_omega_minus_{detail::forcingWeight(omega_minus_)} {}
 
             [[nodiscard]] static TRTOperator fromViscosity(Real nu) noexcept {
                 return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu)};
@@ -47,6 +51,8 @@ namespace lbm::collision {
                 return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu), omega_minus};
             }
 
+
+            template <force::ForcingScheme<VS> Forcing>
             void apply(
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,
@@ -68,6 +74,8 @@ namespace lbm::collision {
         private: 
             const Real omega_plus_;
             const Real omega_minus_;
+            const Real one_minus_half_omega_plus_;
+            const Real one_minus_half_omega_minus_;
 
             inline static constexpr Real magic_number_ = Real(3) / Real(16);
 

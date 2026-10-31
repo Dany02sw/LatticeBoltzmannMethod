@@ -3,7 +3,8 @@
 #include <lbm/types.hpp>
 #include <lbm/constants/constants.hpp>
 #include <lbm/velocity/detail/generators_traits.hpp>
-#include <lbm/velocity/detail/weights_set.hpp>
+#include <lbm/velocity/detail/lattice_weights.hpp>
+#include <lbm/velocity/detail/extract_weights_set.hpp>
 #include <lbm/velocity/detail/extract_directions.hpp>
 
 

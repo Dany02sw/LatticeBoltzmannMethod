@@ -33,7 +33,8 @@ namespace lbm::collision {
                 macro_state_{macro_state} {}
 
             void collide(Index idx) {
-                const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx);
+                const Real force_at_idx             = forcing_scheme_.evalForceAtIndex(idx);
+                const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force_at_idx);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);
                 const Populations<VS::Q> f_eq = computeEquilibriumDistribution(ms);
                 applyCollisionOperator(idx, f_eq);
@@ -42,17 +43,19 @@ namespace lbm::collision {
 
             [[nodiscard]] Populations<VS::Q> computeInitialEquilibriumDistribution(Real rho_0, const Field<VS::D>& u_0) const noexcept {
                 const moments::MacroState<VS::D> ms_0{
-                    .rho = rho_0,
-                    .u   = u_0
+                    .rho          = rho_0,
+                    .one_over_rho = Real(1) / rho_0,
+                    .u            = u_0
                 };
                 return computeEquilibriumDistribution(ms_0);
             }
 
-            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx) const noexcept {
-                auto [rho, u_raw] = moments::computeMoments<VS>(populations_, idx);
+            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force_at_idx) const noexcept {
+                moments::MacroState<VS::D> ms_raw = moments::computeMoments<VS>(populations_, idx);
                 return {
-                    .rho = rho,
-                    .u   = forcing_scheme_.correctVelocity(u_raw, rho, idx)
+                    .rho          = ms_raw.rho,
+                    .one_over_rho = ms_raw.one_over_rho,
+                    .u            = forcing_scheme_.correctVelocity(ms_raw.u, ms_raw.one_over_rho, force_at_idx)
                 };
             }
             
