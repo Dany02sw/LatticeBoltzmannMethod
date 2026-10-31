@@ -13,9 +13,9 @@ namespace lbm::collision {
 
     template <
         velocity::VelocitySet          VS,
-        equilibrium::EquilibriumPolicy EqPolicy,
-        CollisionalOperator<VS>        CollOp, 
-        force::ForcingScheme<VS>       Force
+        equilibrium::EquilibriumPolicy EqPolicy, 
+        force::ForcingScheme<VS>       Force,
+        CollisionalOperator<VS, Force> CollOp
     >
     class CollisionStep {
         public:
@@ -33,12 +33,11 @@ namespace lbm::collision {
                 macro_state_{macro_state} {}
 
             void collide(Index idx) {
-                const Real force_at_idx             = forcing_scheme_.evalForceAtIndex(idx);
+                const Field<VS::D> force_at_idx     = forcing_scheme_.evalForceAtIndex(idx);
                 const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force_at_idx);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);
                 const Populations<VS::Q> f_eq = computeEquilibriumDistribution(ms);
-                applyCollisionOperator(idx, f_eq);
-                applySourceTerm(ms, idx); 
+                collisional_operator_.template apply<Force>(populations_.f_new(idx), populations_.f(idx), f_eq, ms.u, force_at_idx); 
             }
 
             [[nodiscard]] Populations<VS::Q> computeInitialEquilibriumDistribution(Real rho_0, const Field<VS::D>& u_0) const noexcept {
@@ -51,12 +50,9 @@ namespace lbm::collision {
             }
 
             [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force_at_idx) const noexcept {
-                moments::MacroState<VS::D> ms_raw = moments::computeMoments<VS>(populations_, idx);
-                return {
-                    .rho          = ms_raw.rho,
-                    .one_over_rho = ms_raw.one_over_rho,
-                    .u            = forcing_scheme_.correctVelocity(ms_raw.u, ms_raw.one_over_rho, force_at_idx)
-                };
+                moments::MacroState<VS::D> ms = moments::computeMoments<VS>(populations_, idx);
+                forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho, force_at_idx);
+                return ms;
             }
             
 
@@ -73,18 +69,6 @@ namespace lbm::collision {
                 Populations<VS::Q> f_eq;
                 eq_policy_.compute(ms.rho, ms.u, f_eq);
                 return f_eq;
-            }
-
-
-            void applyCollisionOperator(Index idx, const Populations<VS::Q>& f_eq) {
-                collisional_operator_.apply(populations_.f_new(idx), populations_.f(idx), f_eq);
-            }
-
-
-            void applySourceTerm(const moments::MacroState<VS::D>& ms, Index idx) {
-                const Populations<VS::Q> src = forcing_scheme_.computeSourceTerm(ms.u, idx);
-                for(PopIndex q = 0; q < VS::Q; ++q)
-                    populations_.f_new(idx, q) += src[q];
             }
 
     };

@@ -126,9 +126,9 @@ namespace {
     }
 
 
-    [[nodiscard]] auto makeForcingTerm(const lbm::Real omega, const lbm::Field<VS::D>& f) {
+    [[nodiscard]] auto makeForcingTerm(const lbm::Field<VS::D>& f) {
         const auto force_term = [=] (lbm::Index) { return f; };
-        return lbm::force::GuoForcing<VS, decltype(force_term)>{force_term, omega};
+        return lbm::force::GuoForcing<VS, decltype(force_term)>{force_term};
     }
 
 
@@ -148,7 +148,7 @@ namespace {
         auto convergence_criterion_handler = makeConvergenceCriterion(grid);
         lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
         lbm::collision::BGKOperator<VS> bgk_collision{omega};
-        auto forcing_scheme = makeForcingTerm(omega, f);
+        auto forcing_scheme = makeForcingTerm(f);
         const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
         lbm::solver::LBMSolver lbm_solver{
             grid,

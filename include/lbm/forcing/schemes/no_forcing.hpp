@@ -7,20 +7,18 @@ namespace lbm::force {
     
     template <velocity::VelocitySet VS>
     struct NoForcing {
-        [[nodiscard]] static constexpr Field<VS::D> correctVelocity(
-            const Field<VS::D>& u_raw,
-            Real/*rho*/,
-            Index /*idx*/
-        ) noexcept {
-            return u_raw;
-        }
+        [[nodiscard]] static constexpr Field<VS::D> evalForceAtIndex(Index) noexcept { return{}; }
 
-        [[nodiscard]] static constexpr Populations<VS::Q> computeSourceTerm(
-            const Field<VS::D>& /*u*/,
-            Index /*idx*/
+        static constexpr void correctVelocity(Field<VS::D>&, Real, const Field<VS::D>&) noexcept {}
+
+        [[nodiscard]] static constexpr Real computeSourceTerm(
+            const Field<VS::D>&,
+            PopIndex,
+            const Field<VS::D>&
         ) noexcept {
             return {};
-        } 
+        }
+        
     };
 
 } // namespace lbm::force

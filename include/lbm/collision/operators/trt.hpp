@@ -5,7 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
-#include <lbm/collision/operators/detail/forcing_weight.hpp>
+#include <lbm/collision/operators/detail/forcing_helpers.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
@@ -56,9 +56,14 @@ namespace lbm::collision {
             void apply(
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,
-                const Populations<VS::Q>& f_eq
+                const Populations<VS::Q>& f_eq,
+                const Field<VS::D>& u_at_idx,
+                const Field<VS::D>& force_at_idx
             ) const noexcept {
-                f_new[0] = detail::relax(f[0], f_eq[0], omega_plus_);
+                f_new[0] = detail::relaxWithForcing<VS, Forcing>(
+                        f[0], f_eq[0], omega_plus_,
+                        one_minus_half_omega_plus_, u_at_idx, 0, force_at_idx
+                    );
                 for (PopIndex n = 0; n < VS::num_generators; ++n) {
                     const PopIndex q     = 2 * n + 1;
                     const PopIndex q_opp = q + 1;
@@ -66,10 +71,22 @@ namespace lbm::collision {
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
 
-                    runCore(f_new[q],     f_parts, f_eq_parts, Real(1));
-                    runCore(f_new[q_opp], f_parts, f_eq_parts, Real(-1));
+                    Real sym_term  = detail::relaxTerm(f_parts.sym, f_eq_parts.sym, omega_plus_);
+                    Real asym_term = detail::relaxTerm(f_parts.asym, f_eq_parts.asym, omega_minus_);
+
+                    if constexpr (force::is_active_forcing_scheme_v<Forcing>) {
+                        const Real src     = Forcing::computeSourceTerm(u_at_idx, q,     force_at_idx);
+                        const Real src_opp = Forcing::computeSourceTerm(u_at_idx, q_opp, force_at_idx);
+                        const detail::SymAsymParts src_parts = detail::computeSymAndAsymParts(src, src_opp);
+                        sym_term  -= detail::forcingContribution(one_minus_half_omega_plus_,  src_parts.sym);
+                        asym_term -= detail::forcingContribution(one_minus_half_omega_minus_, src_parts.asym);
+                    }
+
+                    f_new[q]     = f[q]     - (sym_term + asym_term);
+                    f_new[q_opp] = f[q_opp] - (sym_term - asym_term);
                 }
             }
+
 
         private: 
             const Real omega_plus_;
@@ -78,16 +95,6 @@ namespace lbm::collision {
             const Real one_minus_half_omega_minus_;
 
             inline static constexpr Real magic_number_ = Real(3) / Real(16);
-
-            constexpr void runCore(
-                Real& f_new,
-                detail::SymAsymParts f_parts,
-                detail::SymAsymParts f_eq_parts,
-                Real asym_sign
-            ) const noexcept {
-                using detail::relax;
-                f_new = relax(f_parts.sym, f_eq_parts.sym, omega_plus_) + asym_sign * relax(f_parts.asym, f_eq_parts.asym, omega_minus_);
-            }
 
             [[nodiscard]] static Real computeOmegaMinus(Real omega_plus) noexcept {
                 constexpr Real one      = Real(1);

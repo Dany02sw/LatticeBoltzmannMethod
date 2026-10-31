@@ -5,7 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
-#include <lbm/collision/operators/detail/forcing_weight.hpp>
+#include <lbm/collision/operators/detail/forcing_helpers.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
@@ -17,7 +17,7 @@ namespace lbm::collision {
         public: 
             explicit BGKOperator(Real omega) noexcept :
                 omega_{omega},
-                one_minus_omega_half_{detail::forcingWeight(omega)} {}
+                one_minus_half_omega_{detail::forcingWeight(omega)} {}
 
             [[nodiscard]] static BGKOperator fromViscosity(Real nu) noexcept {
                 return BGKOperator{utils::computeOmegaFromViscosity<VS>(nu)};
@@ -31,18 +31,16 @@ namespace lbm::collision {
                 const Field<VS::D>& u_at_idx,
                 const Field<VS::D>& force_at_idx
             ) const noexcept {
-                for (PopIndex q = 0; q < VS::Q; ++q) {
-                    f_new[q] = detail::relax(f[q], f_eq[q], omega_);
-                    if constexpr (force::is_active_forcing_scheme_v<Forcing>) {
-                        const Real src  = Forcing::computeSourceTerm(u_at_idx, q, force_at_idx);
-                        f_new[q]       += one_minus_omega_half_ * src;
-                    }
-                }
+                for (PopIndex q = 0; q < VS::Q; ++q)
+                    f_new[q] = detail::relaxWithForcing<VS, Forcing>(
+                        f[q], f_eq[q], omega_,
+                        one_minus_half_omega_, u_at_idx, q, force_at_idx
+                    );
             }
 
         private: 
             const Real omega_;
-            const Real one_minus_omega_half_;
+            const Real one_minus_half_omega_;
     };
     
 } // namespace lbm::collision

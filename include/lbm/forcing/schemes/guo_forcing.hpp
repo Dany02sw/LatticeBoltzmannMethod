@@ -26,6 +26,8 @@ namespace lbm::force {
     
     } // namespace detail
 
+
+    using linalg::operator*;
     
     template <typename VS, detail::ForceField<VS> F>
     class GuoForcing {
@@ -35,19 +37,18 @@ namespace lbm::force {
 
 
 
-            [[nodiscard]] Field<VS::D> evalForceAtIndex(Index idx) const noexcept {
+            [[nodiscard]] Field<VS::D> evalForceAtIndex(Index idx) const {
                 return force_(idx);
             }
 
 
-            [[nodiscard]] static constexpr Field<VS::D> correctVelocity(
+            static constexpr void correctVelocity(
                 Field<VS::D>& u,
                 Real one_over_rho,
                 const Field<VS::D>& f_idx
             ) noexcept {
                 using linalg::operator+=;
                 u += k::one_half * one_over_rho * f_idx;
-                return u;
             }
 
 
@@ -55,10 +56,9 @@ namespace lbm::force {
                 const Field<VS::D>& u,
                 PopIndex q,
                 const Field<VS::D>& f_idx
-            ) {
+            ) noexcept {
                 using linalg::operator+;
                 using linalg::operator-;
-                using linalg::operator*;
                 const Direction<VS::D>& cq          = VS::directions[q];
                 const Real              cq_times_u  = linalg::inner(cq, u);
                 const Field<VS::D>      cq_minus_u  = cq - u;

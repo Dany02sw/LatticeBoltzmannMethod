@@ -1,11 +1,33 @@
 #pragma once
 
 #include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/forcing/concepts.hpp>
+#include <lbm/forcing/traits.hpp>
+#include <lbm/collision/operators/detail/forcing_helpers.hpp>
+
 
 namespace lbm::collision::detail {
 
+    [[nodiscard]] constexpr Real relaxTerm(Real value, Real target, Real omega) noexcept {
+        return omega * (value - target);
+    }
+
+
     [[nodiscard]] constexpr Real relax(Real value, Real target, Real omega) noexcept {
-        return value - omega * (value - target);
+        return value - relaxTerm(value, target, omega);
+    }
+
+
+    template <velocity::VelocitySet VS, force::ForcingScheme<VS> Forcing>
+    [[nodiscard]] constexpr Real relaxWithForcing(
+        Real f, Real f_eq, Real omega,
+        Real forcing_weight, const Field<VS::D>& u, PopIndex q, const Field<VS::D>& force_at_idx
+    ) noexcept {
+        Real result = relax(f, f_eq, omega);
+        if constexpr (force::is_active_forcing_scheme_v<Forcing>)
+            result += forcingContribution(forcing_weight, Forcing::computeSourceTerm(u, q, force_at_idx));
+        return result;
     }
 
 } // namespace lbm::collision::detail
