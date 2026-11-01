@@ -6,23 +6,24 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/forcing/concepts.hpp>
+#include <lbm/equilibrium/concepts.hpp>
+#include <lbm/moments/macro_state.hpp>
 
 
 namespace lbm::collision {
 
-    template <typename C, typename VS, typename F>
+    template <typename C, typename VS, typename F, typename E>
     concept CollisionalOperator =
-        velocity::VelocitySet<VS>   &&
-        force::ForcingScheme<F, VS> &&
+        velocity::VelocitySet<VS>         &&
+        force::ForcingScheme<F, VS>       &&
+        equilibrium::EquilibriumPolicy<E> &&
         requires(
             C c,
-            std::span<Real, VS::Q> f_new,
-            std::span<const Real, VS::Q> f,
-            const Populations<VS::Q>& f_eq,
-            const Field<VS::D>& u_at_idx,
-            const Field<VS::D>& force_at_idx
+            std::span<Real, VS::Q> f_new, std::span<const Real, VS::Q> f,
+            const moments::MacroState<VS::D>& ms, Real u2_over_2cs2,
+            const Field<VS::D>& force, const E& eq_policy
         ) {
-            { c.template apply<F>(f_new, f, f_eq, u_at_idx, force_at_idx) } -> std::same_as<void>;
+            { c.template apply<F>(f_new, f, ms, u2_over_2cs2, force, eq_policy) } -> std::same_as<void>;
         };
 
 } // namespace lbm::collision

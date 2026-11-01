@@ -30,13 +30,13 @@
 
 namespace lbm::solver {
     template <
-        velocity::VelocitySet                     VS,
-        grid::Layout<VS::D>                       L,
-        equilibrium::EquilibriumPolicy            EqPolicy,
-        force::ForcingScheme<VS>                  Force,
-        collision::CollisionalOperator<VS, Force> CollOp,
-        convergence::CheckableCriterion           Convergence,        
-        bcs::DynamicBC                            DynamicBCs = bcs::NoDynamicDomainBCs<VS::D>
+        velocity::VelocitySet                               VS,
+        grid::Layout<VS::D>                                 L,
+        equilibrium::EquilibriumPolicy                      EqPolicy,
+        force::ForcingScheme<VS>                            Force,
+        collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,
+        convergence::CheckableCriterion                     Convergence,        
+        bcs::DynamicBC                                      DynamicBCs = bcs::NoDynamicDomainBCs<VS::D>
     >
     class LBMSolver{
         public:

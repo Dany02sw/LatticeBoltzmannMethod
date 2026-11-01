@@ -53,21 +53,27 @@ namespace lbm::force {
 
 
             [[nodiscard]] static constexpr Real computeSourceTerm(
-                const Field<VS::D>& u,
-                PopIndex q,
-                const Field<VS::D>& f_idx
+                const Field<VS::D>& u, Real cu,
+                PopIndex q, const Field<VS::D>& f_idx
             ) noexcept {
                 using linalg::operator+;
                 using linalg::operator-;
                 const Direction<VS::D>& cq          = VS::directions[q];
-                const Real              cq_times_u  = linalg::inner(cq, u);
                 const Field<VS::D>      cq_minus_u  = cq - u;
                 const Real              source_term = VS::weights[q] * linalg::inner(
-                    (k::one_over_cs2 * cq_minus_u) + (k::one_over_cs4 * cq_times_u * cq),
+                    (k::one_over_cs2 * cq_minus_u) + (k::one_over_cs4 * cu * cq),
                     f_idx
                 );
 
                 return source_term;
+            }
+
+
+            [[nodiscard]] static constexpr Real computeSourceTerm0(
+                const Field<VS::D>& u, const Field<VS::D>& f_idx
+            ) noexcept {
+                constexpr Real coeff_0 = - VS::weights[0] * k::one_over_cs2;
+                return coeff_0 * linalg::inner(u, f_idx);
             }
 
         private:

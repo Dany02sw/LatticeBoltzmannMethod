@@ -2,8 +2,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/velocity/hermite_constants.hpp>
-#include <lbm/equilibrium/detail/equilibrium_input.hpp>
+#include <lbm/equilibrium/policies/detail/equilibrium_core.hpp>
 
 
 namespace lbm::equilibrium {
@@ -14,19 +13,15 @@ namespace lbm::equilibrium {
             explicit IncompressiblePolicy(Real rho_0) noexcept :
                 rho_0_{rho_0} {}
 
-            [[nodiscard]] Real operator()(detail::NodalInput nodal, detail::PopulationInput population) const noexcept {
-                return population.w * (
-                    nodal.rho + 
-                    rho_0_ * (
-                        (k::one_over_cs2 * population.cu)
-                        + (k::one_over_two_times_cs4 * population.cu * population.cu)
-                        - (k::one_over_two_times_cs2 * nodal.u2)
-                    )
-                );
+            [[nodiscard]] constexpr Real compute(Real rho, Real u2_over_2cs2, Real cu, PopIndex q) const noexcept {
+                return VS::weights[q] * (rho + rho_0_ * detail::equilibriumCore<VS>(u2_over_2cs2, cu));
+            }
+
+            [[nodiscard]] constexpr Real compute0(Real rho, Real u2_over_2cs2) const noexcept {
+                return VS::weights[0] * (rho - rho_0_ * u2_over_2cs2);
             }
         
         private:
-            using k = velocity::HermiteConstants<VS>;
             const Real rho_0_;
     };
 

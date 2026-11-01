@@ -6,6 +6,7 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
 #include <lbm/collision/operators/detail/forcing_helpers.hpp>
+#include <lbm/collision/operators/detail/bgk_step_helpers.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
@@ -52,31 +53,36 @@ namespace lbm::collision {
             }
 
 
-            template <force::ForcingScheme<VS> Forcing>
+            template <force::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
             void apply(
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,
-                const Populations<VS::Q>& f_eq,
-                const Field<VS::D>& u_at_idx,
-                const Field<VS::D>& force_at_idx
+                const moments::MacroState<VS::D>& ms,
+                Real u2_over_2cs2,
+                const Field<VS::D>& force,
+                const EqPolicy& eq_policy
             ) const noexcept {
-                f_new[0] = detail::relaxWithForcing<VS, Forcing>(
-                        f[0], f_eq[0], omega_plus_,
-                        one_minus_half_omega_plus_, u_at_idx, 0, force_at_idx
+                f_new[0] = detail::bgkStep0<VS, Forcing>(
+                        f[0], omega_plus_, one_minus_half_omega_plus_, force,
+                        ms, u2_over_2cs2, eq_policy
                     );
                 for (PopIndex n = 0; n < VS::num_generators; ++n) {
                     const PopIndex q     = 2 * n + 1;
                     const PopIndex q_opp = q + 1;
 
+                    const auto [cu, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
+                    const Real cu_opp     = - cu;
+                    const Real f_eq_opp   = eq_policy.compute(ms.rho, u2_over_2cs2, cu_opp, q_opp);
+
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
-                    const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq[q], f_eq[q_opp]);
+                    const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq, f_eq_opp);
 
                     Real sym_term  = detail::relaxTerm(f_parts.sym, f_eq_parts.sym, omega_plus_);
                     Real asym_term = detail::relaxTerm(f_parts.asym, f_eq_parts.asym, omega_minus_);
 
                     if constexpr (force::is_active_forcing_scheme_v<Forcing>) {
-                        const Real src     = Forcing::computeSourceTerm(u_at_idx, q,     force_at_idx);
-                        const Real src_opp = Forcing::computeSourceTerm(u_at_idx, q_opp, force_at_idx);
+                        const Real src     = Forcing::computeSourceTerm(ms.u, cu,     q,     force);
+                        const Real src_opp = Forcing::computeSourceTerm(ms.u, cu_opp, q_opp, force);
                         const detail::SymAsymParts src_parts = detail::computeSymAndAsymParts(src, src_opp);
                         sym_term  -= detail::forcingContribution(one_minus_half_omega_plus_,  src_parts.sym);
                         asym_term -= detail::forcingContribution(one_minus_half_omega_minus_, src_parts.asym);
