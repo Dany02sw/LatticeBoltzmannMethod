@@ -15,7 +15,7 @@ namespace lbm::collision {
     template <typename C, typename VS, typename F, typename E>
     concept CollisionalOperator =
         velocity::VelocitySet<VS>         &&
-        force::ForcingScheme<F, VS>       &&
+        forcing::ForcingScheme<F, VS>     &&
         equilibrium::EquilibriumPolicy<E> &&
         requires(
             C c,

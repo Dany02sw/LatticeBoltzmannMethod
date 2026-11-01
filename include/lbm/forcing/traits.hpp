@@ -5,7 +5,7 @@
 #include <lbm/forcing/schemes/no_forcing.hpp>
 
 
-namespace lbm::force {
+namespace lbm::forcing {
 
     template <typename F>
     inline constexpr bool is_active_forcing_scheme_v = true;
@@ -13,4 +13,4 @@ namespace lbm::force {
     template <velocity::VelocitySet VS>
     inline constexpr bool is_active_forcing_scheme_v<NoForcing<VS>> = false;
     
-} // namespace lbm::force
+} // namespace lbm::forcing

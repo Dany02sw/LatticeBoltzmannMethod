@@ -14,11 +14,11 @@ namespace lbm::equilibrium {
                 rho_0_{rho_0} {}
 
             [[nodiscard]] constexpr Real compute(Real rho, Real u2_over_2cs2, Real cu, PopIndex q) const noexcept {
-                return VS::weights[q] * (rho + rho_0_ * detail::equilibriumCore<VS>(u2_over_2cs2, cu));
+                return VS::w[q] * (rho + rho_0_ * detail::equilibriumCore<VS>(u2_over_2cs2, cu));
             }
 
             [[nodiscard]] constexpr Real compute0(Real rho, Real u2_over_2cs2) const noexcept {
-                return VS::weights[0] * (rho - rho_0_ * u2_over_2cs2);
+                return VS::w[0] * (rho - rho_0_ * u2_over_2cs2);
             }
         
         private:

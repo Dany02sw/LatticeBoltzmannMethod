@@ -33,7 +33,7 @@ namespace lbm::solver {
         velocity::VelocitySet                               VS,
         grid::Layout<VS::D>                                 L,
         equilibrium::EquilibriumPolicy                      EqPolicy,
-        force::ForcingScheme<VS>                            Force,
+        forcing::ForcingScheme<VS>                          Force,
         collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,
         convergence::CheckableCriterion                     Convergence,        
         bcs::DynamicBC                                      DynamicBCs = bcs::NoDynamicDomainBCs<VS::D>

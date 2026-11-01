@@ -53,7 +53,7 @@ namespace lbm::collision {
             }
 
 
-            template <force::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
+            template <forcing::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
             void apply(
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,
@@ -80,7 +80,7 @@ namespace lbm::collision {
                     Real sym_term  = detail::relaxTerm(f_parts.sym, f_eq_parts.sym, omega_plus_);
                     Real asym_term = detail::relaxTerm(f_parts.asym, f_eq_parts.asym, omega_minus_);
 
-                    if constexpr (force::is_active_forcing_scheme_v<Forcing>) {
+                    if constexpr (forcing::is_active_forcing_scheme_v<Forcing>) {
                         const Real src     = Forcing::computeSourceTerm(ms.u, cu,     q,     force);
                         const Real src_opp = Forcing::computeSourceTerm(ms.u, cu_opp, q_opp, force);
                         const detail::SymAsymParts src_parts = detail::computeSymAndAsymParts(src, src_opp);

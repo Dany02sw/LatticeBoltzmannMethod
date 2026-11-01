@@ -23,9 +23,9 @@ namespace lbm::velocity::detail {
         static constexpr LatticeSize Q   = lattice_size<num_generators>;
         static constexpr Real        CS2 = CS2_;   
         
-        static constexpr DirectionSet<D, Q> directions = extractDirectionSet<D>(Gens);
-        static constexpr WeightsSet<Q>      weights    = extractWeightsSet(directions, Weights);
-        static constexpr OppIndices<Q>      opp        = extractOppIndices<num_generators>();
+        static constexpr DirectionSet<D, Q> c   = extractDirectionSet<D>(Gens);
+        static constexpr WeightsSet<Q>      w   = extractWeightsSet(c, Weights);
+        static constexpr OppIndices<Q>      opp = extractOppIndices<num_generators>();
     };
 
 } // namespace lbm::velocity::detail

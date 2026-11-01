@@ -3,6 +3,7 @@
 #include <lbm/types.hpp>
 #include <lbm/grid/fields/fields.hpp>
 #include <lbm/equilibrium/concepts.hpp>
+#include <lbm/equilibrium/compute_distribution.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
@@ -16,7 +17,7 @@ namespace lbm::collision {
     template <
         velocity::VelocitySet                    VS,
         equilibrium::EquilibriumPolicy           EqPolicy, 
-        force::ForcingScheme<VS>                 Force,
+        forcing::ForcingScheme<VS>               Force,
         CollisionalOperator<VS, Force, EqPolicy> CollOp
     >
     class CollisionStep {
@@ -45,12 +46,7 @@ namespace lbm::collision {
 
 
             [[nodiscard]] Populations<VS::Q> computeInitialEquilibriumDistribution(Real rho_0, const Field<VS::D>& u_0) const noexcept {
-                const moments::MacroState<VS::D> ms_0{
-                    .rho          = rho_0,
-                    .one_over_rho = Real(1) / rho_0,
-                    .u            = u_0
-                };
-                return computeEquilibriumDistribution(ms_0);
+                return equilibrium::computeDistribution<VS>(eq_policy_, rho_0, u_0);
             }
 
 

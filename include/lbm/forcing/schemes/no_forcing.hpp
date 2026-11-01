@@ -3,7 +3,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 
-namespace lbm::force {
+namespace lbm::forcing {
     
     template <velocity::VelocitySet VS>
     struct NoForcing {
@@ -18,7 +18,14 @@ namespace lbm::force {
         ) noexcept {
             return {};
         }
+
+        [[nodiscard]] static constexpr Real computeSourceTerm0(
+            const Field<VS::D>&,
+            const Field<VS::D>&
+        ) noexcept {
+            return {};
+        }
         
     };
 
-} // namespace lbm::force
+} // namespace lbm::forcing

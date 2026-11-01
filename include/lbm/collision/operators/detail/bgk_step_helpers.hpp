@@ -22,7 +22,7 @@ namespace lbm::collision::detail {
         const moments::MacroState<VS::D>& ms, Real u2_over_2cs2,
         PopIndex q, const EqPolicy& eq_policy
     ) noexcept {
-        const Real cu   = linalg::inner(VS::directions[q], ms.u);                    
+        const Real cu   = linalg::inner(VS::c[q], ms.u);                    
         const Real f_eq = eq_policy.compute(ms.rho, u2_over_2cs2, cu, q);
         return {
             .cu   = cu,
@@ -31,7 +31,7 @@ namespace lbm::collision::detail {
     }
 
 
-    template <velocity::VelocitySet VS, force::ForcingScheme<VS> F, equilibrium::EquilibriumPolicy EqPolicy>
+    template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> F, equilibrium::EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr Real bgkStep0(
         Real f, Real omega, Real forcing_weight, const Field<VS::D>& force,
         const moments::MacroState<VS::D>& ms, Real u2_over_2cs2, const EqPolicy& eq_policy

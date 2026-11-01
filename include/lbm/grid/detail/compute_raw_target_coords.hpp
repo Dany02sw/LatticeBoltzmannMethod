@@ -10,7 +10,7 @@ namespace lbm::grid::detail {
     template <velocity::VelocitySet VS>
     [[nodiscard]] constexpr Coords<VS::D> computeRawTargetCoords(const Coords<VS::D>& source_coords, PopIndex q) noexcept {
         using linalg::operator+;
-        const Direction<VS::D>& c_q = VS::directions[q];
+        const Direction<VS::D>& c_q = VS::c[q];
         return source_coords + c_q;
     }
 

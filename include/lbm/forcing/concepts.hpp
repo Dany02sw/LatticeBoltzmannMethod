@@ -6,7 +6,7 @@
 #include <lbm/velocity/concepts.hpp>
 
 
-namespace lbm::force {
+namespace lbm::forcing {
     
     template <typename F, typename VS>
     concept ForcingScheme =
@@ -18,4 +18,4 @@ namespace lbm::force {
             { force.computeSourceTerm0(u, f_idx)            } noexcept -> std::same_as<Real>;
         };
 
-} // namespace lbm::force
+} // namespace lbm::forcing

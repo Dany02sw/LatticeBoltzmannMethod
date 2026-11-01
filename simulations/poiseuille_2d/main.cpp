@@ -128,7 +128,7 @@ namespace {
 
     [[nodiscard]] auto makeForcingTerm(const lbm::Field<VS::D>& f) {
         const auto force_term = [=] (lbm::Index) { return f; };
-        return lbm::force::GuoForcing<VS, decltype(force_term)>{force_term};
+        return lbm::forcing::GuoForcing<VS, decltype(force_term)>{force_term};
     }
 
 

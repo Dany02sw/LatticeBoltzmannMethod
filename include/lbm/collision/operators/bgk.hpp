@@ -29,7 +29,7 @@ namespace lbm::collision {
             }
             
 
-            template <force::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
+            template <forcing::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
             void apply(
                 std::span<Real, VS::Q> f_new, std::span<const Real, VS::Q> f,
                 const moments::MacroState<VS::D>& ms, Real u2_over_2cs2,

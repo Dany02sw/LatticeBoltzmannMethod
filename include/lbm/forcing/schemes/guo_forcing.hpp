@@ -13,7 +13,7 @@
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
 
-namespace lbm::force {
+namespace lbm::forcing {
 
     namespace detail {
     
@@ -21,7 +21,7 @@ namespace lbm::force {
         concept ForceField = 
             velocity::VelocitySet<VS> &&
             requires(const F& f, Index idx) {
-                { f(idx) } -> std::same_as<Field<VS::D>>;
+                { f(idx) } -> std::convertible_to<Field<VS::D>>;
             };
     
     } // namespace detail
@@ -58,9 +58,9 @@ namespace lbm::force {
             ) noexcept {
                 using linalg::operator+;
                 using linalg::operator-;
-                const Direction<VS::D>& cq          = VS::directions[q];
+                const Direction<VS::D>& cq          = VS::c[q];
                 const Field<VS::D>      cq_minus_u  = cq - u;
-                const Real              source_term = VS::weights[q] * linalg::inner(
+                const Real              source_term = VS::w[q] * linalg::inner(
                     (k::one_over_cs2 * cq_minus_u) + (k::one_over_cs4 * cu * cq),
                     f_idx
                 );
@@ -72,7 +72,7 @@ namespace lbm::force {
             [[nodiscard]] static constexpr Real computeSourceTerm0(
                 const Field<VS::D>& u, const Field<VS::D>& f_idx
             ) noexcept {
-                constexpr Real coeff_0 = - VS::weights[0] * k::one_over_cs2;
+                constexpr Real coeff_0 = - VS::w[0] * k::one_over_cs2;
                 return coeff_0 * linalg::inner(u, f_idx);
             }
 
@@ -82,4 +82,4 @@ namespace lbm::force {
 
     };
 
-} // namespace lbm::force
+} // namespace lbm::forcing

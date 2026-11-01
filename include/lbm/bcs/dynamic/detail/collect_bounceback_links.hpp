@@ -36,7 +36,7 @@ namespace lbm::bcs::detail {
                         grid::DistrIndices  source_indices{ .idx = node_idx, .q = q };
                         grid::DistrIndices  target_indices = BouncebackCore<VS, L>::revertAt(topology, q);
                         grid::StreamingLink streaming_link{ .source = std::move(source_indices), .target = std::move(target_indices) };
-                        Coords<VS::D>       wall_coords = coords + one_half * VS::directions[q];
+                        Coords<VS::D>       wall_coords = coords + one_half * VS::c[q];
                         WallLink<VS::D>     wall_link{ .indices = std::move(streaming_link), .wall_coords = std::move(wall_coords) };
                         links.push_back(std::move(wall_link));
                     }

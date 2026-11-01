@@ -21,7 +21,7 @@ namespace lbm::moments {
         Field<VS::D> u{};
 
         for (PopIndex q = 0; q < VS::Q; ++q) {
-            const Direction<VS::D>& c_q = VS::directions[q];
+            const Direction<VS::D>& c_q = VS::c[q];
             const Real              f_q = populations.f(idx, q);
 
             rho += f_q;
