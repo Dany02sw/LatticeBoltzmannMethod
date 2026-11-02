@@ -66,18 +66,17 @@ namespace lbm::collision {
                         f[0], omega_plus_, one_minus_half_omega_plus_, force,
                         ms, u2_over_2cs2, eq_policy
                     );
-                for (PopIndex n = 0; n < VS::num_generators; ++n) {
-                    const PopIndex q     = 2 * n + 1;
-                    const PopIndex q_opp = q + 1;
+                for (const PopIndex q : VS::generators_q) {
+                    const PopIndex q_opp = VS::opp[q];
 
                     const auto [cu, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
                     const Real cu_opp     = - cu;
                     const Real f_eq_opp   = eq_policy.compute(ms.rho, u2_over_2cs2, cu_opp, q_opp);
 
-                    const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q],    f[q_opp]);
+                    const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q], f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq, f_eq_opp);
 
-                    Real sym_term  = detail::relaxTerm(f_parts.sym, f_eq_parts.sym, omega_plus_);
+                    Real sym_term  = detail::relaxTerm(f_parts.sym,  f_eq_parts.sym,  omega_plus_);
                     Real asym_term = detail::relaxTerm(f_parts.asym, f_eq_parts.asym, omega_minus_);
 
                     if constexpr (forcing::is_active_forcing_scheme_v<Forcing>) {

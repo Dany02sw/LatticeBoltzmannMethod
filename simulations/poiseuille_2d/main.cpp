@@ -22,7 +22,7 @@ namespace {
         static constexpr lbm::Coord          length_ratio   = lbm::Coord(1);
         static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
         static constexpr lbm::Real           tol            = lbm::Real(1e-9);
-        static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e3);
+        static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e4);
         static constexpr lbm::IterIndex      max_it_base    = lbm::IterIndex(1e4);
         static constexpr auto                error_selector = &lbm::grid::Errors::l2;
     };
@@ -31,7 +31,7 @@ namespace {
     template <ConvergenceKind CK> struct TestTraits;
 
     template <>
-    struct TestTraits<ConvergenceKind::GridRefinement> : public Common {
+    struct TestTraits<ConvergenceKind::GridRefinement> {
         static constexpr std::size_t n_min   = 1;
         static constexpr std::size_t n_max   = 5;
         static constexpr std::size_t n_ref   = n_max - n_min;
@@ -40,7 +40,7 @@ namespace {
     };
 
     template <>
-    struct TestTraits<ConvergenceKind::MachNumber> : public Common {
+    struct TestTraits<ConvergenceKind::MachNumber> {
         static constexpr lbm::Coord  ny_fixed            = 32;
         static constexpr lbm::Real   u_x_max_base        = lbm::Real(1e-2);
         static constexpr lbm::Real   u_refinement_factor = lbm::Real(0.5);

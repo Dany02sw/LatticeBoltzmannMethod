@@ -12,13 +12,13 @@
 #include <lbm/linalg/operators/inner.hpp>
 
 
-namespace lbm::collision {
+namespace lbm::solver::detail {
 
     template <
-        velocity::VelocitySet                    VS,
-        equilibrium::EquilibriumPolicy           EqPolicy, 
-        forcing::ForcingScheme<VS>               Force,
-        CollisionalOperator<VS, Force, EqPolicy> CollOp
+        velocity::VelocitySet                               VS,
+        equilibrium::EquilibriumPolicy                      EqPolicy, 
+        forcing::ForcingScheme<VS>                          Force,
+        collision::CollisionalOperator<VS, Force, EqPolicy> CollOp
     >
     class CollisionStep {
         public:
@@ -51,7 +51,7 @@ namespace lbm::collision {
 
 
             [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force) const noexcept {
-                moments::MacroState<VS::D> ms = moments::computeMoments<VS>(populations_, idx);
+                moments::MacroState<VS::D> ms = moments::computeMoments<VS>(populations_.f(idx));
                 forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho, force);
                 return ms;
             }
@@ -69,4 +69,4 @@ namespace lbm::collision {
 
     };
 
-} // namespace lbm::collision
+} // namespace lbm::solver::detail

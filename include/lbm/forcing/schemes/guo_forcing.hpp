@@ -58,10 +58,10 @@ namespace lbm::forcing {
             ) noexcept {
                 using linalg::operator+;
                 using linalg::operator-;
-                const Direction<VS::D>& cq          = VS::c[q];
-                const Field<VS::D>      cq_minus_u  = cq - u;
+                const Direction<VS::D>& c           = VS::c[q];
+                const Field<VS::D>      c_minus_u   = c - u;
                 const Real              source_term = VS::w[q] * linalg::inner(
-                    (k::one_over_cs2 * cq_minus_u) + (k::one_over_cs4 * cu * cq),
+                    (k::one_over_cs2 * c_minus_u) + (k::one_over_cs4 * cu * c),
                     f_idx
                 );
 

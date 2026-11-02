@@ -89,7 +89,7 @@ namespace lbm::solver {
 
         private:
             grid::Grid<VS, L>& grid_;
-            collision::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
+            detail::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
             DynamicBCs  dynamic_bcs_;
             Convergence convergence_;
 
