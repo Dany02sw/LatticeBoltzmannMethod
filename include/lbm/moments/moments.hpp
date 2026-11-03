@@ -1,4 +1,13 @@
 #pragma once
 
-#include <lbm/moments/compute_moments.hpp>
-#include <lbm/moments/macro_state.hpp>
+#include <lbm/types.hpp>
+
+namespace lbm::moments {
+
+    template<Dim D>
+    struct Moments {
+        Real     rho;
+        Field<D> j;
+    };
+
+} // namespace lbm::moments

@@ -8,14 +8,19 @@
 
 namespace lbm::velocity {
 
-    template <VelocitySet VS, PopIndex Qq, Dim... Ds>
-    [[nodiscard]] constexpr Field<VS::D> peculiarImpl(const Field<VS::D>& u, std::index_sequence<Ds...>) noexcept {
-        return Field<VS::D>{ detail::peculiarComponent<VS, Qq, Ds>(u[Ds])... };
-    }
+    namespace detail {
+    
+        template <VelocitySet VS, PopIndex Qq, Dim... Ds>
+        [[nodiscard]] constexpr Field<VS::D> peculiarImpl(const Field<VS::D>& u, std::index_sequence<Ds...>) noexcept {
+            return Field<VS::D>{ detail::peculiarComponent<VS, Qq, Ds>(u[Ds])... };
+        }
+    
+    } // namespace detail
+    
 
     template <VelocitySet VS, PopIndex Qq>
     [[nodiscard]] constexpr Field<VS::D> peculiar(const Field<VS::D>& u) noexcept {
-        return peculiarImpl<VS, Qq>(u, std::make_index_sequence<VS::D>{});
+        return detail::peculiarImpl<VS, Qq>(u, std::make_index_sequence<VS::D>{});
     }
 
 } // namespace lbm::velocity
