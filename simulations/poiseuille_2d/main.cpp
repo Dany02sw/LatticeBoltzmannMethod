@@ -23,6 +23,7 @@ namespace {
         static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
         static constexpr lbm::Real           tol            = lbm::Real(1e-9);
         static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e4);
+        static constexpr lbm::IterIndex      log_every      = lbm::IterIndex(1e4);
         static constexpr lbm::IterIndex      max_it_base    = lbm::IterIndex(1e4);
         static constexpr auto                error_selector = &lbm::grid::Errors::l2;
     };
@@ -122,7 +123,7 @@ namespace {
     [[nodiscard]] auto makeConvergenceCriterion(const lbm::grid::Grid<VS, L>& grid) {
         using C  = lbm::convergence::VelocityConvergence<VS::D, Common::NK>;
         C velocity_convergence{grid.macroState(), Common::tol};
-        return lbm::convergence::ConvergenceCriterionHandler{velocity_convergence, Common::check_every};
+        return lbm::convergence::ConvergenceCriterionHandler{velocity_convergence, Common::check_every, Common::log_every};
     }
 
 

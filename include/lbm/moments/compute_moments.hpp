@@ -29,7 +29,7 @@ namespace lbm::moments {
             constexpr PopIndex last_q = VS::Q - 1;
             Real rho = f[0] + f[last_q];
             Field<VS::D> j = velocity::cScale<VS, last_q>(f[last_q]);
-            (accumulateMomentsForQ<VS, Qs>(rho, j, f[Qs + 1], std::make_index_sequence<VS::D>{}), ...);
+            (accumulateMomentsForQ<VS, Qs + 1>(rho, j, f[Qs + 1], std::make_index_sequence<VS::D>{}), ...);
 
             return {
                 .rho = rho,
