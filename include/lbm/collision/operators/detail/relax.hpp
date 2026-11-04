@@ -19,14 +19,14 @@ namespace lbm::collision::detail {
     }
 
 
-    template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> Forcing>
+    template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> Forcing, PopIndex Qq>
     [[nodiscard]] constexpr Real relaxWithForcing(
         Real f, Real f_eq, Real omega,
-        Real forcing_weight, const Field<VS::D>& u, Real cu, PopIndex q, const Field<VS::D>& force_at_idx
+        Real forcing_weight, const Field<VS::D>& u, Real cu_over_cs2, const Field<VS::D>& force_at_idx
     ) noexcept {
         Real result = relax(f, f_eq, omega);
         if constexpr (forcing::is_active_forcing_scheme_v<Forcing>)
-            result += forcingContribution(forcing_weight, Forcing::computeSourceTerm(u, cu, q, force_at_idx));
+            result += forcingContribution(forcing_weight, Forcing::template computeSourceTerm<Qq>(u, cu_over_cs2, force_at_idx));
         return result;
     }
 

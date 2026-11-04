@@ -41,7 +41,7 @@ namespace lbm::solver::detail {
                 const Field<VS::D> force            = forcing_scheme_.evalForceAtIndex(idx);
                 const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);
-                const Real u2_over_2cs2 = k::one_over_two_times_cs2 * linalg::inner(ms.u, ms.u);
+                const Real u2_over_2cs2 = HC::one_over_two_times_cs2 * linalg::inner(ms.u, ms.u);
                 collisional_operator_.template apply<Force>(populations_.f_new(idx), populations_.f(idx), ms, u2_over_2cs2, force, eq_policy_); 
             }
 
@@ -66,7 +66,7 @@ namespace lbm::solver::detail {
             grid::PopulationsBuffer<VS::Q>& populations_;
             grid::MacroStateBuffer<VS::D>&  macro_state_;
 
-            using k = velocity::HermiteConstants<VS>;
+            using HC = velocity::HermiteConstants<VS>;
 
     };
 

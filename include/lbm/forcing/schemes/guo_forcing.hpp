@@ -6,12 +6,13 @@
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/sum_in_place.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/elementwise/product.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
+#include <lbm/velocity/linalg/c_scale.hpp>
+#include <lbm/velocity/linalg/peculiar.hpp>
 
 namespace lbm::forcing {
 
@@ -48,20 +49,20 @@ namespace lbm::forcing {
                 const Field<VS::D>& f_idx
             ) noexcept {
                 using linalg::operator+=;
-                u += k::one_half * one_over_rho * f_idx;
+                u += HC::one_half * one_over_rho * f_idx;
             }
 
 
+            template <PopIndex Qq>
             [[nodiscard]] static constexpr Real computeSourceTerm(
-                const Field<VS::D>& u, Real cu,
-                PopIndex q, const Field<VS::D>& f_idx
+                const Field<VS::D>& u, Real cu_over_cs2, const Field<VS::D>& f_idx
             ) noexcept {
                 using linalg::operator+;
-                using linalg::operator-;
-                const Direction<VS::D>& c           = VS::c[q];
-                const Field<VS::D>      c_minus_u   = c - u;
-                const Real              source_term = VS::w[q] * linalg::inner(
-                    (k::one_over_cs2 * c_minus_u) + (k::one_over_cs4 * cu * c),
+                constexpr Real wq_over_cs2 = VS::w[Qq] * HC::one_over_cs2;
+                const Field<VS::D> c_minus_u           = velocity::peculiar<VS, Qq>(u);
+                const Field<VS::D> cu_over_cs2_times_c = velocity::cScale<VS, Qq>(cu_over_cs2);
+                const Real source_term = wq_over_cs2 * linalg::inner(
+                    c_minus_u + cu_over_cs2_times_c,
                     f_idx
                 );
 
@@ -72,12 +73,12 @@ namespace lbm::forcing {
             [[nodiscard]] static constexpr Real computeSourceTerm0(
                 const Field<VS::D>& u, const Field<VS::D>& f_idx
             ) noexcept {
-                constexpr Real coeff_0 = - VS::w[0] * k::one_over_cs2;
-                return coeff_0 * linalg::inner(u, f_idx);
+                constexpr Real minus_w0_over_cs2 = - VS::w[0] * HC::one_over_cs2;
+                return minus_w0_over_cs2 * linalg::inner(u, f_idx);
             }
 
         private:
-            using k = velocity::HermiteConstants<VS>;
+            using HC = velocity::HermiteConstants<VS>;
             const F force_;
 
     };
