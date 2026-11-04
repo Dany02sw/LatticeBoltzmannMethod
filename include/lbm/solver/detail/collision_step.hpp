@@ -8,7 +8,8 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/collision/concepts.hpp>
-#include <lbm/moments/moments.hpp>
+#include <lbm/moments/macro_state.hpp>
+#include <lbm/moments/compute_macro_state.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 
 
@@ -51,7 +52,7 @@ namespace lbm::solver::detail {
 
 
             [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force) const noexcept {
-                moments::MacroState<VS::D> ms = moments::computeMoments<VS>(populations_.f(idx));
+                moments::MacroState<VS::D> ms = moments::computeMacroState<VS>(populations_.f(idx));
                 forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho, force);
                 return ms;
             }
