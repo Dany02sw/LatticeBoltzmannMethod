@@ -3,6 +3,7 @@
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 #include <lbm/equilibrium/concepts.hpp>
+#include <lbm/equilibrium/evaluate_at_q.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 
@@ -18,10 +19,9 @@ namespace lbm::equilibrium {
         Populations<VS::Q> f_eq;
         const Real u2_over_2cs2 = HC::one_over_two_times_cs2 * linalg::inner(u, u);
         f_eq[0] = eq_policy.compute0(rho, u2_over_2cs2);
-        for (PopIndex q = 1; q < VS::Q; ++q) {
-            const Real cu = linalg::inner(VS::c[q], u);
-            f_eq[q]       = eq_policy.compute(rho, u2_over_2cs2, cu, q);
-        }
+        for (PopIndex q = 1; q < VS::Q; ++q)
+            f_eq[q]       = evaluateAtQ<VS>(rho, u, u2_over_2cs2, q, eq_policy).f_eq;
+
         return f_eq;
     }
 

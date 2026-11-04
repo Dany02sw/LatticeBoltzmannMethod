@@ -13,8 +13,8 @@ namespace lbm::equilibrium {
             explicit IncompressiblePolicy(Real rho_0) noexcept :
                 rho_0_{rho_0} {}
 
-            [[nodiscard]] constexpr Real compute(Real rho, Real u2_over_2cs2, Real cu, PopIndex q) const noexcept {
-                return VS::w[q] * (rho + rho_0_ * detail::equilibriumCore<VS>(u2_over_2cs2, cu));
+            [[nodiscard]] constexpr Real compute(Real rho, Real u2_over_2cs2, Real cu_over_cs2, PopIndex q) const noexcept {
+                return VS::w[q] * (rho + rho_0_ * detail::equilibriumCore<VS>(u2_over_2cs2, cu_over_cs2));
             }
 
             [[nodiscard]] constexpr Real compute0(Real rho, Real u2_over_2cs2) const noexcept {

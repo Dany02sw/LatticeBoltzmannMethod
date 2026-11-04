@@ -69,9 +69,9 @@ namespace lbm::collision {
                 for (const PopIndex q : VS::generators_q) {
                     const PopIndex q_opp = VS::opp[q];
 
-                    const auto [cu, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
-                    const Real cu_opp     = - cu;
-                    const Real f_eq_opp   = eq_policy.compute(ms.rho, u2_over_2cs2, cu_opp, q_opp);
+                    const auto [cu_over_cs2, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
+                    const Real cu_over_cs2_opp     = - cu_over_cs2;
+                    const Real f_eq_opp            = eq_policy.compute(ms.rho, u2_over_2cs2, cu_over_cs2_opp, q_opp);
 
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q], f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq, f_eq_opp);
@@ -80,8 +80,8 @@ namespace lbm::collision {
                     Real asym_term = detail::relaxTerm(f_parts.asym, f_eq_parts.asym, omega_minus_);
 
                     if constexpr (forcing::is_active_forcing_scheme_v<Forcing>) {
-                        const Real src     = Forcing::computeSourceTerm(ms.u, cu,     q,     force);
-                        const Real src_opp = Forcing::computeSourceTerm(ms.u, cu_opp, q_opp, force);
+                        const Real src     = Forcing::computeSourceTerm(ms.u, cu_over_cs2,     q,     force);
+                        const Real src_opp = Forcing::computeSourceTerm(ms.u, cu_over_cs2_opp, q_opp, force);
                         const detail::SymAsymParts src_parts = detail::computeSymAndAsymParts(src, src_opp);
                         sym_term  -= detail::forcingContribution(one_minus_half_omega_plus_,  src_parts.sym);
                         asym_term -= detail::forcingContribution(one_minus_half_omega_minus_, src_parts.asym);

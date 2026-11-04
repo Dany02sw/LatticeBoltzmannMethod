@@ -40,10 +40,10 @@ namespace lbm::collision {
                         ms, u2_over_2cs2, eq_policy
                     );
                 for (PopIndex q = 1; q < VS::Q; ++q) {
-                    const auto [cu, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
+                    const auto [cu_over_cs2, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
                     f_new[q] = detail::relaxWithForcing<VS, Forcing>(
                         f[q], f_eq, omega_,
-                        one_minus_half_omega_, ms.u, cu, q, force
+                        one_minus_half_omega_, ms.u, cu_over_cs2, q, force
                     );
                 }
             }
