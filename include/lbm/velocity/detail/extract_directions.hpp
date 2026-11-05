@@ -19,6 +19,7 @@ namespace lbm::velocity::detail {
     }
 
 
+
     template <Dim D, LatticeSize N>
     [[nodiscard]] consteval auto extractDirectionSet(
         const std::array<GeneratorKind, N>& generators,
@@ -38,7 +39,6 @@ namespace lbm::velocity::detail {
 
 
     
-
     template <LatticeSize N>
     [[nodiscard]] consteval auto extractOppIndices(const std::array<PopIndex, N>& generators_q) noexcept {
         OppIndices<lattice_size<N>> result;
@@ -51,5 +51,28 @@ namespace lbm::velocity::detail {
     }
 
 
+    template <Dim D, LatticeSize N>
+    struct GensSplitQs {
+        std::array<PopIndex, D>     axis_q;
+        std::array<PopIndex, N - D> others_q;
+    };
+
+    template <Dim D, LatticeSize N>
+    [[nodiscard]] consteval auto extractGeneratorsSplitIndices(
+        const std::array<GeneratorKind, N>& generators,
+        const std::array<PopIndex, N>& generators_q
+    ) noexcept {
+        GensSplitQs<D, N> gens_split_qs;
+        Index others_curr_idx = 0;
+        for (PopIndex n = 0; n < N; ++n) {
+            switch (generators[n]) {
+                case GeneratorKind::E1: gens_split_qs.axis_q[0] = generators_q[n]; break;
+                case GeneratorKind::E2: gens_split_qs.axis_q[1] = generators_q[n]; break;
+                case GeneratorKind::E3: gens_split_qs.axis_q[2] = generators_q[n]; break;
+                default: gens_split_qs.others_q[others_curr_idx++] = generators_q[n];
+            }
+        }
+        return gens_split_qs;
+    }
 
 } // namespace lbm::velocity::detail

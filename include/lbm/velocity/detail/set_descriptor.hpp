@@ -29,6 +29,9 @@ namespace lbm::velocity::detail {
         static constexpr DirectionSet<D, Q> c   = extractDirectionSet<D>(Gens, generators_q);
         static constexpr WeightsSet<Q>      w   = extractWeightsSet(c, Weights);
         static constexpr OppIndices<Q>      opp = extractOppIndices<num_generators>(generators_q);
+
+        static constexpr GensSplitQs<D, num_generators> gens_split_qs = extractGeneratorsSplitIndices<D>(Gens, generators_q);
+        
     };
 
 } // namespace lbm::velocity::detail
