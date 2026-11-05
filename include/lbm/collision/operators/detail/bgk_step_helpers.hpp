@@ -1,7 +1,6 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/inner.hpp>
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/equilibrium/evaluate_at_q.hpp>
 #include <lbm/moments/macro_state.hpp>
