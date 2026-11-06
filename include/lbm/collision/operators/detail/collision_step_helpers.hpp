@@ -13,19 +13,19 @@ namespace lbm::collision::detail {
 
     template <velocity::VelocitySet VS, equilibrium::EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr equilibrium::EquilibriumAtQ precomputeForCollision(
-        const moments::MacroState<VS::D>& ms, Real u2_over_2cs2,
+        const moments::MacroState<VS::D>& ms, Real aux,
         PopIndex q, const EqPolicy& eq_policy
     ) noexcept {
-        return equilibrium::evaluateAtQ<VS>(ms.rho, ms.u, u2_over_2cs2, q, eq_policy);
+        return equilibrium::evaluateAtQ<VS>(ms.rho, ms.u, aux, q, eq_policy);
     }
 
 
     template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> F, equilibrium::EquilibriumPolicy EqPolicy>
-    [[nodiscard]] constexpr Real bgkStep0(
+    [[nodiscard]] constexpr Real relaxRestWithForcing(
         Real f, Real omega, Real forcing_weight, const Field<VS::D>& force,
-        const moments::MacroState<VS::D>& ms, Real u2_over_2cs2, const EqPolicy& eq_policy
+        const moments::MacroState<VS::D>& ms, Real aux, const EqPolicy& eq_policy
     ) noexcept {
-        const Real f_eq = eq_policy.compute0(ms.rho, u2_over_2cs2);
+        const Real f_eq = eq_policy.compute0(aux);
         return relaxWithForcing0<VS, F>(f, f_eq, omega, forcing_weight, ms.u, force);
     }
 

@@ -2,11 +2,12 @@
 
 #include <concepts>
 #include <type_traits>
+#include <span>
 
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/sum_in_place.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
+#include <lbm/linalg/operators/elementwise/subtraction_in_place.hpp>
 #include <lbm/linalg/operators/elementwise/product.hpp>
 #include <lbm/linalg/operators/inner.hpp>
 #include <lbm/forcing/concepts.hpp>
@@ -48,7 +49,8 @@ namespace lbm::forcing {
                 const Field<VS::D>& f_idx
             ) noexcept {
                 using linalg::operator+=;
-                u += HC::one_half * one_over_rho * f_idx;
+                const Real one_over_2rho = Real(0.5) * one_over_rho;
+                u += one_over_2rho * f_idx;
             }
 
 
@@ -56,12 +58,12 @@ namespace lbm::forcing {
                 const Field<VS::D>& u, Real cu_over_cs2,
                 PopIndex q, const Field<VS::D>& f_idx
             ) noexcept {
-                using linalg::operator+;
-                using linalg::operator-;
-                const Direction<VS::D>& c           = VS::c[q];
-                const Field<VS::D>      c_minus_u   = c - u;
-                const Real              source_term = HC::one_over_cs2 * VS::w[q] * linalg::inner(
-                    c_minus_u + (cu_over_cs2 * c),
+                using linalg::operator-=;
+                const Real one_plus_cu_inv_cs2 = Real(1) + cu_over_cs2;
+                Field<VS::D> c_scaled_minus_u = one_plus_cu_inv_cs2 * VS::c[q];
+                c_scaled_minus_u -= u;
+                const Real source_term = w_over_cs2_[q] * linalg::inner(
+                    c_scaled_minus_u,
                     f_idx
                 );
 
@@ -72,13 +74,16 @@ namespace lbm::forcing {
             [[nodiscard]] static constexpr Real computeSourceTerm0(
                 const Field<VS::D>& u, const Field<VS::D>& f_idx
             ) noexcept {
-                constexpr Real minus_w0_over_cs2 = - VS::w[0] * HC::one_over_cs2;
+                constexpr Real minus_w0_over_cs2 = - w_over_cs2_[0];
                 return minus_w0_over_cs2 * linalg::inner(u, f_idx);
             }
 
         private:
             using HC = velocity::HermiteConstants<VS>;
             const F force_;
+            static constexpr WeightsSet<VS::Q> w_over_cs2_{
+                std::span<const Real, VS::Q>(VS::w.data(), VS::Q) * HC::one_over_cs2
+            };
 
     };
 

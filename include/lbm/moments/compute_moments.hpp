@@ -20,7 +20,8 @@ namespace lbm::moments {
             Real& rho, Field<VS::D>& j, Real f_q, Real f_q_opp, std::index_sequence<Ds...>
         ) noexcept {
             rho += f_q + f_q_opp;
-            (velocity::accumulateComponent<VS, Qq, Ds>(j[Ds], f_q - f_q_opp), ...);
+            const Real two_f_asym_q = f_q - f_q_opp;
+            (velocity::accumulateComponent<VS, Qq, Ds>(j[Ds], two_f_asym_q), ...);
         }
 
 

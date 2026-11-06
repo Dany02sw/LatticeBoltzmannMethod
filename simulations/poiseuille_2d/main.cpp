@@ -23,7 +23,7 @@ namespace {
         static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
         static constexpr lbm::Real           tol            = lbm::Real(1e-9);
         static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e4);
-        static constexpr lbm::IterIndex      log_every      = lbm::IterIndex(1e4);
+        static constexpr lbm::IterIndex      log_every      = lbm::IterIndex(1e8);
         static constexpr lbm::IterIndex      max_it_base    = lbm::IterIndex(1e4);
         static constexpr auto                error_selector = &lbm::grid::Errors::l2;
     };
@@ -147,14 +147,14 @@ namespace {
         lbm::grid::Grid<VS, L> grid{layout};
         auto boundary_resolver             = makeBoundaryResolver(grid);
         auto convergence_criterion_handler = makeConvergenceCriterion(grid);
-        lbm::equilibrium::BGKPolicy<VS> equilibrium_policy{};
-        lbm::collision::BGKOperator<VS> bgk_collision{omega};
+        lbm::equilibrium::BGK<VS> equilibrium_policy{};
+        lbm::collision::SRT<VS> srt_collision{omega};
         auto forcing_scheme = makeForcingTerm(f);
         const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
         lbm::solver::LBMSolver lbm_solver{
             grid,
             equilibrium_policy,
-            bgk_collision,
+            srt_collision,
             forcing_scheme,
             convergence_criterion_handler,
             ic,

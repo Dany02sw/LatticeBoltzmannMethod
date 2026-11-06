@@ -4,13 +4,12 @@
 #include <lbm/grid/fields/fields.hpp>
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/equilibrium/compute_distribution.hpp>
+#include <lbm/equilibrium/evaluate_aux.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/collision/concepts.hpp>
 #include <lbm/moments/macro_state.hpp>
 #include <lbm/moments/compute_macro_state.hpp>
-#include <lbm/linalg/operators/inner.hpp>
 
 
 namespace lbm::solver::detail {
@@ -41,8 +40,8 @@ namespace lbm::solver::detail {
                 const Field<VS::D> force            = forcing_scheme_.evalForceAtIndex(idx);
                 const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);
-                const Real u2_over_2cs2 = k::one_over_two_times_cs2 * linalg::inner(ms.u, ms.u);
-                collisional_operator_.template apply<Force>(populations_.f_new(idx), populations_.f(idx), ms, u2_over_2cs2, force, eq_policy_); 
+                const Real eq_aux = equilibrium::evaluateAux<VS>(eq_policy_, ms.rho, ms.u);
+                collisional_operator_.template apply<Force>(populations_.f_new(idx), populations_.f(idx), ms, eq_aux, force, eq_policy_); 
             }
 
 
@@ -65,8 +64,6 @@ namespace lbm::solver::detail {
 
             grid::PopulationsBuffer<VS::Q>& populations_;
             grid::MacroStateBuffer<VS::D>&  macro_state_;
-
-            using k = velocity::HermiteConstants<VS>;
 
     };
 

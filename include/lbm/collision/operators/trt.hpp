@@ -6,7 +6,7 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/collision/operators/detail/relax.hpp>
 #include <lbm/collision/operators/detail/forcing_helpers.hpp>
-#include <lbm/collision/operators/detail/bgk_step_helpers.hpp>
+#include <lbm/collision/operators/detail/collision_step_helpers.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
@@ -33,23 +33,23 @@ namespace lbm::collision {
 
 
     template <velocity::VelocitySet VS>
-    class TRTOperator {
+    class TRT {
         public: 
-            explicit TRTOperator(Real omega_plus) noexcept :
-                TRTOperator{omega_plus, computeOmegaMinus(omega_plus)} {}
+            explicit TRT(Real omega_plus) noexcept :
+                TRT{omega_plus, computeOmegaMinus(omega_plus)} {}
 
-            explicit TRTOperator(Real omega_plus, Real omega_minus) noexcept :
+            explicit TRT(Real omega_plus, Real omega_minus) noexcept :
                 omega_plus_{omega_plus},
                 omega_minus_{omega_minus},
                 one_minus_half_omega_plus_{detail::forcingWeight(omega_plus_)},
                 one_minus_half_omega_minus_{detail::forcingWeight(omega_minus_)} {}
 
-            [[nodiscard]] static TRTOperator fromViscosity(Real nu) noexcept {
-                return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu)};
+            [[nodiscard]] static TRT fromViscosity(Real nu) noexcept {
+                return TRT{utils::computeOmegaFromViscosity<VS>(nu)};
             }
 
-            [[nodiscard]] static TRTOperator fromViscosity(Real nu, Real omega_minus) noexcept {
-                return TRTOperator{utils::computeOmegaFromViscosity<VS>(nu), omega_minus};
+            [[nodiscard]] static TRT fromViscosity(Real nu, Real omega_minus) noexcept {
+                return TRT{utils::computeOmegaFromViscosity<VS>(nu), omega_minus};
             }
 
 
@@ -58,20 +58,20 @@ namespace lbm::collision {
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,
                 const moments::MacroState<VS::D>& ms,
-                Real u2_over_2cs2,
+                Real eq_aux,
                 const Field<VS::D>& force,
                 const EqPolicy& eq_policy
             ) const noexcept {
-                f_new[0] = detail::bgkStep0<VS, Forcing>(
+                f_new[0] = detail::relaxRestWithForcing<VS, Forcing>(
                         f[0], omega_plus_, one_minus_half_omega_plus_, force,
-                        ms, u2_over_2cs2, eq_policy
+                        ms, eq_aux, eq_policy
                     );
                 for (const PopIndex q : VS::generators_q) {
                     const PopIndex q_opp = VS::opp[q];
 
-                    const auto [cu_over_cs2, f_eq] = detail::precomputeForCollision<VS>(ms, u2_over_2cs2, q, eq_policy);
+                    const auto [cu_over_cs2, f_eq] = detail::precomputeForCollision<VS>(ms, eq_aux, q, eq_policy);
                     const Real cu_over_cs2_opp     = - cu_over_cs2;
-                    const Real f_eq_opp            = eq_policy.compute(ms.rho, u2_over_2cs2, cu_over_cs2_opp, q_opp);
+                    const Real f_eq_opp            = eq_policy.compute(ms.rho, eq_aux, cu_over_cs2_opp, q_opp);
 
                     const detail::SymAsymParts f_parts    = detail::computeSymAndAsymParts(f[q], f[q_opp]);
                     const detail::SymAsymParts f_eq_parts = detail::computeSymAndAsymParts(f_eq, f_eq_opp);
