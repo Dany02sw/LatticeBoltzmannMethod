@@ -1,7 +1,7 @@
 #pragma once
 
 #include <lbm/velocity/sets/sets.hpp>
-#include <lbm/solver/lbm_solver.hpp>
+#include <lbm/solver/monophase_solver.hpp>
 #include <lbm/grid/layout/layout.hpp>
 #include <lbm/grid/norm/norm_kind.hpp>
 #include <lbm/grid/utils/eval_on_grid.hpp>

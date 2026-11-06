@@ -36,7 +36,7 @@ namespace lbm::solver::detail {
                 macro_state_{macro_state} {}
 
 
-            void collide(Index idx) {
+            void collide(Index idx) noexcept {
                 const Field<VS::D> force            = forcing_scheme_.evalForceAtIndex(idx);
                 const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);

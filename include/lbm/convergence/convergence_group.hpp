@@ -21,7 +21,7 @@ namespace lbm::convergence {
                 criteria_{std::move(criteria)...} {}
 
 
-            [[nodiscard]] bool checkConvergence(IterIndex current_iteration) noexcept {
+            [[nodiscard]] bool checkConvergence(Iteration current_iteration) noexcept {
                 return std::apply(
                     [current_iteration](auto&... c) { return combineCriteria(current_iteration, c...); }, 
                     criteria_
@@ -33,7 +33,7 @@ namespace lbm::convergence {
             std::tuple<Criteria...> criteria_;
 
             template <typename... C>
-            [[nodiscard]] static bool combineCriteria(IterIndex current_iteration, C&... c) noexcept {
+            [[nodiscard]] static bool combineCriteria(Iteration current_iteration, C&... c) noexcept {
                 std::array<bool, sizeof...(C)> result{c.checkConvergence(current_iteration)...};
                 if constexpr (Mode == CombineMode::All)
                     return std::all_of(result.begin(), result.end(), std::identity{});

@@ -22,9 +22,9 @@ namespace {
         static constexpr lbm::Coord          length_ratio   = lbm::Coord(1);
         static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
         static constexpr lbm::Real           tol            = lbm::Real(1e-9);
-        static constexpr lbm::IterIndex      check_every    = lbm::IterIndex(1e4);
-        static constexpr lbm::IterIndex      log_every      = lbm::IterIndex(1e8);
-        static constexpr lbm::IterIndex      max_it_base    = lbm::IterIndex(1e4);
+        static constexpr lbm::Iteration      check_every    = lbm::Iteration(1e4);
+        static constexpr lbm::Iteration      log_every      = lbm::Iteration(1e8);
+        static constexpr lbm::Iteration      max_it_base    = lbm::Iteration(1e4);
         static constexpr auto                error_selector = &lbm::grid::Errors::l2;
     };
 
@@ -128,12 +128,12 @@ namespace {
 
 
     [[nodiscard]] auto makeForcingTerm(const lbm::Field<VS::D>& f) {
-        const auto force_term = [=] (lbm::Index) { return f; };
+        const auto force_term = [=] (lbm::Index) noexcept { return f; };
         return lbm::forcing::GuoForcing<VS, decltype(force_term)>{force_term};
     }
 
 
-    [[nodiscard]] Results runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::IterIndex max_it) {
+    [[nodiscard]] Results runTestCore(lbm::Coord ny, lbm::Real u_x_max, lbm::Real nu, lbm::Iteration max_it) {
         const lbm::Coord         nx    = Common::length_ratio * ny;
         const lbm::Coords<VS::D> sizes = {nx, ny};
       
@@ -151,18 +151,17 @@ namespace {
         lbm::collision::SRT<VS> srt_collision{omega};
         auto forcing_scheme = makeForcingTerm(f);
         const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
-        lbm::solver::LBMSolver lbm_solver{
+        lbm::solver::MonophaseSolver lbm_solver{
             grid,
             equilibrium_policy,
             srt_collision,
             forcing_scheme,
-            convergence_criterion_handler,
             ic,
             boundary_resolver
         };
 
         const auto start = std::chrono::steady_clock::now();
-        lbm_solver.solve(max_it);
+        lbm_solver.solve(convergence_criterion_handler, max_it);
         const auto end = std::chrono::steady_clock::now();
         const std::chrono::duration<lbm::Real> elapsed = end - start;
         tbx::io::print("Elapsed time:", elapsed.count(), " s\n");
@@ -200,7 +199,7 @@ namespace {
         const std::array<lbm::Coord, SpaceTraits::n_ref> ny_vec = makeGridRefinements();
         std::array<Results, SpaceTraits::n_ref> results;
         for(std::size_t i = 0; i < SpaceTraits::n_ref; ++i) {
-            const lbm::IterIndex max_it = Common::max_it_base * (ny_vec[i] * ny_vec[i]) / (SpaceTraits::ny_base * SpaceTraits::ny_base);
+            const lbm::Iteration max_it = Common::max_it_base * (ny_vec[i] * ny_vec[i]) / (SpaceTraits::ny_base * SpaceTraits::ny_base);
             results[i]                  = runTestCore(ny_vec[i], SpaceTraits::u_x_max, nu, max_it);
         }
 
@@ -216,7 +215,7 @@ namespace {
         std::array<Results, TimeTraits::n_ref> results;
         for (std::size_t i = 0; i < TimeTraits::n_ref; ++i) {
             const lbm::Real      nu     = lbm::utils::computeViscosityFromReynolds(u_x_max_vec[i], TimeTraits::ny_fixed, Common::Re);
-            const lbm::IterIndex max_it = Common::max_it_base * (TimeTraits::u_x_max_base / u_x_max_vec[i]);
+            const lbm::Iteration max_it = Common::max_it_base * (TimeTraits::u_x_max_base / u_x_max_vec[i]);
             results[i]                  = runTestCore(TimeTraits::ny_fixed, u_x_max_vec[i], nu, max_it);
         }
 

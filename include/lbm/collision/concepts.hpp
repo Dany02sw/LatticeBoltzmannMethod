@@ -23,7 +23,7 @@ namespace lbm::collision {
             const moments::MacroState<VS::D>& ms, Real u2_over_2cs2,
             const Field<VS::D>& force, const E& eq_policy
         ) {
-            { c.template apply<F>(f_new, f, ms, u2_over_2cs2, force, eq_policy) } -> std::same_as<void>;
+            { c.template apply<F>(f_new, f, ms, u2_over_2cs2, force, eq_policy) } noexcept -> std::same_as<void>;
         };
 
 } // namespace lbm::collision

@@ -16,7 +16,7 @@ namespace lbm::convergence {
 
 
     template <typename C>
-    concept CheckableCriterion = requires(C& c, IterIndex it) {
+    concept CheckableCriterion = requires(C& c, Iteration it) {
         { c.checkConvergence(it) } noexcept -> std::same_as<bool>;
     };
 

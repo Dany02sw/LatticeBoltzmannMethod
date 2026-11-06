@@ -29,28 +29,27 @@
 
 
 namespace lbm::solver {
+
     template <
         velocity::VelocitySet                               VS,
         grid::Layout<VS::D>                                 L,
         equilibrium::EquilibriumPolicy                      EqPolicy,
         forcing::ForcingScheme<VS>                          Force,
-        collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,
-        convergence::CheckableCriterion                     Convergence,        
+        collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,       
         bcs::DynamicBC                                      DynamicBCs = bcs::NoDynamicDomainBCs<VS::D>
     >
-    class LBMSolver{
+    class MonophaseSolver{
         public:
             template <
-                grid::GridScalarField<VS::D> Rho0,
-                grid::GridVectorField<VS::D> U0,
+                grid::GridScalarField<VS::D>  Rho0,
+                grid::GridVectorField<VS::D>  U0,
                 grid::BoundaryResolver<VS, L> BR = bcs::DefaultStaticDomainBCs<VS, L>
             >
-            explicit LBMSolver(
+            explicit MonophaseSolver(
                 grid::Grid<VS, L>& grid,
                 EqPolicy eq_policy,
                 CollOp collisional_operator,
                 Force forcing_scheme,
-                Convergence convergence,
                 const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state,
                 BR boundary_resolver                         = BR{},
                 const GridBuffer<Coords<VS::D>>& solid_nodes = {},
@@ -65,42 +64,52 @@ namespace lbm::solver {
                     grid_.macroState()
                 },
                 dynamic_bcs_{std::move(dynamic_bcs)},
-                convergence_{std::move(convergence)},
                 grid_topology_{grid::computeGridTopology<VS>(grid_.layout(), solid_nodes, boundary_resolver)}{
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
-                } 
+                }
+
+
+            void advance(Iteration n_steps) noexcept {
+                for (Iteration it = 1; it <= n_steps; ++it)
+                    step();
+            }
             
 
-            void solve(IterIndex max_it) {
-                for(IterIndex it = 1; it <= max_it; ++it) {
-                    grid_.macroState().swapVelocityBuffers();
-                    collisionStep();
-                    grid_.populations().swapBuffers();
-                    streamingStep();
-                    dynamic_bcs_.apply();
-                    grid_.populations().swapBuffers();
-                    if(convergence_.checkConvergence(it)) {
+            template <convergence::CheckableCriterion C>
+            void solve(C& convergence_handler, Iteration max_it) noexcept {
+                for(Iteration it = 1; it <= max_it; ++it) {
+                    step();
+                    if(convergence_handler.checkConvergence(it)) {
                         tbx::io::print("Converged reached at iteration: ", it);
                         break;
                     }
                 }
             }
 
+
         private:
             grid::Grid<VS, L>& grid_;
             detail::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
             DynamicBCs  dynamic_bcs_;
-            Convergence convergence_;
 
             const grid::GridTopology grid_topology_;
 
-            void collisionStep() {
+            void step() noexcept {
+                grid_.macroState().swapVelocityBuffers();
+                collisionStep();
+                grid_.populations().swapBuffers();
+                streamingStep();
+                dynamic_bcs_.apply();
+                grid_.populations().swapBuffers();
+            }
+
+            void collisionStep() noexcept {
                 for(Index idx : grid_topology_.fluid_nodes)
                     collision_step_.collide(idx);
             }
 
-            void streamingStep() {
+            void streamingStep() noexcept {
                 for (const grid::StreamingLink& link : grid_topology_.streaming_links)
                     grid_.populations().f_new(link.target.idx, link.target.q) = grid_.populations().f(link.source.idx, link.source.q); 
             }

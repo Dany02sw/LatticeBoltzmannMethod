@@ -22,7 +22,7 @@ namespace lbm::forcing {
         concept ForceField = 
             velocity::VelocitySet<VS> &&
             requires(const F& f, Index idx) {
-                { f(idx) } -> std::convertible_to<Field<VS::D>>;
+                { f(idx) } noexcept -> std::convertible_to<Field<VS::D>>;
             };
     
     } // namespace detail
@@ -38,7 +38,7 @@ namespace lbm::forcing {
 
 
 
-            [[nodiscard]] Field<VS::D> evalForceAtIndex(Index idx) const {
+            [[nodiscard]] Field<VS::D> evalForceAtIndex(Index idx) const noexcept {
                 return force_(idx);
             }
 
