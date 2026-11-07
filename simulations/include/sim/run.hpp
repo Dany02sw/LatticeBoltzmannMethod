@@ -12,6 +12,8 @@
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/moments/initial_macro_state.hpp>
 #include <lbm/solver/monophase_solver.hpp>
+#include <lbm/bcs/concepts.hpp>
+#include <lbm/bcs/dynamic_domain_bcs.hpp>
 
 #include <sim/utils/time_execution.hpp>
 
@@ -25,6 +27,7 @@ namespace sim {
         lbm::equilibrium::EquilibriumPolicy            Eq,
         lbm::forcing::ForcingScheme<VS>                F,
         lbm::collision::CollisionalOperator<VS, F, Eq> Coll,
+        lbm::bcs::DynamicBC                            DynBCs = lbm::bcs::NoDynamicDomainBCs<VS::D>,
         lbm::grid::GridScalarField<VS::D>              Rho0,
         lbm::grid::GridVectorField<VS::D>              U0,
         typename                                       ExecStrategy
@@ -33,7 +36,9 @@ namespace sim {
         lbm::grid::Grid<VS, L>& grid, BR boundary_resolver,
         Eq eq_policy, F forcing_scheme, Coll collisional_operator,
         const lbm::moments::InitialMacroState<VS, Rho0, U0>& ic,
-        ExecStrategy&& exec
+        ExecStrategy&& exec,
+        const lbm::GridBuffer<lbm::Field<VS::D>>& solid_nodes = {},
+        DynBCs dynamic_bcs = DynBCs{}
     ) {
         lbm::solver::MonophaseSolver monophase_solver{
             grid,
@@ -41,7 +46,9 @@ namespace sim {
             collisional_operator,
             forcing_scheme,
             ic,
-            boundary_resolver
+            boundary_resolver,
+            solid_nodes,
+            dynamic_bcs
         };
         
         const lbm::Real elapsed_count = utils::timeRun(monophase_solver, exec);

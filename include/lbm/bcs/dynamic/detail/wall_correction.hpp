@@ -7,6 +7,7 @@
 
 #include <lbm/bcs/dynamic/detail/wall_link.hpp>
 #include <lbm/linalg/operators/inner.hpp>
+#include <lbm/linalg/operators/elementwise/product.hpp>
 
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -20,11 +21,12 @@ namespace lbm::bcs::detail {
         const UWall& u_wall
     ) noexcept {
         using HC = velocity::HermiteConstants<VS>;
-        constexpr Real two_over_cs2 = Real(2) * HC::one_over_cs2;
+        using linalg::operator*;
+        constexpr WeightsSet<VS::Q> two_w_over_cs2{Real(2) * HC::one_over_cs2 * VS::w};
         const Real              rho = macro_state.densityField(link.indices.target.idx);
         const Direction<VS::D>& c_q = VS::c[link.indices.target.q];
         const Field<VS::D>      u_w = u_wall(link.wall_coords);
-        return two_over_cs2 * VS::weights[link.indices.target.q] * rho * linalg::inner(c_q, u_w);
+        return two_w_over_cs2[link.indices.target.q] * rho * linalg::inner(c_q, u_w);
     }
 
 } // namespace lbm::bcs::detail

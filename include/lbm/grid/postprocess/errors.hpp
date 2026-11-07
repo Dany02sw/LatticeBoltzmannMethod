@@ -1,31 +1,18 @@
 #pragma once
 
-#include <string_view>
 #include <limits>
+#include <cstddef>
+#include <cassert>
 
 #include <lbm/types.hpp>
-#include <lbm/grid/norm/norm_kind.hpp>
-#include <lbm/grid/norm/traits/norm_traits.hpp>
+#include <lbm/grid/postprocess/norm_kind.hpp>
+#include <lbm/grid/postprocess/norm_traits/norm_traits.hpp>
+#include <lbm/grid/postprocess/detail/concepts.hpp>
 #include <lbm/grid/utils/grid_reduction.hpp>
 
 #include <tbx/io/print.hpp>
 
 namespace lbm::grid {
-
-    namespace detail {
-    
-        template <NormKind NK>
-        concept ReportableNorm = requires {
-            NormTraits<NK>::name;
-        };
-
-        template <NormKind NK>
-        concept NormTraitsObj = requires (Real x, Real w) {
-            { NormTraits<NK>::finalize(x, w) } -> std::convertible_to<Real>;
-        };
-    
-    } // namespace detail
-
 
     struct Errors {
         Real l1   = std::numeric_limits<Real>::quiet_NaN();
@@ -40,11 +27,27 @@ namespace lbm::grid {
     };
 
 
-    template <NormKind NK, Dim D>
-        requires detail::NormTraitsObj<NK>
-    [[nodiscard]] Real gridNorm(const GridBuffer<Field<D>>& grid_field, Real weight = Real(1)) noexcept {
-        return NormTraits<NK>::finalize(gridReduce<NormTraits<NK>>(grid_field), weight);
-    }
+    template <std::size_t Nref>
+    struct ErrorSeries {
+
+        std::array<Real, Nref> l1;
+        std::array<Real, Nref> l2;
+        std::array<Real, Nref> linf;
+
+        ErrorSeries() noexcept {
+            l1.fill(std::numeric_limits<Real>::quiet_NaN());
+            l2.fill(std::numeric_limits<Real>::quiet_NaN());
+            linf.fill(std::numeric_limits<Real>::quiet_NaN());
+        }
+
+        void record(std::size_t ref_idx, Errors errors) noexcept {
+            assert(ref_idx < Nref && "Index out of bounds!");
+            l1[ref_idx]   = errors.l1;
+            l2[ref_idx]   = errors.l2;
+            linf[ref_idx] = errors.linf;
+        }
+        
+    };
 
 
     template <NormKind NK, Dim D>
@@ -69,13 +72,6 @@ namespace lbm::grid {
             .l2   = gridError<NormKind::L2>(grid_field_new, grid_field_old, weight),
             .linf = gridError<NormKind::LInf>(grid_field_new, grid_field_old, weight)
         };
-    }
-
-
-    template <NormKind NK>
-        requires detail::ReportableNorm<NK>
-    [[nodiscard]] constexpr std::string_view gridNormName() noexcept {
-        return NormTraits<NK>::name;
     }
 
 } // namespace lbm::grid

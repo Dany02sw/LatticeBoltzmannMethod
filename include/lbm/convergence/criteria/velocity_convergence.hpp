@@ -5,7 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/convergence/criteria/field_convergence.hpp>
 #include <lbm/grid/fields/macro_state_buffer.hpp>
-#include <lbm/grid/norm/norm_kind.hpp>
+#include <lbm/grid/postprocess/norm_kind.hpp>
 
 
 namespace lbm::convergence {

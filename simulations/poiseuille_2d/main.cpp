@@ -223,7 +223,6 @@ namespace {
  
         std::array<lbm::Real, TimeTraits::n_ref> ma_ref;
         std::ranges::transform(u_x_max_vec, ma_ref.begin(), [c_s] (const auto& u) { return u / c_s; });
- 
         return postprocessResults<TimeTraits::n_ref>(results, ma_ref);  
     }
 

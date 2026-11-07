@@ -3,8 +3,8 @@
 #include <string_view>
 
 #include <lbm/types.hpp>
-#include <lbm/grid/norm/norm_kind.hpp>
-#include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
+#include <lbm/grid/postprocess/norm_kind.hpp>
+#include <lbm/grid/postprocess/norm_traits/norm_traits_fwd.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/binary/sum_op.hpp>
 #include <lbm/linalg/operators/norm/norm_l1.hpp>

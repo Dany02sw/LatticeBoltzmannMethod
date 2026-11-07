@@ -1,6 +1,6 @@
 #pragma once
 
-#include <lbm/grid/norm/norm_kind.hpp>
+#include <lbm/grid/postprocess/norm_kind.hpp>
 
 namespace lbm::grid {
 

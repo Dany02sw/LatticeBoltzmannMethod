@@ -3,9 +3,9 @@
 #include <string_view>
 #include <cmath>
 
-#include <lbm/grid/norm/norm_kind.hpp>
-#include <lbm/grid/norm/traits/norm_traits_fwd.hpp>
-#include <lbm/grid/norm/traits/detail/l2_base.hpp>
+#include <lbm/grid/postprocess/norm_kind.hpp>
+#include <lbm/grid/postprocess/norm_traits/norm_traits_fwd.hpp>
+#include <lbm/grid/postprocess/norm_traits/detail/l2_base.hpp>
 #include <lbm/linalg/operators/binary/max_op.hpp>
 
 
