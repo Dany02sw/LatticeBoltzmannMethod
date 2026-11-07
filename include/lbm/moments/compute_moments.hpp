@@ -5,11 +5,11 @@
 
 #include <lbm/types.hpp>
 #include <lbm/moments/moments.hpp>
+#include <lbm/moments/detail/to_index_sequence.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/linalg/c_scale.hpp>
 #include <lbm/velocity/linalg/accumulate_component.hpp>
 
-#include <lbm/moments/detail/to_index_sequence.hpp>
 
 namespace lbm::moments {
 
@@ -45,7 +45,7 @@ namespace lbm::moments {
                 rho  += f[q] + f[q_opp];
                 j[d]  = f[q] - f[q_opp];
             }
-            (accumulateOver<VS>(rho, j, f, detail::toIndexSequence<VS::gens_split_qs.others_q>()));
+            accumulateOver<VS>(rho, j, f, detail::toIndexSequence<VS::gens_split_qs.others_q>());
 
             return {
                 .rho = rho,
