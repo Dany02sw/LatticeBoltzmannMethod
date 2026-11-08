@@ -3,13 +3,13 @@
 #include <string_view>
 #include <cmath>
 
-#include <lbm/grid/postprocess/norm_kind.hpp>
-#include <lbm/grid/postprocess/norm_traits/norm_traits_fwd.hpp>
-#include <lbm/grid/postprocess/norm_traits/detail/l2_base.hpp>
+#include <lbm/postprocess/norm/norm_kind.hpp>
+#include <lbm/postprocess/norm/traits/norm_traits_fwd.hpp>
+#include <lbm/postprocess/norm/traits/detail/l2_base.hpp>
 #include <lbm/linalg/operators/binary/max_op.hpp>
 
 
-namespace lbm::grid {
+namespace lbm::postprocess {
 
     template <>
     struct NormTraits<NormKind::LInf> : detail::L2Base {
@@ -19,4 +19,4 @@ namespace lbm::grid {
         [[nodiscard]] static Real finalize(Real x, Real) noexcept { return std::sqrt(x); }
     };
 
-} // namespace lbm::grid
+} // namespace lbm::postprocess

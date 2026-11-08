@@ -7,7 +7,8 @@
 #include <lbm/grid/grid.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/boundary_resolver_concept.hpp>
-#include <lbm/grid/norm/norm.hpp>
+#include <lbm/postprocess/errors/errors.hpp>
+#include <lbm/postprocess/errors/grid_errors.hpp>
 #include <lbm/grid/utils/eval_on_grid.hpp>
 #include <lbm/collision/concepts.hpp>
 #include <lbm/equilibrium/concepts.hpp>
@@ -35,7 +36,7 @@ namespace sim::validation {
         lbm::grid::GridVectorField<VS::D>              UEx,
         typename                                       ExecStrategy
     >
-    [[nodiscard]] lbm::grid::Errors runInstance(
+    [[nodiscard]] lbm::postprocess::Errors runInstance(
         lbm::grid::Grid<VS, L>& grid, BR boundary_resolver,
         Eq eq_policy, F forcing_scheme, Coll collisional_operator,
         const lbm::moments::InitialMacroState<VS, Rho0, U0>& ic,
@@ -45,7 +46,7 @@ namespace sim::validation {
     ) {
         runMonophase(grid, boundary_resolver, eq_policy, forcing_scheme, collisional_operator, ic, exec, {}, dynamic_bcs);
         const lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(grid.layout(), u_ex_fn);        
-        return lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid, error_weight);
+        return lbm::postprocess::gridErrors(grid.macroState().velocityField(), u_ex_grid, error_weight);
     }
 
 

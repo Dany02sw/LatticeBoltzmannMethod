@@ -5,12 +5,12 @@
 #include <lbm/types.hpp>
 #include <lbm/convergence/criteria/field_convergence.hpp>
 #include <lbm/grid/fields/macro_state_buffer.hpp>
-#include <lbm/grid/postprocess/norm_kind.hpp>
+#include <lbm/postprocess/norm/norm_kind.hpp>
 
 
 namespace lbm::convergence {
 
-    template <Dim D, grid::NormKind NK = grid::NormKind::L2>
+    template <Dim D, postprocess::NormKind NK = postprocess::NormKind::L2>
     class VelocityConvergence {
         public:
             explicit VelocityConvergence(const grid::MacroStateBuffer<D>& macro, Real tol) noexcept :

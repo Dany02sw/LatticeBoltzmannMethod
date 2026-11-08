@@ -5,7 +5,7 @@
 #include <lbm/linalg/operators/norm/norm_l2_squared.hpp>
 
 
-namespace lbm::grid::detail {
+namespace lbm::postprocess::detail {
 
     struct L2Base {
         template <Dim D>
@@ -21,5 +21,4 @@ namespace lbm::grid::detail {
  
     };
 
-
-} // namespace lbm::grid::detail
+} // namespace lbm::postprocess::detail

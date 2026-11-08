@@ -5,14 +5,14 @@
 #include <string_view>
 
 #include <lbm/types.hpp>
-#include <lbm/grid/postprocess/norm.hpp>
-#include <lbm/grid/postprocess/errors.hpp>
-#include <lbm/grid/postprocess/norm_kind.hpp>
+#include <lbm/postprocess/norm/grid_norm.hpp>
+#include <lbm/postprocess/errors/grid_errors.hpp>
+#include <lbm/postprocess/norm/norm_kind.hpp>
 
 
 namespace lbm::convergence {
 
-    template <Dim D, grid::NormKind NK = grid::NormKind::L2>
+    template <Dim D, postprocess::NormKind NK = postprocess::NormKind::L2>
     class FieldConvergence {
         public:
             FieldConvergence(
@@ -33,7 +33,7 @@ namespace lbm::convergence {
             [[nodiscard]] Real currentError() const noexcept { return current_error_; }
 
             [[nodiscard]] static constexpr std::string_view name() noexcept {
-                return grid::gridNormName<NK>();
+                return postprocess::gridNormName<NK>();
             }
 
 
@@ -46,8 +46,8 @@ namespace lbm::convergence {
             mutable Real current_error_ = std::numeric_limits<Real>::max();
 
             [[nodiscard]] Real computeCurrentError() const noexcept {
-                const Real err = grid::gridError<NK>(grid_field_new_, grid_field_old_);
-                const Real den = std::max(EPS, grid::gridNorm<NK>(grid_field_new_));
+                const Real err = postprocess::gridError<NK>(grid_field_new_, grid_field_old_);
+                const Real den = std::max(EPS, postprocess::gridNorm<NK>(grid_field_new_));
                 return err / den;
             }
             
