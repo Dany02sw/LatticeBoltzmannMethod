@@ -11,7 +11,7 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct HalfwayBouncebackBC {
+    struct HalfwayBounceback {
 
         [[nodiscard]] static constexpr grid::DistrIndices targetIndices(
             grid::TopologyContext<VS, L> topology_context,

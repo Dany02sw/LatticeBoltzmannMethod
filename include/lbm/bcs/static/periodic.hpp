@@ -12,7 +12,7 @@
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    struct PeriodicBC {
+    struct Periodic {
         public:
             [[nodiscard]] static constexpr grid::DistrIndices targetIndices(
                 grid::TopologyContext<VS, L> topology_context,

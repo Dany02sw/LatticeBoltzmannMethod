@@ -10,6 +10,6 @@
 namespace lbm::bcs {
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
-    using DefaultStaticDomainBCs = StaticDomainBCs<VS, L, StaticEntry<VS, L, HalfwayBouncebackBC<VS, L>, detail::Everywhere>>;
+    using DefaultStaticDomainBCs = StaticDomainBCs<VS, L, StaticEntry<VS, L, HalfwayBounceback<VS, L>, detail::Everywhere>>;
 
 } // namespace lbm::bcs
