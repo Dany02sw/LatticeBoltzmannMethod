@@ -37,6 +37,10 @@ namespace sim::domain {
     
     enum class WallSide { Plus, Minus };
 
+    [[nodiscard]] consteval WallSide opposite(WallSide side) noexcept {
+        return side == WallSide::Plus ? WallSide::Minus : WallSide::Plus;
+    }
+
     template <WallSide Side, lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
     [[nodiscard]] auto makeSideOwns(const BoxMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
         if constexpr (Side == WallSide::Plus) return masks.plus(axis);

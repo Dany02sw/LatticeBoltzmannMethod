@@ -31,8 +31,8 @@ namespace sim::domain::box {
 
     template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L>
     [[nodiscard]] auto makeTaylorGreenVortexBcs(const lbm::Coords<VS::D>& sizes) noexcept {
-        const auto masks   = makeBoxMasks(sizes);
-        const auto entries = makeTaylorGreenVortexBcsImpl<VS, L>(masks, std::make_index_sequence<VS::D>{});
+        const auto masks = makeBoxMasks(sizes);
+        auto entries     = makeTaylorGreenVortexBcsImpl<VS, L>(masks, std::make_index_sequence<VS::D>{});
         return lbm::bcs::makeStaticDomainBCs(std::move(entries));
     }
 
