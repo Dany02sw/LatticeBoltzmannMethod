@@ -9,6 +9,7 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/topology_context.hpp>
 #include <lbm/grid/distr_indices.hpp>
+#include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/detail/concepts.hpp>
 
 
@@ -17,7 +18,7 @@ namespace lbm::bcs {
     template <
         velocity::VelocitySet        VS,
         grid::Layout<VS::D>          L,
-        detail::StaticBC<VS, L>      Policy,
+        StaticBC<VS, L>              Policy,
         detail::MaskPredicate<VS::D> Predicate
     >
     struct StaticEntry {
@@ -69,5 +70,15 @@ namespace lbm::bcs {
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, typename Policy, typename Predicate, typename... Rest>
     StaticDomainBCs(StaticEntry<VS, L, Policy, Predicate>, Rest...) -> StaticDomainBCs<VS, L, StaticEntry<VS, L, Policy, Predicate>, Rest...>;
+
+
+    template <typename... Entries>
+    [[nodiscard]] constexpr auto makeStaticDomainBCs(std::tuple<Entries...> entries) noexcept {
+        static_assert(sizeof...(Entries) > 0, "makeStaticDomainBCs requires at least one entry");
+        return std::apply(
+            [] (auto&&... e) { return StaticDomainBCs{std::forward<decltype(e)>(e)...}; },
+            std::move(entries)
+        );
+    }
 
 } // namespace lbm::bcs

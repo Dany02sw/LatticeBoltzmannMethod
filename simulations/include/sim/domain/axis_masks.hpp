@@ -5,7 +5,7 @@
 
 #include <lbm/types.hpp>
 
-namespace sim::box {
+namespace sim::domain {
 
     template <typename F>
     concept AxisMaskPredicate = requires(F f, lbm::Coord size) {
@@ -28,4 +28,4 @@ namespace sim::box {
         return AxisMasks<decltype(p), decltype(m)>{std::move(p), std::move(m)};
     }
 
-} // namespace sim::box
+} // namespace sim::domain

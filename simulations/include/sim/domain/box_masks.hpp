@@ -5,10 +5,10 @@
 #include <cstddef>
 
 #include <lbm/types.hpp>
-#include <sim/box/axis_masks.hpp>
+#include <sim/domain/axis_masks.hpp>
 
 
-namespace sim::box {
+namespace sim::domain {
 
     template <lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
     class BoxMasks {
@@ -26,7 +26,7 @@ namespace sim::box {
 
 
         private:
-            std::array<AxisMasks<FPlus, FMinus>, D> masks_;
+            const std::array<AxisMasks<FPlus, FMinus>, D> masks_;
 
             template <typename Member>
             [[nodiscard]] auto getAxis(lbm::DimIndex axis, Member AxisMasks<FPlus, FMinus>::* field) const noexcept {
@@ -52,4 +52,4 @@ namespace sim::box {
         return BoxMasks<D, AM::PlusType, AM::MinusType>{sizes};
     }
 
-} // namespace sim::box
+} // namespace sim::domain
