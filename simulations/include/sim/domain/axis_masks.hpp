@@ -5,6 +5,7 @@
 
 #include <lbm/types.hpp>
 
+
 namespace sim::domain {
 
     template <typename F>

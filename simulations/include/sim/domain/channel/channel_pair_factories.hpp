@@ -18,21 +18,6 @@
 namespace sim::domain::channel {
 
     template <
-        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx, std::size_t A,
-        StaticChannelPolicy<VS, L> CommonPolicy,
-        AxisMaskPredicate FPlus, AxisMaskPredicate FMinus
-    >
-    [[nodiscard]] auto makeChannelCommonPair(const BoxMasks<VS::D, FPlus, FMinus>& masks) noexcept {
-        if constexpr (A == WallAxisIdx)
-            return std::tuple<>{};
-        else
-            return makeSymmetricStaticPair<VS, L, CommonPolicy>(masks, A);
-    }
-
-
-
-    template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
         lbm::bcs::StaticBC<VS, L> CommonPolicy, lbm::bcs::StaticBC<VS, L> AxisPolicy,
         AxisMaskPredicate FPlus, AxisMaskPredicate FMinus,
@@ -45,11 +30,11 @@ namespace sim::domain::channel {
         if constexpr (std::is_same_v<CommonPolicy, lbm::bcs::Periodic<VS, L>>) {
             return std::tuple_cat(
                 makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx),
-                makeChannelCommonPair<VS, L, WallAxisIdx, CommonPolicy, Axis>(masks)...
+                makeChannelCommonPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)...
             );
         } else {
             return std::tuple_cat(
-                makeChannelCommonPair<VS, L, WallAxisIdx, CommonPolicy, Axis>(masks)..., 
+                makeChannelCommonPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)..., 
                 makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx)
             );
         }

@@ -1,0 +1,21 @@
+#pragma once
+
+#include <lbm/types.hpp>
+#include <sim/domain/box_masks.hpp>
+
+
+namespace sim::domain {
+    
+    enum class AxisSide { Plus, Minus };
+
+    [[nodiscard]] consteval AxisSide opposite(AxisSide side) noexcept {
+        return side == AxisSide::Plus ? AxisSide::Minus : AxisSide::Plus;
+    }
+
+    template <AxisSide Side, lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
+    [[nodiscard]] auto makeSideOwns(const BoxMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
+        if constexpr (Side == AxisSide::Plus) return masks.plus(axis);
+        else                                  return masks.minus(axis);
+    }
+
+} // namespace sim::domain

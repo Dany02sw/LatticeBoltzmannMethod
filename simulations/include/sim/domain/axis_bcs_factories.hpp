@@ -2,7 +2,6 @@
 
 #include <tuple>
 
-#include <lbm/types.hpp>
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/static_domain_bcs.hpp>
 #include <lbm/bcs/static/halfway_bounceback.hpp>
@@ -12,6 +11,8 @@
 #include <lbm/velocity/concepts.hpp>
 
 #include <sim/domain/box_masks.hpp>
+#include <sim/domain/axis_side.hpp>
+#include <sim/domain/concepts.hpp>
 
 
 namespace sim::domain {
@@ -34,29 +35,17 @@ namespace sim::domain {
         };
     }
 
-    
-    enum class WallSide { Plus, Minus };
-
-    [[nodiscard]] consteval WallSide opposite(WallSide side) noexcept {
-        return side == WallSide::Plus ? WallSide::Minus : WallSide::Plus;
-    }
-
-    template <WallSide Side, lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
-    [[nodiscard]] auto makeSideOwns(const BoxMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
-        if constexpr (Side == WallSide::Plus) return masks.plus(axis);
-        else                                  return masks.minus(axis);
-    }
 
 
     template <
-        WallSide                   Side,
+        AxisSide                   Side,
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D>   L,
         AxisMaskPredicate          FPlus,
         AxisMaskPredicate          FMinus,
         lbm::bcs::StaticBC<VS, L>  StaticPolicy = lbm::bcs::HalfwayBounceback<VS, L>
     >
-    [[nodiscard]] auto makeFixedWallEntry(
+    [[nodiscard]] auto makeSideFixedWallEntry(
         const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
         auto side_owns = makeSideOwns<Side>(masks, axis);
@@ -66,19 +55,34 @@ namespace sim::domain {
 
 
     template <
-        WallSide                          Side,
+        AxisSide                          Side,
         lbm::velocity::VelocitySet        VS,
         lbm::grid::Layout<VS::D>          L,
         lbm::grid::GridVectorField<VS::D> UWall,
         AxisMaskPredicate                 FPlus,
         AxisMaskPredicate                 FMinus
     >
-    [[nodiscard]] auto makeMovingWallManager(
+    [[nodiscard]] auto makeSideMovingWallManager(
         const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis,
         lbm::grid::Grid<VS, L>& grid, UWall u_wall
     ) noexcept {
         auto side_owns = makeSideOwns<Side>(masks, axis);
         return lbm::bcs::HalfwayBouncebackWithMomentum<VS, L, UWall>{grid, u_wall, side_owns};
+    }
+
+
+
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
+        std::size_t WallAxisIdx, std::size_t A,
+        PeriodicOrBounceback<VS, L> CommonPolicy,
+        AxisMaskPredicate FPlus, AxisMaskPredicate FMinus
+    >
+    [[nodiscard]] auto makeNonAxisPair(const BoxMasks<VS::D, FPlus, FMinus>& masks) noexcept {
+        if constexpr (A == WallAxisIdx)
+            return std::tuple<>{};
+        else
+            return makeSymmetricStaticPair<VS, L, CommonPolicy>(masks, A);
     }
 
 } // namespace sim::domain

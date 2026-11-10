@@ -37,7 +37,7 @@ namespace sim {
         Eq eq_policy, F forcing_scheme, Coll collisional_operator,
         const lbm::moments::InitialMacroState<VS, Rho0, U0>& ic,
         ExecStrategy&& exec,
-        const lbm::GridBuffer<lbm::Field<VS::D>>& solid_nodes = {},
+        const lbm::GridBuffer<lbm::Coords<VS::D>>& solid_nodes = {},
         DynBCs dynamic_bcs = DynBCs{}
     ) {
         lbm::solver::MonophaseSolver monophase_solver{
