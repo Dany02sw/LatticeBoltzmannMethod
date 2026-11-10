@@ -4,14 +4,22 @@
 #include <utility>
 
 #include <lbm/types.hpp>
+#include <lbm/bcs/detail/same_dim.hpp>
 
 namespace lbm::bcs {
 
-    template <Dim D, typename... Regions>
+    template <Dim D_, typename... Regions>
     class SolidRegions {
         public:
+            static constexpr Dim D = D_;
+
             explicit SolidRegions(Regions... regions) noexcept :
-                regions_{std::move(regions)...} {}
+                regions_{std::move(regions)...} {
+                    static_assert(
+                        detail::sameDim<D, Regions...>(),
+                        "All solid regions must share the same grid dimension!"
+                    );
+                }
 
             [[nodiscard]] GridBuffer<Coords<D>> nodes() const {
                 GridBuffer<Coords<D>> solid_nodes;
@@ -36,5 +44,9 @@ namespace lbm::bcs {
 
     template <typename Head, typename... Rest>
     SolidRegions(Head, Rest...) -> SolidRegions<Head::D, Head, Rest...>;
+
+
+    template <Dim D>
+    using NoSolidRegions = SolidRegions<D>;
 
 } // namespace lbm::bcs

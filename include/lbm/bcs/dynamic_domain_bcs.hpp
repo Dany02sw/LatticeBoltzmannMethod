@@ -4,6 +4,7 @@
 #include <utility>
 
 #include <lbm/bcs/concepts.hpp>
+#include <lbm/bcs/detail/same_dim.hpp>
 
 namespace lbm::bcs {
 
@@ -14,9 +15,8 @@ namespace lbm::bcs {
 
             explicit DynamicDomainBCs(Managers... managers) noexcept :
                 managers_{std::move(managers)...} {
-                    static_assert(
-                        (... && (Managers::D == D)),
-                        "All Entries must share the same grid physical dimension!"
+                    static_assert(detail::sameDim<D, Managers...>(),
+                        "All DynamicBC managers must share the same grid physical dimension!"
                     );
                 } 
 

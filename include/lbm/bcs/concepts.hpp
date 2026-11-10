@@ -7,6 +7,8 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/topology_context.hpp>
 #include <lbm/grid/distr_indices.hpp>
+#include <lbm/bcs/detail/concepts.hpp>
+
 
 namespace lbm::bcs {
 
@@ -20,9 +22,19 @@ namespace lbm::bcs {
 
 
     template <typename BC>
-    concept DynamicBC = requires(const BC& bc) {
-        { BC::D      }          -> std::convertible_to<Dim>;
-        { bc.apply() } noexcept -> std::same_as<void>;
-    };
+    concept DynamicBC =
+        detail::HasDim<BC> &&
+        requires(const BC& bc) {
+            { bc.apply() } noexcept -> std::same_as<void>;
+        };
+
+
+    template <typename S>
+    concept Solid = 
+        detail::HasDim<S> &&
+        requires (const S& s) {
+            { s.nodes() } -> std::convertible_to<GridBuffer<Coords<S::D>>>;
+        };
+
 
 } // namespace lbm::bcs

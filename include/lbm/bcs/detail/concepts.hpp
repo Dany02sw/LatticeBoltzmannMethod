@@ -11,4 +11,10 @@ namespace lbm::bcs::detail {
         { m(coords) } -> std::same_as<bool>;
     };
 
+
+    template <typename T>
+    concept HasDim = requires {
+        { T::D } -> std::convertible_to<Dim>;
+    };
+
 } // namespace lbm::bcs::detail

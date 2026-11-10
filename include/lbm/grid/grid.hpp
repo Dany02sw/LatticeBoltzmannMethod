@@ -1,17 +1,22 @@
 #pragma once
 
+#include <concepts>
+
 #include <lbm/types.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/fields/fields.hpp>
 #include <lbm/velocity/concepts.hpp>
+
 
 namespace lbm::grid {
 
     template <velocity::VelocitySet VS, Layout<VS::D> L>
     class Grid {
         public:
-            explicit Grid(L layout) :
-                layout_{std::move(layout)},
+            template <typename... LayoutArgs>
+                requires std::constructible_from<L, LayoutArgs...>
+            explicit Grid(LayoutArgs... layout_args) :
+                layout_{std::forward<LayoutArgs>(layout_args)...},
                 populations_{layout_.gridVolume()},
                 macro_state_{layout_.gridVolume()} {}
 
