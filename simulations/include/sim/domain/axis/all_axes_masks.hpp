@@ -8,12 +8,12 @@
 #include <sim/domain/axis/axis_masks.hpp>
 
 
-namespace sim::domain {
+namespace sim::domain::axis {
 
     template <lbm::Dim D, axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus>
-    class BoxMasks {
+    class AllAxesMasks {
         public:
-            explicit BoxMasks(const lbm::Coords<D>& sizes) noexcept :
+            explicit AllAxesMasks(const lbm::Coords<D>& sizes) noexcept :
                 masks_{makeMasks(sizes, std::make_index_sequence<D>{})} {}
 
             [[nodiscard]] auto plus(lbm::DimIndex axis) const noexcept {
@@ -47,9 +47,9 @@ namespace sim::domain {
 
 
     template <lbm::Dim D>
-    [[nodiscard]] auto makeBoxMasks(const lbm::Coords<D>& sizes) noexcept {
+    [[nodiscard]] auto makeAllAxesMasks(const lbm::Coords<D>& sizes) noexcept {
         using AM = decltype(axis::makeAxisMasks(lbm::Coord{}));
-        return BoxMasks<D, AM::PlusType, AM::MinusType>{sizes};
+        return AllAxesMasks<D, AM::PlusType, AM::MinusType>{sizes};
     }
 
-} // namespace sim::domain
+} // namespace sim::domain::axis::axis

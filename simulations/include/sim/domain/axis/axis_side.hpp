@@ -1,7 +1,7 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <sim/domain/box_masks.hpp>
+#include <sim/domain/axis/all_axes_masks.hpp>
 #include <sim/domain/axis/axis_masks.hpp>
 
 namespace sim::domain::axis {
@@ -13,7 +13,7 @@ namespace sim::domain::axis {
     }
 
     template <AxisSide Side, lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
-    [[nodiscard]] auto makeSideOwns(const BoxMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
+    [[nodiscard]] auto makeSideOwns(const AllAxesMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
         if constexpr (Side == AxisSide::Plus) return masks.plus(axis);
         else                                  return masks.minus(axis);
     }

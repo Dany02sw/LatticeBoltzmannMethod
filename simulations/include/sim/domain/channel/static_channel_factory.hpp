@@ -15,9 +15,11 @@
 #include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis/axis_masks.hpp>
-#include <sim/domain/box_masks.hpp>
+#include <sim/domain/axis/all_axes_masks.hpp>
+#include <sim/domain/axis/axis_bcs_factories.hpp>
 #include <sim/domain/channel/concepts.hpp>
-#include <sim/domain/grid_and_masks_factory.hpp>
+#include <sim/domain/utils/grid_and_masks_factory.hpp>
+
 
 namespace sim::domain::channel {
 
@@ -29,17 +31,17 @@ namespace sim::domain::channel {
     >
         requires StaticChannelPolicies<CommonPolicy, AxisPolicy, VS, L>
     [[nodiscard]] auto makeStaticChannelBcsImpl(
-        const BoxMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
+        const axis::AllAxesMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
     ) noexcept {
         if constexpr (std::is_same_v<CommonPolicy, lbm::bcs::Periodic<VS, L>>) {
             return std::tuple_cat(
-                makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx),
-                makeChannelCommonPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)...
+                axis::makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx),
+                axis::makeNonAxisPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)...
             );
         } else {
             return std::tuple_cat(
-                makeChannelCommonPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)..., 
-                makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx)
+                axis::makeNonAxisPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)..., 
+                axis::makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx)
             );
         }
     }
@@ -53,7 +55,7 @@ namespace sim::domain::channel {
     >
         requires std::constructible_from<L, LayoutArgs...>
     [[nodiscard]] auto makeStaticChannelDomain(LayoutArgs&&... layout_args) {
-        auto [grid, masks] = makeGridAndMasks<VS, L>(std::forward<LayoutArgs>(layout_args)...);
+        auto [grid, masks] = utils::makeGridAndMasks<VS, L>(std::forward<LayoutArgs>(layout_args)...);
         auto entries       = makeStaticChannelBcsImpl<VS, L, WallAxisIdx, CommonPolicy, AxisPolicy>(masks, std::make_index_sequence<VS::D>{});
         auto static_bcs    = lbm::bcs::makeStaticDomainBCs(std::move(entries));
         return lbm::domain::Domain<VS, L>{std::move(grid), std::move(static_bcs)};

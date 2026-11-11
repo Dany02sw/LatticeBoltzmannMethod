@@ -13,10 +13,10 @@
 #include <lbm/grid/grid.hpp>
 #include <lbm/domain/domain.hpp>
 
+#include <sim/domain/axis/all_axes_masks.hpp>
 #include <sim/domain/axis/axis_bcs_factories.hpp>
 #include <sim/domain/axis/axis_masks.hpp>
-#include <sim/domain/box_masks.hpp>
-#include <sim/domain/grid_and_masks_factory.hpp>
+#include <sim/domain/utils/grid_and_masks_factory.hpp>
 
 
 namespace sim::domain::box {
@@ -27,9 +27,9 @@ namespace sim::domain::box {
         std::size_t... Axis
     >
     [[nodiscard]] auto makeTaylorGreenVortexBcsImpl(
-        const BoxMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
+        const axis::AllAxesMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
     ) noexcept {
-        return std::tuple_cat(makeSymmetricStaticPair<VS, L, lbm::bcs::Periodic<VS, L>>(masks, Axis)...);
+        return std::tuple_cat(axis::makeSymmetricStaticPair<VS, L, lbm::bcs::Periodic<VS, L>>(masks, Axis)...);
     }
 
 
@@ -37,7 +37,7 @@ namespace sim::domain::box {
         requires std::constructible_from<L, LayoutArgs...>
     [[nodiscard]] auto makeTaylorGreenVortexDomain(LayoutArgs&&... layout_args) {
         static_assert(VS::D >= 2, "Taylor-Green Vortex problem is only defined for D >= 2!");
-        auto [grid, masks] = makeGridAndMasks<VS, L>(std::forward<LayoutArgs>(layout_args)...);
+        auto [grid, masks] = utils::makeGridAndMasks<VS, L>(std::forward<LayoutArgs>(layout_args)...);
         auto entries       = makeTaylorGreenVortexBcsImpl<VS, L>(masks, std::make_index_sequence<VS::D>{});
         auto static_bcs    = lbm::bcs::makeStaticDomainBCs(std::move(entries));
         return lbm::domain::Domain<VS, L>{std::move(grid), std::move(static_bcs)};

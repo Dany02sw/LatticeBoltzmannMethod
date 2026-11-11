@@ -8,7 +8,7 @@
 #include <lbm/bcs/static/halfway_bounceback.hpp>
 
 
-namespace sim::domain {
+namespace sim::domain::utils {
 
     template <typename Policy, typename VS, typename L>
     concept PeriodicOrBounceback =
@@ -18,4 +18,4 @@ namespace sim::domain {
             std::is_same_v<Policy, lbm::bcs::HalfwayBounceback<VS, L>>
         );
 
-} // namespace sim::domain
+} // namespace sim::domain::utils

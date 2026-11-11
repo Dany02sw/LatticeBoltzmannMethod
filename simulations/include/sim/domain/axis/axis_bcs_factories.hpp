@@ -11,9 +11,9 @@
 #include <lbm/grid/grid.hpp>
 #include <lbm/velocity/concepts.hpp>
 
-#include <sim/domain/box_masks.hpp>
+#include <sim/domain/utils/concepts.hpp>
+#include <sim/domain/axis/all_axes_masks.hpp>
 #include <sim/domain/axis/axis_side.hpp>
-#include <sim/domain/concepts.hpp>
 
 
 namespace sim::domain::axis {
@@ -26,7 +26,7 @@ namespace sim::domain::axis {
         AxisMaskPredicate          FMinus
     >
     [[nodiscard]] auto makeSymmetricStaticPair(
-        const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
+        const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
         auto plus_owns  = masks.plus(axis);
         auto minus_owns = masks.minus(axis);
@@ -47,7 +47,7 @@ namespace sim::domain::axis {
         lbm::bcs::StaticBC<VS, L>  StaticPolicy = lbm::bcs::HalfwayBounceback<VS, L>
     >
     [[nodiscard]] auto makeSideFixedWallEntry(
-        const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
+        const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
         auto side_owns = makeSideOwns<Side>(masks, axis);
         return lbm::bcs::StaticEntry<VS, L, StaticPolicy, decltype(side_owns)>{side_owns};
@@ -64,7 +64,7 @@ namespace sim::domain::axis {
         AxisMaskPredicate                 FMinus
     >
     [[nodiscard]] auto makeSideMovingWallManager(
-        const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis,
+        const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis,
         lbm::grid::Grid<VS, L>& grid, UWall u_wall
     ) {
         auto side_owns = makeSideOwns<Side>(masks, axis);
@@ -76,10 +76,10 @@ namespace sim::domain::axis {
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx, std::size_t A,
-        PeriodicOrBounceback<VS, L> CommonPolicy,
+        utils::PeriodicOrBounceback<VS, L> CommonPolicy,
         AxisMaskPredicate FPlus, AxisMaskPredicate FMinus
     >
-    [[nodiscard]] auto makeNonAxisPair(const BoxMasks<VS::D, FPlus, FMinus>& masks) noexcept {
+    [[nodiscard]] auto makeNonAxisPair(const AllAxesMasks<VS::D, FPlus, FMinus>& masks) noexcept {
         if constexpr (A == WallAxisIdx)
             return std::tuple<>{};
         else

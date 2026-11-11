@@ -8,7 +8,7 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/static/halfway_bounceback.hpp>
 
-#include <sim/domain/lid_cavity_or_couette.hpp>
+#include <sim/domain/common/lid_cavity_or_couette.hpp>
 #include <sim/domain/axis/axis_side.hpp>
 
 
@@ -25,7 +25,7 @@ namespace sim::domain::box {
         UWall u_wall, LayoutArgs&&... layout_args
     ) noexcept {
         static_assert(VS::D >= 2, "Lid Cavity problem is only defined for D >= 2!");
-        return makeLidCavityOrCouetteDomain<VS, L, WallAxisIdx, MovingSide, lbm::bcs::HalfwayBounceback<VS, L>>(
+        return common::makeLidCavityOrCouetteDomain<VS, L, WallAxisIdx, MovingSide, lbm::bcs::HalfwayBounceback<VS, L>>(
             std::move(u_wall), std::forward<LayoutArgs>(layout_args)...
         );
     }

@@ -10,7 +10,7 @@
 #include <lbm/bcs/static/halfway_bounceback.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 
-#include <sim/domain/channel/static_channel_factories.hpp>
+#include <sim/domain/channel/static_channel_factory.hpp>
 
 
 namespace sim::domain::channel {

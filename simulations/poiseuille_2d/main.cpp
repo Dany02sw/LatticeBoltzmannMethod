@@ -109,12 +109,12 @@ namespace {
         const auto bounceback_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[1] < 0) || (raw_target[1] > (sizes[1] - 1));
         };
-        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::HalfwayBouncebackBC<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
+        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::HalfwayBounceback<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
 
         const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
-        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::PeriodicBC<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
+        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::Periodic<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
 
         return lbm::bcs::StaticDomainBCs<VS, L, decltype(bounceback_entry), decltype(periodic_entry)>{bounceback_entry, periodic_entry};
     }
