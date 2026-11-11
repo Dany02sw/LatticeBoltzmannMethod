@@ -12,11 +12,11 @@
 #include <lbm/velocity/concepts.hpp>
 
 #include <sim/domain/box_masks.hpp>
-#include <sim/domain/axis_side.hpp>
+#include <sim/domain/axis/axis_side.hpp>
 #include <sim/domain/concepts.hpp>
 
 
-namespace sim::domain {
+namespace sim::domain::axis {
 
     template <
         lbm::velocity::VelocitySet VS,
@@ -86,4 +86,4 @@ namespace sim::domain {
             return makeSymmetricStaticPair<VS, L, CommonPolicy>(masks, A);
     }
 
-} // namespace sim::domain
+} // namespace sim::domain::axis

@@ -8,8 +8,8 @@
 #include <lbm/grid/concepts.hpp>
 
 #include <sim/domain/box_masks.hpp>
-#include <sim/domain/axis_bcs_factories.hpp>
-#include <sim/domain/axis_side.hpp>
+#include <sim/domain/axis/axis_bcs_factories.hpp>
+#include <sim/domain/axis/axis_side.hpp>
 #include <sim/domain/concepts.hpp>
 
 
@@ -17,9 +17,9 @@ namespace sim::domain {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
-        std::size_t MovingFixedAxis, AxisSide MovingSide,
+        std::size_t MovingFixedAxis, axis::AxisSide MovingSide,
         PeriodicOrBounceback<VS, L> CommonPolicy,
-        AxisMaskPredicate FPlus, AxisMaskPredicate FMinus,
+        axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus,
         std::size_t... Axis
     >
     [[nodiscard]] auto makeLooBoxStaticDomainBcsImpl(

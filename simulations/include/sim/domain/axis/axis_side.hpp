@@ -2,9 +2,9 @@
 
 #include <lbm/types.hpp>
 #include <sim/domain/box_masks.hpp>
+#include <sim/domain/axis/axis_masks.hpp>
 
-
-namespace sim::domain {
+namespace sim::domain::axis {
     
     enum class AxisSide { Plus, Minus };
 
@@ -18,4 +18,4 @@ namespace sim::domain {
         else                                  return masks.minus(axis);
     }
 
-} // namespace sim::domain
+} // namespace sim::domain::axis

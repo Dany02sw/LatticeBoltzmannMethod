@@ -14,16 +14,17 @@
 #include <lbm/grid/grid.hpp>
 #include <lbm/domain/domain.hpp>
 
-#include <sim/domain/axis_masks.hpp>
+#include <sim/domain/axis/axis_masks.hpp>
 #include <sim/domain/box_masks.hpp>
 #include <sim/domain/channel/concepts.hpp>
+#include <sim/domain/grid_and_masks_factory.hpp>
 
 namespace sim::domain::channel {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
         lbm::bcs::StaticBC<VS, L> CommonPolicy, lbm::bcs::StaticBC<VS, L> AxisPolicy,
-        AxisMaskPredicate FPlus, AxisMaskPredicate FMinus,
+        axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus,
         std::size_t... Axis
     >
         requires StaticChannelPolicies<CommonPolicy, AxisPolicy, VS, L>
@@ -52,10 +53,9 @@ namespace sim::domain::channel {
     >
         requires std::constructible_from<L, LayoutArgs...>
     [[nodiscard]] auto makeStaticChannelDomain(LayoutArgs&&... layout_args) {
-        lbm::grid::Grid<VS, L> grid{std::forward<LayoutArgs>(layout_args)...};
-        const auto masks = makeBoxMasks(grid.layout().sizes());
-        auto entries     = makeStaticChannelBcsImpl<VS, L, WallAxisIdx, CommonPolicy, AxisPolicy>(masks, std::make_index_sequence<VS::D>{});
-        auto static_bcs  = lbm::bcs::makeStaticDomainBCs(std::move(entries));
+        auto [grid, masks] = makeGridAndMasks<VS, L>(std::forward<LayoutArgs>(layout_args)...);
+        auto entries       = makeStaticChannelBcsImpl<VS, L, WallAxisIdx, CommonPolicy, AxisPolicy>(masks, std::make_index_sequence<VS::D>{});
+        auto static_bcs    = lbm::bcs::makeStaticDomainBCs(std::move(entries));
         return lbm::domain::Domain<VS, L>{std::move(grid), std::move(static_bcs)};
     }
 

@@ -9,14 +9,14 @@
 #include <lbm/bcs/static/periodic.hpp>
 
 #include <sim/domain/lid_cavity_or_couette.hpp>
-#include <sim/domain/axis_side.hpp>
+#include <sim/domain/axis/axis_side.hpp>
 
 
 namespace sim::domain::channel {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx, AxisSide MovingWallSide,
+        std::size_t WallAxisIdx, axis::AxisSide MovingWallSide,
         lbm::grid::GridVectorField<VS::D> UWall,
         typename... LayoutArgs
     >
