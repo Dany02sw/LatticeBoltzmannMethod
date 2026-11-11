@@ -1,6 +1,7 @@
 #pragma once
 
 #include <tuple>
+#include <utility>
 
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/static_domain_bcs.hpp>
@@ -65,9 +66,9 @@ namespace sim::domain {
     [[nodiscard]] auto makeSideMovingWallManager(
         const BoxMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis,
         lbm::grid::Grid<VS, L>& grid, UWall u_wall
-    ) noexcept {
+    ) {
         auto side_owns = makeSideOwns<Side>(masks, axis);
-        return lbm::bcs::HalfwayBouncebackWithMomentum<VS, L, UWall>{grid, u_wall, side_owns};
+        return lbm::bcs::HalfwayBouncebackWithMomentum<VS, L, UWall>{grid, std::move(u_wall), std::move(side_owns)};
     }
 
 

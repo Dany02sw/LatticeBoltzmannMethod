@@ -34,9 +34,10 @@ namespace lbm::postprocess {
             
             [[nodiscard]] Rates<Nref> computeRates() const {
                 return {
-                    .l1   = tbx::analysis::convergenceRate(l1_, x_refs_),
-                    .l2   = tbx::analysis::convergenceRate(l2_, x_refs_),
-                    .linf = tbx::analysis::convergenceRate(linf_, x_refs_)
+                    .l1     = tbx::analysis::convergenceRate(l1_, x_refs_),
+                    .l2     = tbx::analysis::convergenceRate(l2_, x_refs_),
+                    .linf   = tbx::analysis::convergenceRate(linf_, x_refs_),
+                    .x_refs = x_refs_
                 };
             }
 

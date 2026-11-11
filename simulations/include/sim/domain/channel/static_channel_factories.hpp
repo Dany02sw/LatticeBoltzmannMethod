@@ -3,6 +3,7 @@
 #include <tuple>
 #include <utility>
 #include <cstddef>
+#include <concepts>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -10,6 +11,8 @@
 #include <lbm/bcs/static_domain_bcs.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 #include <lbm/bcs/static/halfway_bounceback.hpp>
+#include <lbm/grid/grid.hpp>
+#include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis_masks.hpp>
 #include <sim/domain/box_masks.hpp>
@@ -44,12 +47,16 @@ namespace sim::domain::channel {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
-        lbm::bcs::StaticBC<VS, L> CommonPolicy, lbm::bcs::StaticBC<VS, L> AxisPolicy
+        lbm::bcs::StaticBC<VS, L> CommonPolicy, lbm::bcs::StaticBC<VS, L> AxisPolicy,
+        typename... LayoutArgs
     >
-    [[nodiscard]] auto makeStaticChannelBcs(const lbm::Coords<VS::D>& sizes) noexcept {
-        const auto masks = makeBoxMasks(sizes);
-        auto entries = makeStaticChannelBcsImpl<VS, L, WallAxisIdx, CommonPolicy, AxisPolicy>(masks, std::make_index_sequence<VS::D>{});
-        return lbm::bcs::makeStaticDomainBCs(std::move(entries));
+        requires std::constructible_from<L, LayoutArgs...>
+    [[nodiscard]] auto makeStaticChannelDomain(LayoutArgs&&... layout_args) {
+        lbm::grid::Grid<VS, L> grid{std::forward<LayoutArgs>(layout_args)...};
+        const auto masks = makeBoxMasks(grid.layout().sizes());
+        auto entries     = makeStaticChannelBcsImpl<VS, L, WallAxisIdx, CommonPolicy, AxisPolicy>(masks, std::make_index_sequence<VS::D>{});
+        auto static_bcs  = lbm::bcs::makeStaticDomainBCs(std::move(entries));
+        return lbm::domain::Domain<VS, L>{std::move(grid), std::move(static_bcs)};
     }
 
 } // namespace sim::domain::channel

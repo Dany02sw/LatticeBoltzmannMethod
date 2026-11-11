@@ -9,7 +9,6 @@
 
 #include <sim/domain/box_masks.hpp>
 #include <sim/domain/axis_bcs_factories.hpp>
-#include <sim/domain/channel/channel_pair_factories.hpp>
 #include <sim/domain/axis_side.hpp>
 #include <sim/domain/concepts.hpp>
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstddef>
+#include <concepts>
+#include <utility>
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
@@ -15,12 +17,15 @@ namespace sim::domain::channel {
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx, AxisSide MovingWallSide,
-        lbm::grid::GridVectorField<VS::D> UWall
+        lbm::grid::GridVectorField<VS::D> UWall,
+        typename... LayoutArgs
     >
-    [[nodiscard]] auto makeCouetteBcs(
-        lbm::grid::Grid<VS, L>& grid, UWall u_wall
-    ) noexcept {
-        return makeLidCavityOrCouetteBcs<VS, L, WallAxisIdx, MovingWallSide, lbm::bcs::Periodic<VS, L>>(grid, u_wall);
+        requires std::constructible_from<L, LayoutArgs...>
+    [[nodiscard]] auto makeCouetteDomain(UWall u_wall, LayoutArgs&&... layout_args) {
+        static_assert(VS::D >= 2, "Couette flow is only defined for D >= 2!");
+        return makeLidCavityOrCouetteDomain<VS, L, WallAxisIdx, MovingWallSide, lbm::bcs::Periodic<VS, L>>(
+            std::move(u_wall), std::forward<LayoutArgs>(layout_args)...
+        );
     }
 
 } // namespace sim::domain::channel

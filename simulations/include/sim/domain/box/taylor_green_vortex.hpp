@@ -3,12 +3,15 @@
 #include <tuple>
 #include <utility>
 #include <cstddef>
+#include <concepts>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 #include <lbm/bcs/static_domain_bcs.hpp>
+#include <lbm/grid/grid.hpp>
+#include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis_bcs_factories.hpp>
 #include <sim/domain/box_masks.hpp>
@@ -29,11 +32,15 @@ namespace sim::domain::box {
     }
 
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L>
-    [[nodiscard]] auto makeTaylorGreenVortexBcs(const lbm::Coords<VS::D>& sizes) noexcept {
-        const auto masks = makeBoxMasks(sizes);
+    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, typename... LayoutArgs>
+        requires std::constructible_from<L, LayoutArgs...>
+    [[nodiscard]] auto makeTaylorGreenVortexDomain(LayoutArgs&&... layout_args) {
+        static_assert(VS::D >= 2, "Taylor-Green Vortex problem is only defined for D >= 2!");
+        lbm::grid::Grid<VS, L> grid{std::forward<LayoutArgs>(layout_args)...};
+        const auto masks = makeBoxMasks(grid.layout().sizes());
         auto entries     = makeTaylorGreenVortexBcsImpl<VS, L>(masks, std::make_index_sequence<VS::D>{});
-        return lbm::bcs::makeStaticDomainBCs(std::move(entries));
+        auto static_bcs  = lbm::bcs::makeStaticDomainBCs(std::move(entries));
+        return lbm::domain::Domain<VS, L>{std::move(grid), std::move(static_bcs)};
     }
 
 } // namespace sim::domain::box

@@ -9,14 +9,14 @@
 
 namespace sim::forcing {
 
-    template<lbm::velocity::VelocitySet VS, lbm::forcing::ActiveForcingScheme<VS> FS, std::size_t Axis>
+    template<lbm::velocity::VelocitySet VS, lbm::forcing::ActiveForcingScheme<VS> FS, std::size_t FlowAxis>
     [[nodiscard]] auto makePoiseuilleForcing(
         lbm::Real nu, lbm::Real rho_0,
         lbm::Real channel_amplitude, lbm::Real max_u
     ) noexcept {
-        static_assert(VS::D >= 2);
+        static_assert(VS::D >= 2, "Poiseuille flow is only valide for D >= 2!");
         lbm::Field<VS::D> f{};
-        f[Axis] = lbm::Real(8) * rho_0 * nu * max_u / (channel_amplitude * channel_amplitude);
+        f[FlowAxis] = lbm::Real(8) * rho_0 * nu * max_u / (channel_amplitude * channel_amplitude);
         auto lambda_f = [=] (lbm::Index) noexcept { return f; };
         return FS{lambda_f};
     }
