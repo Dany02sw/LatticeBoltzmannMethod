@@ -26,6 +26,16 @@ namespace lbm::bcs {
         Predicate owns;
     };
 
+    template <
+        velocity::VelocitySet        VS,
+        grid::Layout<VS::D>          L,
+        StaticBC<VS, L>              Policy,
+        detail::MaskPredicate<VS::D> Predicate
+    >
+    [[nodiscard]] constexpr auto makeStaticEntry(Predicate owns) noexcept {
+        return StaticEntry<VS, L, Policy, Predicate>{std::move(owns)};
+    } 
+
 
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L, typename... Entries>
     class StaticDomainBCs {

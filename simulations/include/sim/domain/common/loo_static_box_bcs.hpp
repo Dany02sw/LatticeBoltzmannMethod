@@ -22,7 +22,7 @@ namespace sim::domain::common {
         axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus,
         std::size_t... Axis
     >
-    [[nodiscard]] auto makeLooBoxStaticDomainBcsImpl(
+    [[nodiscard]] constexpr auto makeLooBoxStaticDomainBcsImpl(
         const axis::AllAxesMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
     ) noexcept {
         return std::tuple_cat(

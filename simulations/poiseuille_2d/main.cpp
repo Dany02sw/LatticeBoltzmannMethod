@@ -2,6 +2,7 @@
 #include <cstddef>
 #include <string_view>
 #include <chrono>
+#include <utility>
 
 #include <lbm/core.hpp>
 #include <lbm/types.hpp>
@@ -109,14 +110,16 @@ namespace {
         const auto bounceback_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[1] < 0) || (raw_target[1] > (sizes[1] - 1));
         };
-        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::HalfwayBounceback<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
+        // const lbm::bcs::StaticEntry<VS, L, lbm::bcs::HalfwayBounceback<VS, L>, decltype(bounceback_owns)> bounceback_entry{bounceback_owns};
+        auto bounceback_entry = lbm::bcs::makeStaticEntry<VS, L, lbm::bcs::HalfwayBounceback<VS, L>>(bounceback_owns);
 
         const auto periodic_owns = [=] (const lbm::Coords<VS::D>& raw_target) {
             return (raw_target[0] < 0) || (raw_target[0] >= sizes[0]);
         };
-        const lbm::bcs::StaticEntry<VS, L, lbm::bcs::Periodic<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
+        // const lbm::bcs::StaticEntry<VS, L, lbm::bcs::Periodic<VS, L>, decltype(periodic_owns)> periodic_entry{periodic_owns};
+        auto periodic_entry = lbm::bcs::makeStaticEntry<VS, L, lbm::bcs::Periodic<VS, L>>(periodic_owns);
 
-        return lbm::bcs::StaticDomainBCs<VS, L, decltype(bounceback_entry), decltype(periodic_entry)>{bounceback_entry, periodic_entry};
+        return lbm::bcs::StaticDomainBCs{std::move(bounceback_entry), std::move(periodic_entry)};
     }
 
 
@@ -128,8 +131,8 @@ namespace {
 
 
     [[nodiscard]] auto makeForcingTerm(const lbm::Field<VS::D>& f) {
-        const auto force_term = [=] (lbm::Index) noexcept { return f; };
-        return lbm::forcing::GuoForcing<VS, decltype(force_term)>{force_term};
+        auto force_term = [=] (lbm::Index) noexcept { return f; };
+        return lbm::forcing::makeGuoForcing<VS>(std::move(force_term));
     }
 
 

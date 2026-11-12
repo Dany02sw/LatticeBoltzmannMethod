@@ -13,7 +13,7 @@ namespace sim::domain::axis {
     }
 
     template <AxisSide Side, lbm::Dim D, AxisMaskPredicate FPlus, AxisMaskPredicate FMinus>
-    [[nodiscard]] auto makeSideOwns(const AllAxesMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
+    [[nodiscard]] constexpr auto makeSideOwns(const AllAxesMasks<D, FPlus, FMinus>& masks, lbm::DimIndex axis) noexcept {
         if constexpr (Side == AxisSide::Plus) return masks.plus(axis);
         else                                  return masks.minus(axis);
     }

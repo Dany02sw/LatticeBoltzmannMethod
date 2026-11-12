@@ -10,7 +10,6 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 #include <lbm/bcs/static_domain_bcs.hpp>
-#include <lbm/grid/grid.hpp>
 #include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis/all_axes_masks.hpp>
@@ -26,7 +25,7 @@ namespace sim::domain::box {
         axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus,
         std::size_t... Axis
     >
-    [[nodiscard]] auto makeTaylorGreenVortexBcsImpl(
+    [[nodiscard]] constexpr auto makeTaylorGreenVortexBcsImpl(
         const axis::AllAxesMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
     ) noexcept {
         return std::tuple_cat(axis::makeSymmetricStaticPair<VS, L, lbm::bcs::Periodic<VS, L>>(masks, Axis)...);

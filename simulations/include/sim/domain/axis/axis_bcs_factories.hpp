@@ -25,14 +25,14 @@ namespace sim::domain::axis {
         AxisMaskPredicate          FPlus,
         AxisMaskPredicate          FMinus
     >
-    [[nodiscard]] auto makeSymmetricStaticPair(
+    [[nodiscard]] constexpr auto makeSymmetricStaticPair(
         const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
         auto plus_owns  = masks.plus(axis);
         auto minus_owns = masks.minus(axis);
         return std::tuple{
-            lbm::bcs::StaticEntry<VS, L, StaticPolicy, decltype(plus_owns)>{plus_owns},
-            lbm::bcs::StaticEntry<VS, L, StaticPolicy, decltype(minus_owns)>{minus_owns}
+            lbm::bcs::makeStaticEntry<VS, L, StaticPolicy>(std::move(plus_owns)),
+            lbm::bcs::makeStaticEntry<VS, L, StaticPolicy>(std::move(minus_owns))
         };
     }
 
@@ -46,11 +46,11 @@ namespace sim::domain::axis {
         AxisMaskPredicate          FMinus,
         lbm::bcs::StaticBC<VS, L>  StaticPolicy = lbm::bcs::HalfwayBounceback<VS, L>
     >
-    [[nodiscard]] auto makeSideFixedWallEntry(
+    [[nodiscard]] constexpr auto makeSideFixedWallEntry(
         const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
         auto side_owns = makeSideOwns<Side>(masks, axis);
-        return lbm::bcs::StaticEntry<VS, L, StaticPolicy, decltype(side_owns)>{side_owns};
+        return lbm::bcs::makeStaticEntry<VS, L, StaticPolicy>(std::move(side_owns));
     }
 
 
@@ -79,7 +79,7 @@ namespace sim::domain::axis {
         utils::PeriodicOrBounceback<VS, L> CommonPolicy,
         AxisMaskPredicate FPlus, AxisMaskPredicate FMinus
     >
-    [[nodiscard]] auto makeNonAxisPair(const AllAxesMasks<VS::D, FPlus, FMinus>& masks) noexcept {
+    [[nodiscard]] constexpr auto makeNonAxisPair(const AllAxesMasks<VS::D, FPlus, FMinus>& masks) noexcept {
         if constexpr (A == WallAxisIdx)
             return std::tuple<>{};
         else

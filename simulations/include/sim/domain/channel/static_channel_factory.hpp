@@ -11,7 +11,6 @@
 #include <lbm/bcs/static_domain_bcs.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 #include <lbm/bcs/static/halfway_bounceback.hpp>
-#include <lbm/grid/grid.hpp>
 #include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis/axis_masks.hpp>
@@ -30,7 +29,7 @@ namespace sim::domain::channel {
         std::size_t... Axis
     >
         requires StaticChannelPolicies<CommonPolicy, AxisPolicy, VS, L>
-    [[nodiscard]] auto makeStaticChannelBcsImpl(
+    [[nodiscard]] constexpr auto makeStaticChannelBcsImpl(
         const axis::AllAxesMasks<VS::D, FPlus, FMinus>& masks, std::index_sequence<Axis...>
     ) noexcept {
         if constexpr (std::is_same_v<CommonPolicy, lbm::bcs::Periodic<VS, L>>) {

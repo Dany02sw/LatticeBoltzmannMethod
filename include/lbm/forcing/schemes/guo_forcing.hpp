@@ -3,6 +3,7 @@
 #include <concepts>
 #include <type_traits>
 #include <span>
+#include <utility>
 
 #include <lbm/types.hpp>
 #include <lbm/linalg/operators/elementwise/sum_in_place.hpp>
@@ -13,6 +14,7 @@
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
+
 
 namespace lbm::forcing {
 
@@ -86,5 +88,11 @@ namespace lbm::forcing {
             };
 
     };
+
+
+    template <typename VS, detail::ForceField<VS> F>
+    [[nodiscard]] constexpr auto makeGuoForcing(F force) noexcept(std::is_nothrow_move_constructible_v<F>) {
+        return GuoForcing<VS, F>{std::move(force)};
+    }
 
 } // namespace lbm::forcing

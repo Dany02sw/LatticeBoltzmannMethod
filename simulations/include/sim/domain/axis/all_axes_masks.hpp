@@ -47,7 +47,7 @@ namespace sim::domain::axis {
 
 
     template <lbm::Dim D>
-    [[nodiscard]] auto makeAllAxesMasks(const lbm::Coords<D>& sizes) noexcept {
+    [[nodiscard]] constexpr auto makeAllAxesMasks(const lbm::Coords<D>& sizes) noexcept {
         using AM = decltype(axis::makeAxisMasks(lbm::Coord{}));
         return AllAxesMasks<D, AM::PlusType, AM::MinusType>{sizes};
     }
