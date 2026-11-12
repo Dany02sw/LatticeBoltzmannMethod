@@ -154,13 +154,13 @@ namespace {
         lbm::collision::SRT<VS> srt_collision{omega};
         auto forcing_scheme = makeForcingTerm(f);
         const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
+        lbm::domain::Domain<VS, L> domain{std::move(grid), std::move(boundary_resolver)};
         lbm::solver::MonophaseSolver lbm_solver{
-            grid,
+            domain,
             equilibrium_policy,
             srt_collision,
             forcing_scheme,
-            ic,
-            boundary_resolver
+            ic
         };
 
         const auto start = std::chrono::steady_clock::now();
