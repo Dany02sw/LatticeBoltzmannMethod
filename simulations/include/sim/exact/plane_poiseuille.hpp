@@ -12,10 +12,10 @@ namespace sim::exact {
     template <lbm::Dim D, std::size_t FlowAxis, std::size_t WallAxis>
     class PlanePoiseuilleExactSolution {
         public:
-            constexpr PlanePoiseuilleExactSolution(lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real body_force) noexcept :
-                prefactor_{body_force / (lbm::Real(2) * rho_0 * nu)},
+            explicit constexpr PlanePoiseuilleExactSolution(lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real max_u) noexcept :
+                prefactor_{features::poiseuilleExactPrefactor<kind_>(nu, rho_0, channel_amplitude, max_u)},
                 wall_bound_{channel_amplitude - lbm::Real(0.5)} {
-                    features::assertPlanePoiseuilleDim<D>();
+                    features::assertPoiseuilleDim<D>();
                 }
 
             [[nodiscard]] constexpr lbm::Field<D> operator()(const lbm::Coords<D>& coords) const noexcept {
@@ -25,9 +25,12 @@ namespace sim::exact {
                 return u;
             }
 
+
         private:
             lbm::Real prefactor_;
             lbm::Real wall_bound_;
+            inline static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Plane; 
+
     };
 
 } // namespace sim::exact

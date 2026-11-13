@@ -25,4 +25,10 @@ namespace lbm::grid {
     template <typename F, Dim D>
     concept GridVectorField = GridField<F, Field<D>, D>;
 
+    
+    template <typename T>
+    concept MacroStateProvider = requires (const T& t) {
+        t.macroState();
+    };
+
 } // namespace lbm::grid

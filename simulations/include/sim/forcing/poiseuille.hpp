@@ -19,7 +19,7 @@ namespace sim::forcing {
     ) noexcept {
         features::assertPoiseuilleDim<PK, VS::D>();
         lbm::Field<VS::D> f{};
-        f[FlowAxis] = features::PoiseuilleForcingTraits<PK>::forcing_coeff * rho_0 * nu * max_u / (channel_amplitude * channel_amplitude);
+        f[FlowAxis] = features::poiseuilleBodyForce<PK>(nu, rho_0, channel_amplitude, max_u);
         auto forcing_scheme = std::forward<ForcingFactory>(make_forcing_scheme)([=] (lbm::Index) noexcept { return f; });
         static_assert(lbm::forcing::ActiveForcingScheme<decltype(forcing_scheme), VS>, "ForcingFactory must produce an ActiveForcingScheme!");
         return forcing_scheme;
