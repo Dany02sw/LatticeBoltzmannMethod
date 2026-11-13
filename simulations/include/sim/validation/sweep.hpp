@@ -7,8 +7,8 @@
 #include <lbm/postprocess/errors/error_series.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
 
-#include <sim/validation/harness.hpp>
 #include <sim/validation/concepts.hpp>
+
 
 namespace sim::validation {
 

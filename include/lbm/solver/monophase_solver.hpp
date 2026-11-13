@@ -35,13 +35,13 @@ namespace lbm::solver {
         equilibrium::EquilibriumPolicy                      EqPolicy,
         forcing::ForcingScheme<VS>                          Force,
         collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,
-        bcs::DynamicBC                                      DynamicBCs
+        bcs::DynamicBC                                      DynBCs
     >
     class MonophaseSolver{
         public:
             template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D>  U0>
             explicit MonophaseSolver(
-                domain::Domain<VS, L, DynamicBCs>& dom,
+                domain::Domain<VS, L, DynBCs>& dom,
                 EqPolicy eq_policy, CollOp collisional_operator, Force forcing_scheme,
                 const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state
             ) noexcept :
@@ -76,8 +76,11 @@ namespace lbm::solver {
             }
 
 
+            [[nodiscard]] const domain::Domain<VS, L, DynBCs>& domain() const noexcept { return domain_; }
+
+
         private:
-            domain::Domain<VS, L, DynamicBCs>& domain_;
+            domain::Domain<VS, L, DynBCs>& domain_;
             detail::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
 
             void step() noexcept {
