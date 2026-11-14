@@ -13,10 +13,10 @@
 namespace sim::validation {
 
     template <
-        lbm::velocity::VelocitySet                     VS,
-        lbm::grid::Layout<VS::D>                       L,
-        lbm::bcs::DynamicBC                            DynBCs,
-        lbm::grid::GridVectorField<VS::D>              UEx
+        lbm::velocity::VelocitySet        VS,
+        lbm::grid::Layout<VS::D>          L,
+        lbm::bcs::DynamicBC               DynBCs,
+        lbm::grid::GridVectorField<VS::D> UEx
     >
     [[nodiscard]] lbm::postprocess::Errors computeVelocityErrors(
         const lbm::domain::Domain<VS, L, DynBCs>& domain,
