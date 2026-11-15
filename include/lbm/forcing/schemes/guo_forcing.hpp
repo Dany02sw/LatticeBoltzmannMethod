@@ -32,7 +32,7 @@ namespace lbm::forcing {
 
     using linalg::operator*;
     
-    template <typename VS, detail::ForceField<VS> F>
+    template <velocity::VelocitySet VS, detail::ForceField<VS> F>
     class GuoForcing {
         public:
             explicit GuoForcing(F force) noexcept(std::is_nothrow_move_constructible_v<F>) :
@@ -90,9 +90,18 @@ namespace lbm::forcing {
     };
 
 
-    template <typename VS, detail::ForceField<VS> F>
+    template <velocity::VelocitySet VS, detail::ForceField<VS> F>
     [[nodiscard]] constexpr auto makeGuoForcing(F force) noexcept(std::is_nothrow_move_constructible_v<F>) {
         return GuoForcing<VS, F>{std::move(force)};
     }
+
+    
+    template <velocity::VelocitySet VS>
+    struct GuoForcingFactory {
+        template <detail::ForceField<VS> F>
+        [[nodiscard]] constexpr auto operator()(F force) const noexcept(std::is_nothrow_move_constructible_v<F>) {
+            return makeGuoForcing<VS>(std::move(force));
+        }
+    };
 
 } // namespace lbm::forcing

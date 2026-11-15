@@ -7,6 +7,7 @@
 
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
+#include <sim/validation/concepts.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/nu_policies.hpp>
 #include <sim/validation/max_it_policies.hpp>
@@ -26,11 +27,6 @@ namespace sim::validation {
 
     namespace detail {
 
-        template <typename T>
-        concept RefBaseValueProvider = requires {
-            T::ref_base_value;
-        };
-    
         template <ConvergenceKind CK, RefBaseValueProvider Traits>
         [[nodiscard]] constexpr auto makeNuPolicy(lbm::Real Re) noexcept {
             const auto [n, u] = latticeDomainParameters<Traits>(Traits::ref_base_value);
@@ -53,7 +49,7 @@ namespace sim::validation {
     } // namespace detail
 
 
-    template <ConvergenceKind CK, detail::RefBaseValueProvider Traits, lbm::velocity::VelocitySet VS>
+    template <ConvergenceKind CK, RefBaseValueProvider Traits, lbm::velocity::VelocitySet VS>
     [[nodiscard]] constexpr auto makeRefinementPolicies(
         const Physics<VS::D>&         physics,
         const SteadyStateRunSettings& settings,

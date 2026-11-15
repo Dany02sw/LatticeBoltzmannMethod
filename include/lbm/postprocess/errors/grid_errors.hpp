@@ -17,7 +17,7 @@ namespace lbm::postprocess {
         const GridBuffer<Field<D>>& rhs,
         Real cell_measure = Real(1)
     ) noexcept {
-        return NormTraits<NK>::finalize(gridReduce<NormTraits<NK>>(lhs, rhs), cell_measure);
+        return NormTraits<NK>::finalize(grid::gridReduction<NormTraits<NK>>(lhs, rhs), cell_measure);
     }
 
 

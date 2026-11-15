@@ -18,6 +18,7 @@ namespace sim::validation {
         static constexpr auto ref_base_value = RefBaseValue;
         static constexpr auto ref_factor     = RefFactor;
         static constexpr auto other_fixed    = OtherFixed;
+        using RefType = decltype(RefBaseValue);
     };
 
 } // namespace sim::validation

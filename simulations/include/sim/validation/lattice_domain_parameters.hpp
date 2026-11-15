@@ -1,29 +1,34 @@
 #pragma once
 
 #include <concepts>
+#include <type_traits>
 #include <lbm/types.hpp>
 
 namespace sim::validation {
 
-    template <typename T>
-    concept RefTraits = requires {
-        T::other_fixed;
-    };
+    namespace detail {
+    
+        template <typename T>
+        concept OtherFixedProvider = requires {
+            T::other_fixed;
+        };
 
 
-    template <RefTraits Traits, typename OtherFixedType>
-    consteval void assertOtherFixedType() noexcept {
-        static_assert(std::same_as<decltype(Traits::other_fixed), OtherFixedType>, "Uncorrect Traits::other_fixed type!");
-    }
+        template <OtherFixedProvider Traits, typename OtherFixedType>
+        consteval void assertOtherFixedType() noexcept {
+            static_assert(std::same_as<std::remove_cv_t<decltype(Traits::other_fixed)>, OtherFixedType>, "Uncorrect Traits::other_fixed type!");
+        }
+    
+    } // namespace detail
 
 
-    template <RefTraits Traits, typename T>
+    template <detail::OtherFixedProvider Traits, typename T>
     [[nodiscard]] constexpr auto latticeDomainParameters(T ref) noexcept {
         if constexpr (std::same_as<T, lbm::Coord>) {
-            assertOtherFixedType<Traits, lbm::Real>();
+            detail::assertOtherFixedType<Traits, lbm::Real>();
             return std::pair{ref, Traits::other_fixed};
         } else {
-            assertOtherFixedType<Traits, lbm::Coord>();
+            detail::assertOtherFixedType<Traits, lbm::Coord>();
             return std::pair{Traits::other_fixed, ref};
         }
     } 

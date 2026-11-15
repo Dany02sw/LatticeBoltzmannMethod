@@ -11,5 +11,5 @@ function(lbm_add_google_benchmark target_name src_rel)
 endfunction()
 
 function(lbm_add_simulation target_name)
-    toolbox_add_simulation(${target_name} lbm_core ${ARGN})
+    toolbox_add_simulation(${target_name} lbm_core sim_core ${ARGN})
 endfunction()

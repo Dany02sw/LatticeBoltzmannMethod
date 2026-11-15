@@ -24,7 +24,7 @@ namespace lbm::postprocess {
     template <NormKind NK, Dim D>
         requires detail::NormTraitsObj<NK>
     [[nodiscard]] Real gridNorm(const GridBuffer<Field<D>>& grid_field, Real cell_measure = Real(1)) noexcept {
-        return NormTraits<NK>::finalize(gridReduction<NormTraits<NK>>(grid_field), cell_measure);
+        return NormTraits<NK>::finalize(grid::gridReduction<NormTraits<NK>>(grid_field), cell_measure);
     }
 
 

@@ -15,7 +15,7 @@ namespace sim::validation {
     template <
         typename RefType, std::size_t Nref,
         RefinementStep<RefType> StepFn,
-        RefinementTransform<RefType> RefTransformFn
+        RefinementMapping<RefType> RefTransformFn
     >
     [[nodiscard]] lbm::postprocess::ErrorSeries<Nref> sweep(
         const std::array<RefType, Nref>& refinements,

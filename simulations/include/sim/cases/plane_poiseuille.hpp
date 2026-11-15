@@ -1,32 +1,93 @@
 #pragma once
 
+#include <cstddef>
+#include <utility>
+
 #include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/postprocess/errors/errors.hpp>
+#include <lbm/forcing/schemes/guo_forcing.hpp>
+#include <lbm/moments/initial_macro_state.hpp>
+#include <lbm/solver/monophase_model_factories.hpp>
+#include <lbm/solver/run_policies_factories.hpp>
 
 #include <sim/steady_state_run_settings.hpp>
+#include <sim/physics.hpp>
 #include <sim/domain/channel/poiseuille.hpp>
-#include <sim/validation/sweep.hpp>
-#include <sim/validation/refinements_descriptors.hpp>
+#include <sim/domain/utils/hypercube_factory.hpp>
+#include <sim/forcing/poiseuille.hpp>
+#include <sim/features/poiseuille.hpp>
+#include <sim/exact/plane_poiseuille.hpp>
+#include <sim/validation/concepts.hpp>
+#include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/run_monophase_instance.hpp>
-#include <sim/validation/max_it_policies.hpp>
+#include <sim/utils/pow.hpp>
 
 
 namespace sim::cases {
 
-    template <typename RefType>
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WallAxisIdx,
+        validation::RefBaseValueProvider Traits,
+        validation::RefinementMapping<lbm::Real> NuP,
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+    >
     class PoiseuilleRefinementStep {
         public:
-            explicit PoiseuilleRefinementStep(lbm::Real nu, SteadyStateRunSettings settings) noexcept :
-                settings_{settings} {}
+            explicit PoiseuilleRefinementStep(
+                Physics<VS::D> physics, SteadyStateRunSettings settings,
+                NuP nu_policy, MaxItP max_it_policy
+            ) noexcept :
+                physics_{std::move(physics)}, settings_{std::move(settings)},
+                nu_policy_{std::move(nu_policy)}, max_it_policy_{std::move(max_it_policy)} {}
 
-            void operator()(RefType ref) noexcept {
+
+            [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
+                const auto [n, u_max] = validation::latticeDomainParameters<Traits>(ref);
+                const lbm::Real real_n = lbm::Real(n);
+                const lbm::Real      nu     = nu_policy_(u_max);
+                const lbm::Iteration max_it = max_it_policy_(ref);
+                const auto sizes = domain::utils::makeHypercube<VS::D>(n);
+                auto dom = domain::channel::makePoiseuilleDomain<VS, L, WallAxisIdx>(sizes);
+                const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(physics_.rho_0, physics_.u_0);
+                const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, flow_axis_, kind_>(lbm::forcing::GuoForcingFactory<VS>{}, nu, physics_.rho_0, real_n, u_max);
+                auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, nu, ic, forcing_scheme);
+                auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, max_it, settings_.tol, settings_.check_every, settings_.log_every);
+                const auto u_ex_fn = exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{nu, physics_.rho_0, real_n, u_max};
+                const lbm::Real error_weight = utils::pow<VS::D>(lbm::Real(1) / n);
+                return validation::runMonophaseInstance(bgk_srt_solver, u_ex_fn, error_weight, steady_state_run_policy);
             }
 
 
         private:
-            lbm::Real nu_;
+            Physics<VS::D> physics_;
             SteadyStateRunSettings settings_;
-            RefType ref_base_value_;
-            RefType ref_factor_;
+            NuP nu_policy_;
+            MaxItP max_it_policy_;
+            static constexpr std::size_t flow_axis_ = (WallAxisIdx == 0) ? 1 : 0;
+            static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Plane;
+
     };
 
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WallAxisIdx,
+        validation::RefBaseValueProvider Traits,
+        validation::RefinementMapping<lbm::Real> NuP,
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+    >
+    [[nodiscard]] constexpr auto makePoiseuilleRefinementStep(
+        Physics<VS::D> physics, SteadyStateRunSettings settings,
+        NuP nu_policy, MaxItP max_it_policy
+    ) noexcept {
+        return PoiseuilleRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
+            std::move(physics), std::move(settings),
+            std::move(nu_policy), std::move(max_it_policy)
+        };
+    } 
 } // namespace sim::cases

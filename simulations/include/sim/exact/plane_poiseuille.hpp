@@ -15,7 +15,7 @@ namespace sim::exact {
             explicit constexpr PlanePoiseuilleExactSolution(lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real max_u) noexcept :
                 prefactor_{features::poiseuilleExactPrefactor<kind_>(nu, rho_0, channel_amplitude, max_u)},
                 wall_bound_{channel_amplitude - lbm::Real(0.5)} {
-                    features::assertPoiseuilleDim<D>();
+                    features::assertPlanePoiseuilleDim<D>();
                 }
 
             [[nodiscard]] constexpr lbm::Field<D> operator()(const lbm::Coords<D>& coords) const noexcept {
