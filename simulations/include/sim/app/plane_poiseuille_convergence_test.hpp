@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <utility>
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/layout/cartesian_layout.hpp>
@@ -11,6 +12,8 @@
 #include <sim/cases/plane_poiseuille.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/run_monophase_convergence_test.hpp>
+#include <sim/validation/convergence_kind.hpp>
+#include <sim/validation/refinements_descriptors.hpp>
 
 
 namespace sim::app {
@@ -35,6 +38,36 @@ namespace sim::app {
             settings,
             cases::PoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
         );
+    }
+
+    
+    template <lbm::velocity::VelocitySet VS>
+    auto runPlanePoiseuilleGridConvergenceTest() {
+        using GridTestTraits = sim::validation::TestTraits<
+            sim::validation::ConvergenceKind::GridRefinement,
+            sim::validation::RefinementsRange<1, 5>,
+            sim::validation::RefinementsTraits<lbm::Coord(2), lbm::Coord(2), lbm::Real(1e-2)>
+        >;
+        return runPlanePoiseuilleConvergenceTest<VS, GridTestTraits>();
+    }
+
+
+    template <lbm::velocity::VelocitySet VS>
+    auto runPlanePoiseuilleMachConvergenceTest() {
+        using MachTestTraits = sim::validation::TestTraits<
+            sim::validation::ConvergenceKind::MachNumber,
+            sim::validation::RefinementsRange<3, 6>,
+            sim::validation::RefinementsTraits<lbm::Real(1e-2), lbm::Real(0.5), lbm::Coord(32)>
+        >;
+        return runPlanePoiseuilleConvergenceTest<VS, MachTestTraits>();
+    }
+
+
+    template <lbm::velocity::VelocitySet VS>
+    auto runPlanePoiseuilleMain() {
+        auto grid_errors = runPlanePoiseuilleGridConvergenceTest<VS>();
+        auto mach_errors = runPlanePoiseuilleMachConvergenceTest<VS>();
+        return std::pair{std::move(grid_errors), std::move(mach_errors)};
     }
 
 } // namespace sim::app
