@@ -22,7 +22,7 @@ namespace sim::validation {
         const lbm::domain::Domain<VS, L, DynBCs>& domain,
         UEx&& u_ex_fn, lbm::Real error_weight
     ) {
-        const lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(domain.layout(), u_ex_fn);        
+        const lbm::GridBuffer<lbm::Field<VS::D>> u_ex_grid = lbm::grid::evalOnGrid<VS::D, lbm::Field<VS::D>>(domain.layout(), u_ex_fn);    
         return lbm::postprocess::gridErrors(domain.macroState().velocityField(), u_ex_grid, error_weight);
     }
 

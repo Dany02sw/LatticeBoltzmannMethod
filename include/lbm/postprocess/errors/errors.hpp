@@ -12,7 +12,7 @@ namespace lbm::postprocess {
         Real l2   = std::numeric_limits<Real>::quiet_NaN();
         Real linf = std::numeric_limits<Real>::quiet_NaN();
 
-        void printErrors() {
+        void printErrors() const {
             tbx::io::print("||err||_L1   =",   l1);
             tbx::io::print("||err||_L2   =",   l2);
             tbx::io::print("||err||_LInf =", linf);

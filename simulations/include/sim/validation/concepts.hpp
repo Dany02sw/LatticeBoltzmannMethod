@@ -2,6 +2,7 @@
 
 #include <concepts>
 #include <type_traits>
+#include <cstddef>
 
 #include <lbm/types.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
@@ -20,10 +21,19 @@ namespace sim::validation {
         std::regular_invocable<RefTransformFn, RefType> &&
         std::convertible_to<std::invoke_result_t<RefTransformFn, RefType>, ResultType>;
 
+        
+    template <typename T>
+    concept RefinementsRangeProvider = requires {
+        { T::n_min } -> std::convertible_to<std::size_t>;
+        { T::n_max } -> std::convertible_to<std::size_t>;
+        { T::n_ref } -> std::convertible_to<std::size_t>;
+    };
 
     template <typename T>
-    concept RefBaseValueProvider = requires {
+    concept RefinementsTraitsProvider = requires {
         T::ref_base_value;
+        T::ref_factor;
+        T::other_fixed;
         typename T::RefType;
     };
 

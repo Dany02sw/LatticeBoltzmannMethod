@@ -21,12 +21,12 @@ namespace {
         static constexpr lbm::Field<VS::D>   u_0            = lbm::Field<VS::D>{0, 0};
 
         static constexpr lbm::Coord          length_ratio   = lbm::Coord(1);
-        static constexpr lbm::grid::NormKind NK             = lbm::grid::NormKind::L2;
+        static constexpr lbm::postprocess::NormKind NK      = lbm::postprocess::NormKind::L2;
         static constexpr lbm::Real           tol            = lbm::Real(1e-9);
         static constexpr lbm::Iteration      check_every    = lbm::Iteration(1e4);
         static constexpr lbm::Iteration      log_every      = lbm::Iteration(1e8);
         static constexpr lbm::Iteration      max_it_base    = lbm::Iteration(1e4);
-        static constexpr auto                error_selector = &lbm::grid::Errors::l2;
+        static constexpr auto                error_selector = &lbm::postprocess::Errors::l2;
     };
 
     enum class ConvergenceKind { GridRefinement, MachNumber };
@@ -53,7 +53,7 @@ namespace {
 
 
     struct Results {
-        lbm::grid::Errors errors;
+        lbm::postprocess::Errors errors;
         lbm::Real         h;
     };
 
@@ -123,9 +123,9 @@ namespace {
     }
 
 
-    [[nodiscard]] auto makeConvergenceCriterion(const lbm::grid::Grid<VS, L>& grid) {
+    [[nodiscard]] auto makeConvergenceCriterion(const lbm::domain::Domain<VS, L>& dom) {
         using C  = lbm::convergence::VelocityConvergence<VS::D, Common::NK>;
-        C velocity_convergence{grid.macroState(), Common::tol};
+        C velocity_convergence{dom.macroState(), Common::tol};
         return lbm::convergence::ConvergenceCriterionHandler{velocity_convergence, Common::check_every, Common::log_every};
     }
 
@@ -148,13 +148,13 @@ namespace {
 
         L layout{sizes};
         lbm::grid::Grid<VS, L> grid{layout};
-        auto boundary_resolver             = makeBoundaryResolver(grid);
-        auto convergence_criterion_handler = makeConvergenceCriterion(grid);
+        auto boundary_resolver = makeBoundaryResolver(grid);
+        lbm::domain::Domain<VS, L> domain{std::move(grid), std::move(boundary_resolver)};
+        auto convergence_criterion_handler = makeConvergenceCriterion(domain);
         lbm::equilibrium::BGK<VS> equilibrium_policy{};
         lbm::collision::SRT<VS> srt_collision{omega};
         auto forcing_scheme = makeForcingTerm(f);
         const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(Common::rho_0, Common::u_0);
-        lbm::domain::Domain<VS, L> domain{std::move(grid), std::move(boundary_resolver)};
         lbm::solver::MonophaseSolver lbm_solver{
             domain,
             equilibrium_policy,
@@ -179,7 +179,7 @@ namespace {
         
         const lbm::Real h      = lbm::Real(1) / ny;
         const lbm::Real weight = pow<VS::D>(h);
-        auto errors = lbm::grid::gridErrors(grid.macroState().velocityField(), u_ex_grid, weight);
+        auto errors = lbm::postprocess::gridErrors(lbm_solver.domain().macroState().velocityField(), u_ex_grid, weight);
         errors.printErrors();
         return { .errors = errors, .h = h };
     }

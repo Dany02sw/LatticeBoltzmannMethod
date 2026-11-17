@@ -31,13 +31,13 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx,
-        validation::RefBaseValueProvider Traits,
+        validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
         validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
     >
-    class PoiseuilleRefinementStep {
+    class PlanePoiseuilleRefinementStep {
         public:
-            explicit PoiseuilleRefinementStep(
+            explicit PlanePoiseuilleRefinementStep(
                 Physics<VS::D> physics, SteadyStateRunSettings settings,
                 NuP nu_policy, MaxItP max_it_policy
             ) noexcept :
@@ -48,7 +48,7 @@ namespace sim::cases {
             [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
                 const auto [n, u_max] = validation::latticeDomainParameters<Traits>(ref);
                 const lbm::Real real_n = lbm::Real(n);
-                const lbm::Real      nu     = nu_policy_(u_max);
+                const lbm::Real nu = nu_policy_(u_max);
                 const lbm::Iteration max_it = max_it_policy_(ref);
                 const auto sizes = domain::utils::makeHypercube<VS::D>(n);
                 auto dom = domain::channel::makePoiseuilleDomain<VS, L, WallAxisIdx>(sizes);
@@ -57,8 +57,8 @@ namespace sim::cases {
                 auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, nu, ic, forcing_scheme);
                 auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, max_it, settings_.tol, settings_.check_every, settings_.log_every);
                 const auto u_ex_fn = exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{nu, physics_.rho_0, real_n, u_max};
-                const lbm::Real error_weight = utils::pow<VS::D>(lbm::Real(1) / n);
-                return validation::runMonophaseInstance(bgk_srt_solver, u_ex_fn, error_weight, steady_state_run_policy);
+                const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / n);
+                return validation::runMonophaseInstance(bgk_srt_solver, u_ex_fn, cell_measure, steady_state_run_policy);
             }
 
 
@@ -77,17 +77,40 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx,
-        validation::RefBaseValueProvider Traits,
+        validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
         validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
     >
-    [[nodiscard]] constexpr auto makePoiseuilleRefinementStep(
+    [[nodiscard]] constexpr auto makePlanePoiseuilleRefinementStep(
         Physics<VS::D> physics, SteadyStateRunSettings settings,
         NuP nu_policy, MaxItP max_it_policy
     ) noexcept {
-        return PoiseuilleRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
+        return PlanePoiseuilleRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
             std::move(physics), std::move(settings),
             std::move(nu_policy), std::move(max_it_policy)
         };
-    } 
+    }
+
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WallAxisIdx,
+        validation::RefinementsTraitsProvider Traits
+    >
+    struct PoiseuilleRefinementStepFactory {
+        template <
+            validation::RefinementMapping<lbm::Real> NuP,
+            validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+        >
+        [[nodiscard]] constexpr auto operator()(
+            Physics<VS::D> physics, SteadyStateRunSettings settings,
+            NuP nu_policy, MaxItP max_it_policy
+        ) noexcept {
+            return makePlanePoiseuilleRefinementStep<VS, L, WallAxisIdx, Traits>(
+                std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)
+            );
+        }
+    };
+
 } // namespace sim::cases

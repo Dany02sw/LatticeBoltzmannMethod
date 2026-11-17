@@ -7,7 +7,7 @@
 
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
-#include <sim/validation/concepts.hpp>
+#include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/nu_policies.hpp>
 #include <sim/validation/max_it_policies.hpp>
@@ -27,15 +27,15 @@ namespace sim::validation {
 
     namespace detail {
 
-        template <ConvergenceKind CK, RefBaseValueProvider Traits>
+        template <ConvergenceTraits Traits>
         [[nodiscard]] constexpr auto makeNuPolicy(lbm::Real Re) noexcept {
             const auto [n, u] = latticeDomainParameters<Traits>(Traits::ref_base_value);
-            return typename NuPolicy<CK>::policy{u, n, Re};
+            return typename NuPolicy<Traits::kind>::policy{u, n, Re};
         }
 
-        template <ConvergenceKind CK, RefBaseValueProvider Traits>
+        template <ConvergenceTraits Traits>
         [[nodiscard]] constexpr auto makeMaxItPolicy(lbm::Iteration max_it_base) noexcept {
-            return typename MaxItPolicy<CK>::policy{max_it_base, Traits::ref_base_value};
+            return typename MaxItPolicy<Traits::kind>::policy{max_it_base, Traits::ref_base_value};
         }
 
         template <ConvergenceKind CK, lbm::velocity::VelocitySet VS>
@@ -49,16 +49,16 @@ namespace sim::validation {
     } // namespace detail
 
 
-    template <ConvergenceKind CK, RefBaseValueProvider Traits, lbm::velocity::VelocitySet VS>
+    template <ConvergenceTraits Traits, lbm::velocity::VelocitySet VS>
     [[nodiscard]] constexpr auto makeRefinementPolicies(
         const Physics<VS::D>&         physics,
         const SteadyStateRunSettings& settings,
         lbm::Real                     reference_length = lbm::Real(1)
     ) noexcept {
         return RefinementPolicies{
-            .nu     = detail::makeNuPolicy<CK, Traits>(physics.Re),
-            .max_it = detail::makeMaxItPolicy<CK, Traits>(settings.max_it_base),
-            .x_ref  = detail::makeXRefPolicy<CK, VS>(reference_length)
+            .nu     = detail::makeNuPolicy<Traits>(physics.Re),
+            .max_it = detail::makeMaxItPolicy<Traits>(settings.max_it_base),
+            .x_ref  = detail::makeXRefPolicy<Traits::kind, VS>(reference_length)
         };
     }
 

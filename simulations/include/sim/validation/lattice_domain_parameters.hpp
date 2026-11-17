@@ -4,17 +4,13 @@
 #include <type_traits>
 #include <lbm/types.hpp>
 
+#include <sim/validation/concepts.hpp>
+
 namespace sim::validation {
 
     namespace detail {
-    
-        template <typename T>
-        concept OtherFixedProvider = requires {
-            T::other_fixed;
-        };
 
-
-        template <OtherFixedProvider Traits, typename OtherFixedType>
+        template <RefinementsTraitsProvider Traits, typename OtherFixedType>
         consteval void assertOtherFixedType() noexcept {
             static_assert(std::same_as<std::remove_cv_t<decltype(Traits::other_fixed)>, OtherFixedType>, "Uncorrect Traits::other_fixed type!");
         }
@@ -22,7 +18,7 @@ namespace sim::validation {
     } // namespace detail
 
 
-    template <detail::OtherFixedProvider Traits, typename T>
+    template <RefinementsTraitsProvider Traits, typename T>
     [[nodiscard]] constexpr auto latticeDomainParameters(T ref) noexcept {
         if constexpr (std::same_as<T, lbm::Coord>) {
             detail::assertOtherFixedType<Traits, lbm::Real>();
