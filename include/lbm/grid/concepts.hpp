@@ -25,6 +25,15 @@ namespace lbm::grid {
     template <typename F, Dim D>
     concept GridVectorField = GridField<F, Field<D>, D>;
 
+
+    template <typename F, typename T, Dim D>
+    concept GridPhysField = requires(const F& f, const PhysCoords<D>& coords) {
+        { f(coords) } -> std::same_as<T>;
+    };
+
+    template <typename F, Dim D>
+    concept GridPhysVectorField = GridPhysField<F, Field<D>, D>;
+    
     
     template <typename T>
     concept MacroStateProvider = requires (const T& t) {

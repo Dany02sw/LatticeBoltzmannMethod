@@ -31,7 +31,7 @@ namespace sim::app {
             .tol = lbm::Real(1e-9),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4),
-            .max_it_base = lbm::Iteration(1e4)
+            .max_it_base = lbm::Iteration(1e6)
         };
         return validation::runMonophaseConvergenceTest<VS, Traits>(
             physics,

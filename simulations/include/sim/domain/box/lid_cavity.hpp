@@ -17,7 +17,7 @@ namespace sim::domain::box {
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx, axis::AxisSide MovingSide,
-        lbm::grid::GridVectorField<VS::D> UWall,
+        lbm::grid::GridPhysVectorField<VS::D> UWall,
         typename... LayoutArgs
     >
         requires std::constructible_from<L, LayoutArgs...>

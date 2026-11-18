@@ -14,7 +14,7 @@
 
 namespace lbm::bcs::detail {
 
-    template <velocity::VelocitySet VS, grid::GridVectorField<VS::D> UWall>
+    template <velocity::VelocitySet VS, grid::GridPhysVectorField<VS::D> UWall>
     [[nodiscard]] Real wallCorrection(
         const grid::MacroStateBuffer<VS::D>& macro_state,
         const WallLink<VS::D>& link,

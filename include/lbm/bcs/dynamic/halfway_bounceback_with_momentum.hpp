@@ -19,7 +19,7 @@
 
 namespace lbm::bcs {
 
-    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, grid::GridVectorField<VS::D> UWall>
+    template <velocity::VelocitySet VS, grid::Layout<VS::D> L, grid::GridPhysVectorField<VS::D> UWall>
     class HalfwayBouncebackWithMomentum {
         public:
             static constexpr Dim D = VS::D;

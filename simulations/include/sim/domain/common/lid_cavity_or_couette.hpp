@@ -25,7 +25,7 @@ namespace sim::domain::common {
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx, axis::AxisSide MovingSide,
         utils::PeriodicOrBounceback<VS, L> CommonPolicy,
-        lbm::grid::GridVectorField<VS::D> UWall,
+        lbm::grid::GridPhysVectorField<VS::D> UWall,
         typename... LayoutArgs
     >
         requires std::constructible_from<L, LayoutArgs...>

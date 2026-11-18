@@ -12,9 +12,8 @@ namespace lbm::forcing {
         static constexpr void correctVelocity(Field<VS::D>&, Real, const Field<VS::D>&) noexcept {}
 
         [[nodiscard]] static constexpr Real computeSourceTerm(
-            const Field<VS::D>&,
-            PopIndex,
-            const Field<VS::D>&
+            const Field<VS::D>&, Real,
+            PopIndex, const Field<VS::D>&
         ) noexcept {
             return {};
         }

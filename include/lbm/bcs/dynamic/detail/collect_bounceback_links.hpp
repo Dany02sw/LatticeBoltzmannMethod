@@ -28,6 +28,8 @@ namespace lbm::bcs::detail {
         grid::forEachCoord(
             layout.sizes(),
             [&](const Coords<VS::D>& coords) {
+                using linalg::operator*;
+                using linalg::operator+;
                 const Index node_idx = layout.nodeIndex(coords);
                 for (PopIndex q = 0; q < VS::Q; ++q) {
                     const Coords<VS::D> raw_target = grid::detail::computeRawTargetCoords<VS>(coords, q);
@@ -36,7 +38,7 @@ namespace lbm::bcs::detail {
                         grid::DistrIndices  source_indices{ .idx = node_idx, .q = q };
                         grid::DistrIndices  target_indices = BouncebackCore<VS, L>::revertAt(topology, q);
                         grid::StreamingLink streaming_link{ .source = std::move(source_indices), .target = std::move(target_indices) };
-                        Coords<VS::D>       wall_coords = coords + one_half * VS::c[q];
+                        Field<VS::D>        wall_coords = coords + one_half * VS::c[q];
                         WallLink<VS::D>     wall_link{ .indices = std::move(streaming_link), .wall_coords = std::move(wall_coords) };
                         links.push_back(std::move(wall_link));
                     }

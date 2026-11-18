@@ -19,7 +19,7 @@ namespace sim::exact {
                 }
 
             [[nodiscard]] constexpr lbm::Field<D> operator()(const lbm::Coords<D>& coords) const noexcept {
-                const lbm::Real wall_coord = coords[WallAxis];
+                const lbm::Real wall_coord = lbm::Real(coords[WallAxis]);
                 lbm::Field<D> u{};
                 u[FlowAxis] = prefactor_ * (wall_coord + lbm::Real(0.5)) * (wall_bound_ - wall_coord);
                 return u;

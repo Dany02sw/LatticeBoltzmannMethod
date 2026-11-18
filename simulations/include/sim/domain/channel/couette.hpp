@@ -17,7 +17,7 @@ namespace sim::domain::channel {
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
         std::size_t WallAxisIdx, axis::AxisSide MovingWallSide,
-        lbm::grid::GridVectorField<VS::D> UWall,
+        lbm::grid::GridPhysVectorField<VS::D> UWall,
         typename... LayoutArgs
     >
         requires std::constructible_from<L, LayoutArgs...>
