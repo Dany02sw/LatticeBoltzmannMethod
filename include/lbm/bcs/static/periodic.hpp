@@ -8,12 +8,16 @@
 #include <lbm/linalg/operators/elementwise/sum.hpp>
 #include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/linalg/operators/elementwise/mod.hpp>
+#include <lbm/bcs/target_kind.hpp>
 
 namespace lbm::bcs {
     
     template <velocity::VelocitySet VS, grid::Layout<VS::D> L>
     struct Periodic {
         public:
+     
+            static constexpr TargetKind target_kind_ = TargetKind::Translating;
+
             [[nodiscard]] static constexpr grid::DistrIndices targetIndices(
                 grid::TopologyContext<VS, L> topology_context,
                 PopIndex q,

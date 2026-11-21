@@ -21,7 +21,7 @@
 #include <sim/exact/couette.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
-#include <sim/validation/run_monophase_instance.hpp>
+#include <sim/validation/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
 
 
@@ -59,7 +59,7 @@ namespace sim::cases {
                 auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, max_it, settings_.tol, settings_.check_every, settings_.log_every);
                 const auto u_ex_fn = exact::CouetteExactSolution<VS::D, flow_axis_, WallAxisIdx>{real_n, u_wall};
                 const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / n);
-                return validation::runMonophaseInstance(bgk_srt_solver, u_ex_fn, cell_measure, steady_state_run_policy);
+                return validation::runMonophaseValidatedInstance(bgk_srt_solver, u_ex_fn, cell_measure, steady_state_run_policy);
             }
 
 

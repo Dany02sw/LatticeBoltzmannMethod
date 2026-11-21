@@ -28,7 +28,7 @@ namespace sim::app {
             .u_0   = lbm::Field<VS::D>{}
         };
         constexpr SteadyStateRunSettings settings{
-            .tol = lbm::Real(1e-9),
+            .tol = lbm::Real(1e-13),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4),
             .max_it_base = lbm::Iteration(1e6)
@@ -46,7 +46,7 @@ namespace sim::app {
         using GridTestTraits = sim::validation::TestTraits<
             sim::validation::ConvergenceKind::GridRefinement,
             sim::validation::RefinementsRange<1, 5>,
-            sim::validation::RefinementsTraits<lbm::Coord(2), lbm::Coord(2), lbm::Real(1e-2)>
+            sim::validation::RefinementsTraits<lbm::Coord(4), lbm::Coord(2), lbm::Real(1e-2)>
         >;
         return runCouetteConvergenceTest<VS, GridTestTraits>();
     }

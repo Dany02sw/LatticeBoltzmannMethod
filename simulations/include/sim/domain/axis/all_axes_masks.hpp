@@ -10,29 +10,51 @@
 
 namespace sim::domain::axis {
 
+    enum class CornerMode { Close, Open };
+
     template <lbm::Dim D, axis::AxisMaskPredicate FPlus, axis::AxisMaskPredicate FMinus>
     class AllAxesMasks {
         public:
             explicit AllAxesMasks(const lbm::Coords<D>& sizes) noexcept :
                 masks_{makeMasks(sizes, std::make_index_sequence<D>{})} {}
 
+            template <CornerMode Mode = CornerMode::Close>
             [[nodiscard]] auto plus(lbm::DimIndex axis) const noexcept {
-                return getAxis(axis, &axis::AxisMasks<FPlus, FMinus>::plus);
+                return openOrClose<Mode>(axis, &axis::AxisMasks<FPlus, FMinus>::plus);
             }
 
+            template <CornerMode Mode = CornerMode::Close>
             [[nodiscard]] auto minus(lbm::DimIndex axis) const noexcept {
-                return getAxis(axis, &axis::AxisMasks<FPlus, FMinus>::minus);
+                return openOrClose<Mode>(axis, &axis::AxisMasks<FPlus, FMinus>::minus);
             }
 
 
         private:
             std::array<axis::AxisMasks<FPlus, FMinus>, D> masks_;
 
+            template <CornerMode Mode, typename Member>
+            [[nodiscard]] auto openOrClose(lbm::DimIndex axis, Member axis::AxisMasks<FPlus, FMinus>::* field) const noexcept {
+                if constexpr (Mode == CornerMode::Close) return closeSide(axis, field);
+                else                                     return openSide(axis, field);
+            }
+
             template <typename Member>
-            [[nodiscard]] auto getAxis(lbm::DimIndex axis, Member axis::AxisMasks<FPlus, FMinus>::* field) const noexcept {
+            [[nodiscard]] auto closeSide(lbm::DimIndex axis, Member axis::AxisMasks<FPlus, FMinus>::* field) const noexcept {
                 auto selected = masks_[axis].*field;
                 return [selected, axis] (const lbm::Coords<D>& raw_target) noexcept -> bool {
                     return selected(raw_target[axis]);
+                };
+            }
+
+            template <typename Member>
+            [[nodiscard]] auto openSide(lbm::DimIndex axis, Member axis::AxisMasks<FPlus, FMinus>::* field) const noexcept {
+                return [masks = masks_, axis, field] (const lbm::Coords<D>& raw_target) noexcept -> bool {
+                    if (!(masks[axis].*field)(raw_target[axis])) return false;
+                    for (lbm::DimIndex d = 0; d < lbm::DimIndex(D); ++d) {
+                        if (d == axis) continue;
+                        if (masks[d].plus(raw_target[d]) || masks[d].minus(raw_target[d])) return false;
+                    }
+                    return true;
                 };
             }
 

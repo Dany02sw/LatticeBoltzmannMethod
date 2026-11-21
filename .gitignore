@@ -4,6 +4,10 @@ zzz-*
 zzz-*/
 other_tests.md
 
+# output
+*.vti
+*.pvd
+
 # Prerequisites
 *.d
 

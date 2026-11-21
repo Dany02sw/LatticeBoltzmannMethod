@@ -74,7 +74,7 @@ namespace lbm::postprocess {
         const Rates<Nref> rates = series.computeRates();
         const std::string sep   = detail::separatorLine();
 
-        tbx::io::print("---", header, "---");
+        tbx::io::print("--- ", header, " ---");
         tbx::io::print(sep);
         tbx::io::print(detail::makeRow({
             std::string(x_label), "||e||_L1", "p_L1", "||e||_L2", "p_L2", "||e||_Linf", "p_Linf"

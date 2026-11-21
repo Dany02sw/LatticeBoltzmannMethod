@@ -14,6 +14,7 @@
 #include <sim/domain/utils/concepts.hpp>
 #include <sim/domain/axis/all_axes_masks.hpp>
 #include <sim/domain/axis/axis_side.hpp>
+#include <sim/domain/axis/corner_mode_for_policy.hpp>
 
 
 namespace sim::domain::axis {
@@ -28,8 +29,9 @@ namespace sim::domain::axis {
     [[nodiscard]] constexpr auto makeSymmetricStaticPair(
         const AllAxesMasks<VS::D, FPlus, FMinus>& masks, lbm::DimIndex axis
     ) noexcept {
-        auto plus_owns  = masks.plus(axis);
-        auto minus_owns = masks.minus(axis);
+        constexpr CornerMode mode = cornerModeFor<StaticPolicy>();
+        auto plus_owns  = masks.template plus<mode>(axis);
+        auto minus_owns = masks.template minus<mode>(axis);
         return std::tuple{
             lbm::bcs::makeStaticEntry<VS, L, StaticPolicy>(std::move(plus_owns)),
             lbm::bcs::makeStaticEntry<VS, L, StaticPolicy>(std::move(minus_owns))
@@ -59,7 +61,7 @@ namespace sim::domain::axis {
         AxisSide                          Side,
         lbm::velocity::VelocitySet        VS,
         lbm::grid::Layout<VS::D>          L,
-        lbm::grid::GridVectorField<VS::D> UWall,
+        lbm::grid::GridPhysVectorField<VS::D> UWall,
         AxisMaskPredicate                 FPlus,
         AxisMaskPredicate                 FMinus
     >
