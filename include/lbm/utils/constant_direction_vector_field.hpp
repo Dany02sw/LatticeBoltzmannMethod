@@ -10,7 +10,7 @@ namespace lbm::utils {
     template <Dim D, std::size_t AxisIdx, typename T>
     [[nodiscard]] auto constantDirectionVectorField(T constant) noexcept {
         static_assert(AxisIdx < D, "Index out of range!");
-        return [constant] (const PhysCoords<D>&) {
+        return [constant] (const auto&) {
             Field<D> res{};
             res[AxisIdx] = constant;
             return res;

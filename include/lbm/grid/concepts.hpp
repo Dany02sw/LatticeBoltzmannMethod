@@ -13,11 +13,18 @@ namespace lbm::grid {
         { l.gridVolume()      } -> std::same_as<GridVolume>;
     };
 
+    namespace detail {
+    
+        template <typename F, typename T, typename CoordsType>
+        concept CallableOnCoords = requires(const F& f, const CoordsType& coords) {
+            { f(coords) } -> std::same_as<T>;
+        };
+    
+    } // namespace detail
+
 
     template <typename F, typename T, Dim D>
-    concept GridField = requires(const F& f, const Coords<D>& coords) {
-        { f(coords) } -> std::same_as<T>;
-    };
+    concept GridField = detail::CallableOnCoords<F, T, Coords<D>>;
 
     template <typename F, Dim D>
     concept GridScalarField = GridField<F, Real, D>;
@@ -27,9 +34,10 @@ namespace lbm::grid {
 
 
     template <typename F, typename T, Dim D>
-    concept GridPhysField = requires(const F& f, const PhysCoords<D>& coords) {
-        { f(coords) } -> std::same_as<T>;
-    };
+    concept GridPhysField = detail::CallableOnCoords<F, T, PhysCoords<D>>;
+
+    template <typename F, Dim D>
+    concept GridPhysScalarField = GridPhysField<F, Real, D>;
 
     template <typename F, Dim D>
     concept GridPhysVectorField = GridPhysField<F, Field<D>, D>;
