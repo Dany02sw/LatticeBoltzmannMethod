@@ -15,6 +15,7 @@
 
 #include <sim/steady_state_run_settings.hpp>
 #include <sim/physics.hpp>
+#include <sim/lattice_instance_params.hpp>
 #include <sim/domain/axis/axis_side.hpp>
 #include <sim/domain/channel/couette.hpp>
 #include <sim/domain/utils/hypercube_factory.hpp>
@@ -23,9 +24,33 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
+#include <sim/cases/detail/resolve_flow_axis.hpp>
 
 
 namespace sim::cases {
+
+    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx>
+    struct WithCouetteInstance {
+        template <typename F>
+        auto operator()(
+            const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
+            const LatticeInstanceParams& params, F&& continuation
+        ) const {
+            constexpr std::size_t            flow_axis = detail::resolveFlowAxis<WallAxisIdx>();
+            constexpr domain::axis::AxisSide moving_wall_side = domain::axis::AxisSide::Plus;
+  
+            auto u_wall_fn = lbm::utils::constantDirectionVectorField<VS::D, flow_axis>(params.u);
+            const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
+            auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxisIdx, moving_wall_side>(u_wall_fn, sizes);
+            const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(physics.rho_0, physics.u_0);
+            auto forcing = lbm::forcing::NoForcing<VS>{};
+            auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
+            auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, params.max_it, settings.tol, settings.check_every, settings.log_every);
+
+            return std::forward<F>(continuation)(bgk_srt_solver, steady_state_run_policy);
+        }
+    };
+
 
     template <
         lbm::velocity::VelocitySet VS,
@@ -47,19 +72,19 @@ namespace sim::cases {
 
             [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
                 const auto [n, u_wall] = validation::latticeDomainParameters<Traits>(ref);
-                auto u_wall_fn = lbm::utils::constantDirectionVectorField<VS::D, flow_axis_>(u_wall);
-                const lbm::Real real_n = lbm::Real(n);
                 const lbm::Real nu = nu_policy_(u_wall);
                 const lbm::Iteration max_it = max_it_policy_(ref);
-                const auto sizes = domain::utils::makeHypercube<VS::D>(n);
-                auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxisIdx, axis_side_>(u_wall_fn, sizes);
-                const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(physics_.rho_0, physics_.u_0);
-                auto forcing = lbm::forcing::NoForcing<VS>{};
-                auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, nu, ic, std::move(forcing));
-                auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, max_it, settings_.tol, settings_.check_every, settings_.log_every);
-                const auto u_ex_fn = exact::CouetteExactSolution<VS::D, flow_axis_, WallAxisIdx>{real_n, u_wall};
-                const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / n);
-                return validation::runMonophaseValidatedInstance(bgk_srt_solver, u_ex_fn, cell_measure, steady_state_run_policy);
+                const LatticeInstanceParams params{ .n = n, .u = u_wall, .nu = nu, .max_it = max_it };
+
+                return WithCouetteInstance<VS, L, WallAxisIdx>{}(
+                    physics_, settings_, params,
+                    [&] (auto& solver, auto& run_policy) {
+                        const lbm::Real real_n = lbm::Real(n);
+                        const auto u_ex_fn = exact::CouetteExactSolution<VS::D, flow_axis_, WallAxisIdx>{real_n, u_wall};
+                        const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / n);
+                        return validation::runMonophaseValidatedInstance(solver, u_ex_fn, cell_measure, run_policy);
+                    }
+                );
             }
 
 
@@ -68,8 +93,7 @@ namespace sim::cases {
             SteadyStateRunSettings settings_;
             NuP nu_policy_;
             MaxItP max_it_policy_;
-            static constexpr std::size_t flow_axis_ = (WallAxisIdx == 0) ? 1 : 0;
-            static constexpr domain::axis::AxisSide axis_side_ = domain::axis::AxisSide::Plus;
+            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
 
     };
 

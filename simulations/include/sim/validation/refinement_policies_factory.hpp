@@ -57,7 +57,7 @@ namespace sim::validation {
     ) noexcept {
         return RefinementPolicies{
             .nu     = detail::makeNuPolicy<Traits>(physics.Re),
-            .max_it = detail::makeMaxItPolicy<Traits>(settings.max_it_base),
+            .max_it = detail::makeMaxItPolicy<Traits>(settings.max_it),
             .x_ref  = detail::makeXRefPolicy<Traits::kind, VS>(reference_length)
         };
     }

@@ -13,6 +13,7 @@ namespace lbm::grid {
         { l.gridVolume()      } -> std::same_as<GridVolume>;
     };
 
+    
     namespace detail {
     
         template <typename F, typename T, typename CoordsType>

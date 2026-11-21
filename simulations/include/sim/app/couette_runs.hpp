@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <source_location>
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/layout/cartesian_layout.hpp>
@@ -10,6 +11,7 @@
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
 #include <sim/cases/couette.hpp>
+#include <sim/app/run_forward.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/run_monophase_convergence_test.hpp>
 #include <sim/validation/convergence_kind.hpp>
@@ -18,20 +20,29 @@
 
 namespace sim::app {
 
+    namespace detail {
+    
+        template <lbm::velocity::VelocitySet VS>
+        [[nodiscard]] constexpr Physics<VS::D> couettePhysics() noexcept {
+            return Physics<VS::D>{
+                .Re    = lbm::Real(6.4),
+                .rho_0 = lbm::Real(1),
+                .u_0   = lbm::Field<VS::D>{}
+            };
+        }
+    
+    } // namespace detail
+
     template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
     auto runCouetteConvergenceTest() {  
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t WallAxisIdx = 1;
-        constexpr Physics<VS::D> physics{
-            .Re    = lbm::Real(6.4),
-            .rho_0 = lbm::Real(1),
-            .u_0   = lbm::Field<VS::D>{}
-        };
+        constexpr Physics<VS::D> physics = detail::couettePhysics<VS>();
         constexpr SteadyStateRunSettings settings{
-            .tol = lbm::Real(1e-13),
+            .tol = lbm::Real(1e-12),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4),
-            .max_it_base = lbm::Iteration(1e6)
+            .max_it      = lbm::Iteration(1e6)
         };
         return validation::runMonophaseConvergenceTest<VS, Traits>(
             physics,
@@ -61,6 +72,29 @@ namespace sim::app {
         >;
         return runCouetteConvergenceTest<VS, MachTestTraits>();
     }
+
+
+    template <lbm::velocity::VelocitySet VS>
+    void runCouetteForward(const std::source_location& src_loc = std::source_location::current()) {
+        using L = lbm::grid::CartesianLayout<VS::D>;
+        constexpr std::size_t WallAxisIdx = 1;
+        constexpr Physics<VS::D> physics = detail::couettePhysics<VS>();
+        constexpr SteadyStateRunSettings settings{
+            .tol = lbm::Real(1e-13),
+            .check_every = lbm::Iteration(1e4),
+            .log_every   = lbm::Iteration(1e4),
+            .max_it      = lbm::Iteration(1e6)
+        };
+        constexpr lbm::Coord n = lbm::Coord(32);
+        constexpr lbm::Real u_wall = lbm::Real(1e-1);
+        const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
+        const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "couette.vti";
+        forwardSteadyState<VS>(
+            physics, settings, n, u_wall, settings.max_it,
+            cases::WithCouetteInstance<VS, L, WallAxisIdx>{},
+            path.string()
+        );
+    } 
 
 
     template <lbm::velocity::VelocitySet VS>

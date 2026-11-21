@@ -23,6 +23,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
+#include <sim/cases/detail/resolve_flow_axis.hpp>
 
 
 namespace sim::cases {
@@ -67,7 +68,7 @@ namespace sim::cases {
             SteadyStateRunSettings settings_;
             NuP nu_policy_;
             MaxItP max_it_policy_;
-            static constexpr std::size_t flow_axis_ = (WallAxisIdx == 0) ? 1 : 0;
+            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
             static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Plane;
 
     };
