@@ -6,7 +6,6 @@
 #include <lbm/velocity/concepts.hpp>
 
 #include <sim/physics.hpp>
-#include <sim/steady_state_run_settings.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/nu_policies.hpp>
@@ -51,13 +50,13 @@ namespace sim::validation {
 
     template <ConvergenceTraits Traits, lbm::velocity::VelocitySet VS>
     [[nodiscard]] constexpr auto makeRefinementPolicies(
-        const Physics<VS::D>&         physics,
-        const SteadyStateRunSettings& settings,
-        lbm::Real                     reference_length = lbm::Real(1)
+        const Physics<VS::D>& physics,
+        lbm::Iteration        max_it_base,
+        lbm::Real             reference_length = lbm::Real(1)
     ) noexcept {
         return RefinementPolicies{
             .nu     = detail::makeNuPolicy<Traits>(physics.Re),
-            .max_it = detail::makeMaxItPolicy<Traits>(settings.max_it),
+            .max_it = detail::makeMaxItPolicy<Traits>(max_it_base),
             .x_ref  = detail::makeXRefPolicy<Traits::kind, VS>(reference_length)
         };
     }

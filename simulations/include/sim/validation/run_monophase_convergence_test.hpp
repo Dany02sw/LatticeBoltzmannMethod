@@ -24,11 +24,11 @@ namespace sim::validation {
     >
     lbm::postprocess::ErrorSeries<Traits::n_ref> runMonophaseConvergenceTest(
         const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
-        StepFnFactory&& step_factory
+        lbm::Iteration max_it_base, StepFnFactory&& step_factory
     ) {
         constexpr std::size_t n_ref = Traits::n_ref;
         constexpr auto refinements = makeRefinements<n_ref>(Traits::ref_base_value, Traits::ref_factor);
-        const auto policies = makeRefinementPolicies<Traits, VS>(physics, settings);
+        const auto policies = makeRefinementPolicies<Traits, VS>(physics, max_it_base);
         auto step = std::forward<StepFnFactory>(step_factory)(physics, settings, policies.nu, policies.max_it);
         lbm::postprocess::ErrorSeries<n_ref> error_series = sweep(refinements, step, policies.x_ref);
         lbm::postprocess::printConvergenceTable(error_series, io::toStringView(Traits::kind));

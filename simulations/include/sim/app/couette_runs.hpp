@@ -10,6 +10,7 @@
 
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
+#include <sim/lattice_instance_params.hpp>
 #include <sim/cases/couette.hpp>
 #include <sim/app/run_forward.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
@@ -32,6 +33,7 @@ namespace sim::app {
         }
     
     } // namespace detail
+    
 
     template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
     auto runCouetteConvergenceTest() {  
@@ -41,12 +43,11 @@ namespace sim::app {
         constexpr SteadyStateRunSettings settings{
             .tol = lbm::Real(1e-12),
             .check_every = lbm::Iteration(1e4),
-            .log_every   = lbm::Iteration(1e4),
-            .max_it      = lbm::Iteration(1e6)
+            .log_every   = lbm::Iteration(1e4)
         };
+        constexpr lbm::Iteration max_it_base = lbm::Iteration(1e6);
         return validation::runMonophaseConvergenceTest<VS, Traits>(
-            physics,
-            settings,
+            physics, settings, max_it_base,
             cases::CouetteRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
         );
     }
@@ -82,15 +83,13 @@ namespace sim::app {
         constexpr SteadyStateRunSettings settings{
             .tol = lbm::Real(1e-13),
             .check_every = lbm::Iteration(1e4),
-            .log_every   = lbm::Iteration(1e4),
-            .max_it      = lbm::Iteration(1e6)
+            .log_every   = lbm::Iteration(1e4)
         };
-        constexpr lbm::Coord n = lbm::Coord(32);
-        constexpr lbm::Real u_wall = lbm::Real(1e-1);
+        constexpr LatticeRunParams run_params{ .n = lbm::Coord(128), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "couette.vti";
         forwardSteadyState<VS>(
-            physics, settings, n, u_wall, settings.max_it,
+            physics, settings, run_params,
             cases::WithCouetteInstance<VS, L, WallAxisIdx>{},
             path.string()
         );

@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <utility>
+#include <source_location>
 
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/layout/cartesian_layout.hpp>
@@ -14,28 +15,37 @@
 #include <sim/validation/run_monophase_convergence_test.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/refinements_descriptors.hpp>
+#include <sim/app/run_forward.hpp>
 
 
 namespace sim::app {
+
+    namespace detail {
+    
+        template <lbm::velocity::VelocitySet VS>
+        constexpr Physics<VS::D> planePoiseuillePhysics() noexcept {
+            return Physics<VS::D>{
+                .Re    = lbm::Real(6.4),
+                .rho_0 = lbm::Real(1),
+                .u_0   = lbm::Field<VS::D>{}
+            };
+        }
+    
+    } // namespace detail
 
     template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
     auto runPlanePoiseuilleConvergenceTest() {  
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t WallAxisIdx = 1;
-        constexpr Physics<VS::D> physics{
-            .Re    = lbm::Real(6.4),
-            .rho_0 = lbm::Real(1),
-            .u_0   = lbm::Field<VS::D>{}
-        };
+        constexpr Physics<VS::D> physics = detail::planePoiseuillePhysics<VS>();
         constexpr SteadyStateRunSettings settings{
             .tol = lbm::Real(1e-9),
             .check_every = lbm::Iteration(1e4),
-            .log_every   = lbm::Iteration(1e4),
-            .max_it      = lbm::Iteration(1e6)
+            .log_every   = lbm::Iteration(1e4)
         };
+        constexpr lbm::Iteration max_it_base = lbm::Iteration(1e6);
         return validation::runMonophaseConvergenceTest<VS, Traits>(
-            physics,
-            settings,
+            physics, settings, max_it_base,
             cases::PoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
         );
     }
@@ -61,6 +71,27 @@ namespace sim::app {
         >;
         return runPlanePoiseuilleConvergenceTest<VS, MachTestTraits>();
     }
+
+
+    template <lbm::velocity::VelocitySet VS>
+    void runPlanePoiseuilleForward(const std::source_location& src_loc = std::source_location::current()) {
+        using L = lbm::grid::CartesianLayout<VS::D>;
+        constexpr std::size_t WallAxisIdx = 1;
+        constexpr Physics<VS::D> physics = detail::planePoiseuillePhysics<VS>();
+        constexpr SteadyStateRunSettings settings{
+            .tol = lbm::Real(1e-13),
+            .check_every = lbm::Iteration(1e4),
+            .log_every   = lbm::Iteration(1e4)
+        };
+        constexpr LatticeRunParams run_params{ .n = lbm::Coord(128), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
+        const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
+        const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "plane_poiseuille.vti";
+        forwardSteadyState<VS>(
+            physics, settings, run_params,
+            cases::WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{},
+            path.string()
+        );
+    } 
 
 
     template <lbm::velocity::VelocitySet VS>

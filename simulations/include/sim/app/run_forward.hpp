@@ -29,12 +29,12 @@ namespace sim::app {
     template <lbm::velocity::VelocitySet VS, MonophaseInstanceObject<VS> WithInstance>
     void forwardSteadyState(
         const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
-        lbm::Coord n, lbm::Real u, lbm::Iteration max_it,
+        const LatticeRunParams& run_params,
         WithInstance&& with_instance,
         const std::filesystem::path& path
     ) {
-        const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(u, n, physics.Re);
-        const LatticeInstanceParams params { .n = n, .u = u, .nu = nu, .max_it = max_it };
+        const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
+        const LatticeInstanceParams params {run_params, nu};
         std::forward<WithInstance>(with_instance)(
             physics, settings, params,
             [&path] (auto& solver, auto& run_policy) {

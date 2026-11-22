@@ -74,7 +74,9 @@ namespace sim::cases {
                 const auto [n, u_wall] = validation::latticeDomainParameters<Traits>(ref);
                 const lbm::Real nu = nu_policy_(u_wall);
                 const lbm::Iteration max_it = max_it_policy_(ref);
-                const LatticeInstanceParams params{ .n = n, .u = u_wall, .nu = nu, .max_it = max_it };
+
+                const LatticeRunParams      run { .n = n, .u = u_wall, .max_it = max_it };
+                const LatticeInstanceParams params{run, nu};
 
                 return WithCouetteInstance<VS, L, WallAxisIdx>{}(
                     physics_, settings_, params,

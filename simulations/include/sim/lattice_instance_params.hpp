@@ -4,11 +4,15 @@
 
 namespace sim {
 
-    struct LatticeInstanceParams {
+    struct LatticeRunParams {
         lbm::Coord     n;
         lbm::Real      u;
-        lbm::Real      nu;
         lbm::Iteration max_it;
+    };
+
+
+    struct LatticeInstanceParams : LatticeRunParams {
+        lbm::Real nu;
     };
 
 } // namespace sim
