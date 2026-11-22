@@ -1,0 +1,1 @@
+lbm_add_simulation(lid_cavity_2d)

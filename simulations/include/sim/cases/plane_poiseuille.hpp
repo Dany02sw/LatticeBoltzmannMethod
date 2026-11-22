@@ -9,7 +9,7 @@
 #include <lbm/postprocess/errors/errors.hpp>
 #include <lbm/forcing/schemes/guo_forcing.hpp>
 #include <lbm/moments/initial_macro_state.hpp>
-#include <lbm/solver/monophase_model_factories.hpp>
+#include <lbm/solver/factories/bgk_srt_monophase_solver_factory.hpp>
 #include <lbm/solver/run_policies_factories.hpp>
 
 #include <sim/steady_state_run_settings.hpp>
@@ -25,6 +25,7 @@
 #include <sim/validation/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
+#include <sim/cases/detail/resolve_instance_params.hpp>
 
 
 namespace sim::cases {
@@ -71,19 +72,13 @@ namespace sim::cases {
 
 
             [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
-                const auto [n, u_max] = validation::latticeDomainParameters<Traits>(ref);
-                const lbm::Iteration max_it = max_it_policy_(ref);
-                const lbm::Real nu = nu_policy_(u_max);
-
-                const LatticeRunParams run{ .n = n, .u = u_max, .max_it = max_it };
-                const LatticeInstanceParams params{run, nu};
-     
+                const LatticeInstanceParams params = detail::resolveInstanceParams<Traits>(ref, nu_policy_, max_it_policy_);
                 return WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{}(
                     physics_, settings_, params,
                     [&] (auto& solver, auto& run_policy) {
-                        const lbm::Real real_n = lbm::Real(n);
-                        const auto u_ex_fn = exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{nu, physics_.rho_0, real_n, u_max};
-                        const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / n);
+                        const lbm::Real real_n = lbm::Real(params.n);
+                        const auto u_ex_fn = exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{params.nu, physics_.rho_0, real_n, params.u};
+                        const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / params.n);
                         return validation::runMonophaseValidatedInstance(solver, u_ex_fn, cell_measure, run_policy);
                     }
                 );
@@ -96,7 +91,6 @@ namespace sim::cases {
             NuP nu_policy_;
             MaxItP max_it_policy_;
             static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
-            static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Plane;
 
     };
 
@@ -126,7 +120,7 @@ namespace sim::cases {
         std::size_t WallAxisIdx,
         validation::RefinementsTraitsProvider Traits
     >
-    struct PoiseuilleRefinementStepFactory {
+    struct PlanePoiseuilleRefinementStepFactory {
         template <
             validation::RefinementMapping<lbm::Real> NuP,
             validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP

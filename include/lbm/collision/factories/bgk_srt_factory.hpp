@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/equilibrium/policies/bgk.hpp>

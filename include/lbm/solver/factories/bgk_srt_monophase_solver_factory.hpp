@@ -10,7 +10,7 @@
 #include <lbm/moments/initial_macro_state.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/forcing/schemes/no_forcing.hpp>
-#include <lbm/collision/bgk_srt_factory.hpp>
+#include <lbm/collision/factories/bgk_srt_factory.hpp>
 #include <lbm/solver/monophase_solver.hpp>
 
 

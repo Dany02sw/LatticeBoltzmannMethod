@@ -13,7 +13,27 @@
 
 namespace lbm::collision {
 
+    enum class MagicNumber {
+        StraightWall,
+        BestStability,
+        DiagonalWall,
+        ScalarTransport,
+        PorousMedia,
+        AdvectionDominated
+    };
+
     namespace detail {
+
+        [[nodiscard]] consteval Real magicNumberValue(MagicNumber mn) noexcept {
+            switch (mn) {
+                case MagicNumber::StraightWall:       return Real(3) / Real(16);
+                case MagicNumber::BestStability:      return Real(1) / Real (4);
+                case MagicNumber::DiagonalWall:       return Real(3) / Real(8);
+                case MagicNumber::ScalarTransport:    return Real(1) / Real(6);
+                case MagicNumber::PorousMedia:        return Real(1) / Real(8);
+                case MagicNumber::AdvectionDominated: return Real(1) / Real(12);
+            }
+        }
 
         struct SymAsymParts{
             Real sym;
@@ -32,7 +52,7 @@ namespace lbm::collision {
     } // namespace detail      
 
 
-    template <velocity::VelocitySet VS>
+    template <velocity::VelocitySet VS, MagicNumber Lambda = MagicNumber::StraightWall>
     class TRT {
         public: 
             explicit TRT(Real omega_plus) noexcept :
@@ -99,7 +119,7 @@ namespace lbm::collision {
             const Real one_minus_half_omega_plus_;
             const Real one_minus_half_omega_minus_;
 
-            inline static constexpr Real magic_number_ = Real(3) / Real(16);
+            inline static constexpr Real magic_number_ = detail::magicNumberValue(Lambda);
 
             [[nodiscard]] static Real computeOmegaMinus(Real omega_plus) noexcept {
                 constexpr Real one      = Real(1);

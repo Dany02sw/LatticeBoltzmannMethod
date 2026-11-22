@@ -23,7 +23,7 @@ namespace sim::app {
     namespace detail {
     
         template <lbm::velocity::VelocitySet VS>
-        constexpr Physics<VS::D> planePoiseuillePhysics() noexcept {
+        [[nodiscard]] constexpr Physics<VS::D> planePoiseuillePhysics() noexcept {
             return Physics<VS::D>{
                 .Re    = lbm::Real(6.4),
                 .rho_0 = lbm::Real(1),
@@ -46,7 +46,7 @@ namespace sim::app {
         constexpr lbm::Iteration max_it_base = lbm::Iteration(1e6);
         return validation::runMonophaseConvergenceTest<VS, Traits>(
             physics, settings, max_it_base,
-            cases::PoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
+            cases::PlanePoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
         );
     }
 
