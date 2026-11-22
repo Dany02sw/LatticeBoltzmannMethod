@@ -38,10 +38,10 @@ namespace sim::cases {
             auto dom = domain::box::makeLidCavityDomain<VS, L, WallAxisIdx, moving_wall_side>(u_wall_fn, sizes);
             const auto ic = lbm::moments::makeConstantInitialMacroState<VS>(physics.rho_0, physics.u_0);
             auto forcing = lbm::forcing::NoForcing<VS>{};
-            auto bgk_srt_solver = lbm::solver::makeBgkTrtMonophaseSolver<lbm::collision::MagicNumber::BestStability>(dom, params.nu, ic, std::move(forcing));
+            auto bgk_trt_solver = lbm::solver::makeBgkTrtMonophaseSolver<lbm::collision::MagicNumber::BestStability>(dom, params.nu, ic, std::move(forcing));
             auto steady_state_run_policy = lbm::solver::makeDefaultSteadyStateRunPolicy(dom, params.max_it, settings.tol, settings.check_every, settings.log_every);
 
-            return std::forward<F>(continuation)(bgk_srt_solver, steady_state_run_policy);
+            return std::forward<F>(continuation)(bgk_trt_solver, steady_state_run_policy);
         }
     };
 

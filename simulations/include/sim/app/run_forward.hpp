@@ -12,21 +12,12 @@
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
 #include <sim/lattice_instance_params.hpp>
+#include <sim/cases/concepts.hpp>
+
 
 namespace sim::app {
 
-    template <typename T, typename VS>
-    concept MonophaseInstanceObject =
-        lbm::velocity::VelocitySet<VS> &&
-        requires(
-            T t, const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
-            const LatticeInstanceParams& params
-        ) {
-            t(physics, settings, params, [](auto&, auto&){});
-        };
-
-
-    template <lbm::velocity::VelocitySet VS, MonophaseInstanceObject<VS> WithInstance>
+    template <lbm::velocity::VelocitySet VS, cases::MonophaseInstanceObject<VS> WithInstance>
     void forwardSteadyState(
         const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
         const LatticeRunParams& run_params,

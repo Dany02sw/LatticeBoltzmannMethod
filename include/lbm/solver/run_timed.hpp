@@ -21,7 +21,7 @@ namespace lbm::solver {
 
 
     inline void logElapsedTime(Real elapsed_count) noexcept {
-        tbx::io::print("Elapsed time:", elapsed_count, " s\n");
+        tbx::io::print("Elapsed time: ", elapsed_count, " s\n");
     }
 
 } // namespace lbm::solver

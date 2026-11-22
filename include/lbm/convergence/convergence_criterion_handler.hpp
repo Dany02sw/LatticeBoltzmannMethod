@@ -23,7 +23,7 @@ namespace lbm::convergence {
                 if (!convergence_reached_ && current_iteration % check_every_ == 0)
                     convergence_reached_ = criterion_.isConverged();
                 if (current_iteration % log_every_ == 0) [[unlikely]]
-                    tbx::io::print("[Iteration ", current_iteration, "] ", criterion_.name(), "norm=", criterion_.currentError());
+                    tbx::io::print("[Iteration ", current_iteration, "] ", "||e||_", criterion_.name(), " = ", criterion_.currentError());
 
                 return convergence_reached_;
             }

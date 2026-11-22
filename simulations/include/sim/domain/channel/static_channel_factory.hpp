@@ -8,6 +8,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/bcs/concepts.hpp>
+#include <lbm/bcs/everywhere.hpp>
 #include <lbm/bcs/static_domain_bcs.hpp>
 #include <lbm/bcs/static/periodic.hpp>
 #include <lbm/bcs/static/halfway_bounceback.hpp>
@@ -35,7 +36,8 @@ namespace sim::domain::channel {
         if constexpr (std::is_same_v<CommonPolicy, lbm::bcs::Periodic<VS, L>>) {
             return std::tuple_cat(
                 axis::makeSymmetricStaticPair<VS, L, AxisPolicy>(masks, WallAxisIdx),
-                axis::makeNonAxisPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)...
+                axis::makeNonAxisPair<VS, L, WallAxisIdx, Axis, CommonPolicy>(masks)...,
+                std::tuple{lbm::bcs::makeStaticEntry<VS, L, lbm::bcs::Periodic<VS, L>>(lbm::bcs::Everywhere{})}
             );
         } else {
             return std::tuple_cat(
@@ -44,7 +46,6 @@ namespace sim::domain::channel {
             );
         }
     }
-
 
 
     template <

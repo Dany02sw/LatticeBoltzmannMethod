@@ -83,7 +83,10 @@ namespace sim::app {
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4)
         };
-        constexpr LatticeRunParams run_params{ .n = lbm::Coord(128), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
+        constexpr lbm::Coord n_base = lbm::Coord(128);
+        constexpr LatticeRunParams run_params{
+            .n = (VS::D == 2) ? n_base : n_base / 2, .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6)
+        };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "plane_poiseuille.vti";
         forwardSteadyState<VS>(

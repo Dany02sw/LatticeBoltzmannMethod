@@ -24,6 +24,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
+#include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 
@@ -53,6 +54,7 @@ namespace sim::cases {
         }
     };
 
+    
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
@@ -67,33 +69,24 @@ namespace sim::cases {
                 Physics<VS::D> physics, SteadyStateRunSettings settings,
                 NuP nu_policy, MaxItP max_it_policy
             ) noexcept :
-                physics_{std::move(physics)}, settings_{std::move(settings)},
-                nu_policy_{std::move(nu_policy)}, max_it_policy_{std::move(max_it_policy)} {}
+                step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)} {}
 
 
             [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
-                const LatticeInstanceParams params = detail::resolveInstanceParams<Traits>(ref, nu_policy_, max_it_policy_);
-                return WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{}(
-                    physics_, settings_, params,
-                    [&] (auto& solver, auto& run_policy) {
-                        const lbm::Real real_n = lbm::Real(params.n);
-                        const auto u_ex_fn = exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{params.nu, physics_.rho_0, real_n, params.u};
-                        const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / params.n);
-                        return validation::runMonophaseValidatedInstance(solver, u_ex_fn, cell_measure, run_policy);
+                return step_(
+                    ref, WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{},
+                    [this] (const LatticeInstanceParams& p) {
+                        return exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
                     }
                 );
             }
 
 
         private:
-            Physics<VS::D> physics_;
-            SteadyStateRunSettings settings_;
-            NuP nu_policy_;
-            MaxItP max_it_policy_;
+            detail::MonophaseRefinementStep<VS, Traits, NuP, MaxItP> step_;
             static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
 
     };
-
 
     template <
         lbm::velocity::VelocitySet VS,
