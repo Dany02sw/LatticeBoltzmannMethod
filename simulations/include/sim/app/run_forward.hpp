@@ -25,7 +25,7 @@ namespace sim::app {
         const std::filesystem::path& path
     ) {
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
-        const LatticeInstanceParams params {run_params, nu};
+        const LatticeInstanceParams params{run_params, nu};
         std::forward<WithInstance>(with_instance)(
             physics, settings, params,
             [&path] (auto& solver, auto& run_policy) {

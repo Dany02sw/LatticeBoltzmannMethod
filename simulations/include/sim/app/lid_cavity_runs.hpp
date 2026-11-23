@@ -21,7 +21,7 @@ namespace sim::app {
         template <lbm::velocity::VelocitySet VS>
         [[nodiscard]] constexpr Physics<VS::D> lidCavityPhysics() noexcept {
             return Physics<VS::D>{
-                .Re    = lbm::Real(10000),
+                .Re    = lbm::Real(1000),
                 .rho_0 = lbm::Real(1),
                 .u_0   = lbm::Field<VS::D>{}
             };
@@ -36,11 +36,11 @@ namespace sim::app {
         constexpr std::size_t WallAxisIdx = 1;
         constexpr Physics<VS::D> physics = detail::lidCavityPhysics<VS>();
         constexpr SteadyStateRunSettings settings{
-            .tol = lbm::Real(1e-4),
+            .tol = lbm::Real(1e-8),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4)
         };
-        constexpr LatticeRunParams run_params{ .n = lbm::Coord(512), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
+        constexpr LatticeRunParams run_params{ .n = lbm::Coord(256), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
         const std::filesystem::path dir  = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / std::format("lid_cavity_Re{}.vti", physics.Re);
         forwardSteadyState<VS>(

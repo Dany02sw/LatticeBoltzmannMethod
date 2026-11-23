@@ -8,6 +8,7 @@
 #include <lbm/forcing/traits.hpp>
 
 #include <sim/features/poiseuille.hpp>
+#include <sim/forcing/detail/make_directional_forcing.hpp>
 
 
 namespace sim::forcing {
@@ -18,11 +19,10 @@ namespace sim::forcing {
         lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real max_u
     ) noexcept {
         features::assertPoiseuilleDim<PK, VS::D>();
-        lbm::Field<VS::D> f{};
-        f[FlowAxis] = features::poiseuilleBodyForce<PK>(nu, rho_0, channel_amplitude, max_u);
-        auto forcing_scheme = std::forward<ForcingFactory>(make_forcing_scheme)([=] (lbm::Index) noexcept { return f; });
-        static_assert(lbm::forcing::ActiveForcingScheme<decltype(forcing_scheme), VS>, "ForcingFactory must produce an ActiveForcingScheme!");
-        return forcing_scheme;
+        return detail::makeDirectionalForcing<VS, FlowAxis>(
+            std::forward<ForcingFactory>(make_forcing_scheme),
+            features::poiseuilleBodyForce<PK>(nu, rho_0, channel_amplitude, max_u)
+        );
     }
 
 } // namespace sim::forcing
