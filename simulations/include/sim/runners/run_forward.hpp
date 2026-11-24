@@ -8,9 +8,9 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 
-#include <sim/physics.hpp>
-#include <sim/steady_state_run_settings.hpp>
-#include <sim/lattice_instance_params.hpp>
+#include <sim/setup/run_settings.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/concepts.hpp>
 #include <sim/runners/run_monophase_forward_instance.hpp>
 
@@ -19,13 +19,13 @@ namespace sim::runners {
 
     template <lbm::velocity::VelocitySet VS, cases::MonophaseInstanceObject<VS> WithInstance>
     void forwardSteadyState(
-        const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
-        const LatticeRunParams& run_params,
+        const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
+        const setup::LatticeRunParams& run_params,
         WithInstance&& with_instance,
         const std::filesystem::path& path
     ) {
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
-        const LatticeInstanceParams params{run_params, nu};
+        const setup::LatticeInstanceParams params{run_params, nu};
         std::forward<WithInstance>(with_instance)(
             physics, settings, params,
             [&path] (auto& solver, auto& run_policy) {

@@ -6,12 +6,12 @@
 #include <lbm/postprocess/errors/error_series.hpp>
 #include <lbm/postprocess/errors/convergence_report.hpp>
 
-#include <sim/physics.hpp>
-#include <sim/steady_state_run_settings.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/run_settings.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
-#include <sim/validation/refinements_factory.hpp>
-#include <sim/validation/refinement_policies_factory.hpp>
-#include <sim/validation/sweep.hpp>
+#include <sim/validation/factories/refinements_factory.hpp>
+#include <sim/validation/factories/refinement_policies_factory.hpp>
+#include <sim/validation/runners/sweep.hpp>
 #include <sim/io/convergence_kind_header.hpp>
 
 
@@ -23,7 +23,7 @@ namespace sim::validation {
         typename StepFnFactory
     >
     lbm::postprocess::ErrorSeries<Traits::n_ref> runMonophaseConvergenceTest(
-        const Physics<VS::D>& physics, const SteadyStateRunSettings& settings,
+        const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
         lbm::Iteration max_it_base, StepFnFactory&& step_factory
     ) {
         constexpr std::size_t n_ref = Traits::n_ref;

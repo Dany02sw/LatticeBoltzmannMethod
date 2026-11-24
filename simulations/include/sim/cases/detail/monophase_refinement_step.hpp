@@ -7,14 +7,14 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
 
-#include <sim/steady_state_run_settings.hpp>
-#include <sim/physics.hpp>
-#include <sim/lattice_instance_params.hpp>
+#include <sim/setup/run_settings.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/axis_side.hpp>
 #include <sim/domain/utils/hypercube_factory.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
-#include <sim/validation/run_monophase_validated_instance.hpp>
+#include <sim/validation/runners/run_monophase_validated_instance.hpp>
 #include <sim/utils/pow.hpp>
 #include <sim/cases/concepts.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
@@ -32,7 +32,7 @@ namespace sim::cases::detail {
     class MonophaseRefinementStep {
         public:
             explicit MonophaseRefinementStep(
-                Physics<VS::D> physics, SteadyStateRunSettings settings,
+                setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
                 NuP nu_policy, MaxItP max_it_policy
             ) noexcept :
                 physics_{std::move(physics)}, settings_{std::move(settings)},
@@ -43,7 +43,7 @@ namespace sim::cases::detail {
             [[nodiscard]] lbm::postprocess::Errors operator()(
                 Traits::RefType ref, WI with_instance, ExactSolutionFactory&& make_u_ex_fn
             ) {
-                const LatticeInstanceParams params = detail::resolveInstanceParams<Traits>(ref, nu_policy_, max_it_policy_);
+                const setup::LatticeInstanceParams params = detail::resolveInstanceParams<Traits>(ref, nu_policy_, max_it_policy_);
                 return with_instance(
                     physics_, settings_, params,
                     [&] (auto& solver, auto& run_policy) {
@@ -55,12 +55,12 @@ namespace sim::cases::detail {
                 );
             }
 
-            [[nodiscard]] constexpr const Physics<VS::D>& physics() const noexcept { return physics_; }
+            [[nodiscard]] constexpr const setup::Physics<VS::D>& physics() const noexcept { return physics_; }
 
 
         private:
-            Physics<VS::D> physics_;
-            SteadyStateRunSettings settings_;
+            setup::Physics<VS::D> physics_;
+            setup::SteadyStateRunSettings settings_;
             NuP nu_policy_;
             MaxItP max_it_policy_;
 

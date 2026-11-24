@@ -8,13 +8,14 @@
 #include <lbm/grid/layout/cartesian_layout.hpp>
 #include <lbm/postprocess/errors/error_series.hpp>
 
-#include <sim/physics.hpp>
-#include <sim/steady_state_run_settings.hpp>
+#include <sim/setup/run_settings.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/duct.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
-#include <sim/validation/run_monophase_convergence_test.hpp>
-#include <sim/validation/convergence_kind.hpp>
-#include <sim/validation/refinements_descriptors.hpp>
+#include <sim/validation/runners/run_monophase_convergence_test.hpp>
+#include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/validation/descriptors/refinements_descriptors.hpp>
 #include <sim/runners/run_forward.hpp>
 
 
@@ -23,11 +24,10 @@ namespace sim::app {
     namespace detail {
     
         template <lbm::velocity::VelocitySet VS>
-        [[nodiscard]] constexpr Physics<VS::D> ductPhysics() noexcept {
-            return Physics<VS::D>{
+        [[nodiscard]] constexpr setup::Physics<VS::D> ductPhysics() noexcept {
+            return setup::Physics<VS::D>{
                 .Re    = lbm::Real(6.4),
-                .rho_0 = lbm::Real(1),
-                .u_0   = lbm::Field<VS::D>{}
+                .rho_0 = lbm::Real(1)
             };
         }
     
@@ -39,8 +39,8 @@ namespace sim::app {
         constexpr std::size_t FlowAxis = 0;
         constexpr std::size_t CoshAxis = 1;
         constexpr std::size_t NTerms = 50;
-        constexpr Physics<VS::D> physics = detail::ductPhysics<VS>();
-        constexpr SteadyStateRunSettings settings{
+        constexpr setup::Physics<VS::D> physics = detail::ductPhysics<VS>();
+        constexpr setup::SteadyStateRunSettings settings{
             .tol = lbm::Real(1e-9),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4)
@@ -80,13 +80,13 @@ namespace sim::app {
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t FlowAxis = 0;
         constexpr std::size_t NTerms = 50;
-        constexpr Physics<VS::D> physics = detail::ductPhysics<VS>();
-        constexpr SteadyStateRunSettings settings{
+        constexpr setup::Physics<VS::D> physics = detail::ductPhysics<VS>();
+        constexpr setup::SteadyStateRunSettings settings{
             .tol = lbm::Real(1e-13),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4)
         };
-        constexpr LatticeRunParams run_params{
+        constexpr setup::LatticeRunParams run_params{
             .n = lbm::Coord(64), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6)
         };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();

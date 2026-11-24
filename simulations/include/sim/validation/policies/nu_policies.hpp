@@ -3,7 +3,7 @@
 #include <lbm/types.hpp>
 #include <lbm/utils/compute_viscosity_from_reynolds.hpp>
 
-#include <sim/validation/convergence_kind.hpp>
+#include <sim/validation/descriptors/convergence_kind.hpp>
 
 
 namespace sim::validation {

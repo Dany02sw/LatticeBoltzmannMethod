@@ -3,7 +3,7 @@
 #include <lbm/types.hpp>
 
 
-namespace sim {
+namespace sim::setup {
 
     struct SteadyStateRunSettings {
         lbm::Real      tol;
@@ -11,4 +11,10 @@ namespace sim {
         lbm::Iteration log_every;
     };
 
-} // namespace sim
+
+    struct UnsteadyRunSettings {
+        lbm::Iteration save_every;
+        lbm::Iteration log_every;
+    };
+
+} // namespace sim::setup

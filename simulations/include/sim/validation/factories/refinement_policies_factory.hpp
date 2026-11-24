@@ -5,12 +5,12 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 
-#include <sim/physics.hpp>
+#include <sim/setup/physics.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
-#include <sim/validation/convergence_kind.hpp>
-#include <sim/validation/nu_policies.hpp>
-#include <sim/validation/max_it_policies.hpp>
-#include <sim/validation/x_ref_policies.hpp>
+#include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/validation/policies/nu_policies.hpp>
+#include <sim/validation/policies/max_it_policies.hpp>
+#include <sim/validation/policies/x_ref_policies.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 
 
@@ -50,9 +50,9 @@ namespace sim::validation {
 
     template <ConvergenceTraits Traits, lbm::velocity::VelocitySet VS>
     [[nodiscard]] constexpr auto makeRefinementPolicies(
-        const Physics<VS::D>& physics,
-        lbm::Iteration        max_it_base,
-        lbm::Real             reference_length = lbm::Real(1)
+        const setup::Physics<VS::D>& physics,
+        lbm::Iteration               max_it_base,
+        lbm::Real                    reference_length = lbm::Real(1)
     ) noexcept {
         return RefinementPolicies{
             .nu     = detail::makeNuPolicy<Traits>(physics.Re),

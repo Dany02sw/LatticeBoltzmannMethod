@@ -2,7 +2,7 @@
 
 #include <string_view>
 #include <stdexcept>
-#include <sim/validation/convergence_kind.hpp>
+#include <sim/validation/descriptors/convergence_kind.hpp>
 
 namespace sim::io {
 

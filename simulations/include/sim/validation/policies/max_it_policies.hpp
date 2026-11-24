@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <lbm/types.hpp>
 #include <sim/utils/pow.hpp>
-#include <sim/validation/convergence_kind.hpp>
+#include <sim/validation/descriptors/convergence_kind.hpp>
 
 namespace sim::validation {
 

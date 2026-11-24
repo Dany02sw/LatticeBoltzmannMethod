@@ -2,7 +2,7 @@
 
 #include <lbm/types.hpp>
 
-namespace sim {
+namespace sim::setup {
 
     struct LatticeRunParams {
         lbm::Coord     n;
@@ -15,4 +15,4 @@ namespace sim {
         lbm::Real nu;
     };
 
-} // namespace sim
+} // namespace sim::setup
