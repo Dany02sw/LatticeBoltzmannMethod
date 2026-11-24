@@ -12,7 +12,7 @@
 #include <lbm/bcs/concepts.hpp>
 
 
-namespace sim {
+namespace sim::runners {
 
     template <
         lbm::velocity::VelocitySet                     VS,
@@ -30,4 +30,4 @@ namespace sim {
         lbm::solver::logElapsedTime(lbm::solver::runTimed(monophase_solver, exec));
     }
 
-} // namespace sim
+} // namespace sim::runners

@@ -1,8 +1,12 @@
 add_library(sim_core INTERFACE)
 target_include_directories(sim_core INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_subdirectory(plane_poiseuille_2d)
-add_subdirectory(plane_poiseuille_3d)
-add_subdirectory(couette_2d)
-add_subdirectory(lid_cavity_2d)
-add_subdirectory(duct)
+lbm_add_simulation(plane_poiseuille_2d poiseuille/plane/main_2d.cpp)
+lbm_add_simulation(plane_poiseuille_3d poiseuille/plane/main_3d.cpp)
+
+lbm_add_simulation(couette_2d    couette/main_2d.cpp)
+
+lbm_add_simulation(lid_cavity_2d lid_cavity/main_2d.cpp)
+lbm_add_simulation(lid_cavity_3d lid_cavity/main_3d.cpp)
+
+lbm_add_simulation(duct          duct/main.cpp)

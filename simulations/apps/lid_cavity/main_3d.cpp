@@ -1,0 +1,11 @@
+// Lid Cavity 3D flow
+
+#include <lbm/velocity/sets/sets_3d.hpp>
+
+#include <sim/app/lid_cavity_runs.hpp>
+
+int main() {
+    using VS = lbm::velocity::D3Q27;
+    sim::app::runLidCavityForward<VS>();
+    return 0;
+}

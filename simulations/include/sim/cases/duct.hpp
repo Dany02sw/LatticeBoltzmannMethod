@@ -61,7 +61,7 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t FlowAxis,
-        std::size_t ForceDomainAxis,
+        std::size_t CoshAxis,
         std::size_t NTerms,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
@@ -81,7 +81,7 @@ namespace sim::cases {
                     ref, WithDuctInstance<VS, L, FlowAxis, NTerms>{},
                     [this] (const LatticeInstanceParams& p) {
                         const lbm::Real half_n = detail::halfLength(p.n);
-                        return exact::DuctExactSolution<FlowAxis, ForceDomainAxis, NTerms>{half_n, half_n, p.u};
+                        return exact::DuctExactSolution<FlowAxis, CoshAxis, NTerms>{half_n, half_n, p.u};
                     }
                 );
             }
@@ -96,7 +96,7 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t FlowAxis,
-        std::size_t ForceDomainAxis,
+        std::size_t CoshAxis,
         std::size_t NTerms,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
@@ -106,7 +106,7 @@ namespace sim::cases {
         Physics<VS::D> physics, SteadyStateRunSettings settings,
         NuP nu_policy, MaxItP max_it_policy
     ) noexcept {
-        return DuctRefinementStep<VS, L, FlowAxis, ForceDomainAxis, NTerms, Traits, NuP, MaxItP>{
+        return DuctRefinementStep<VS, L, FlowAxis, CoshAxis, NTerms, Traits, NuP, MaxItP>{
             std::move(physics), std::move(settings),
             std::move(nu_policy), std::move(max_it_policy)
         };
@@ -117,7 +117,7 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t FlowAxis,
-        std::size_t ForceDomainAxis,
+        std::size_t CoshAxis,
         std::size_t NTerms,
         validation::RefinementsTraitsProvider Traits
     >
@@ -130,7 +130,7 @@ namespace sim::cases {
             Physics<VS::D> physics, SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return makeDuctRefinementStep<VS, L, FlowAxis, ForceDomainAxis, NTerms, Traits>(
+            return makeDuctRefinementStep<VS, L, FlowAxis, CoshAxis, NTerms, Traits>(
                 std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)
             );
         }

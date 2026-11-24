@@ -1,1 +1,0 @@
-lbm_add_simulation(couette_2d)

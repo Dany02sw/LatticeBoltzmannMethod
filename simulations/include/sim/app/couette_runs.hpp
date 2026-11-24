@@ -12,7 +12,7 @@
 #include <sim/steady_state_run_settings.hpp>
 #include <sim/lattice_instance_params.hpp>
 #include <sim/cases/couette.hpp>
-#include <sim/app/run_forward.hpp>
+#include <sim/runners/run_forward.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/run_monophase_convergence_test.hpp>
 #include <sim/validation/convergence_kind.hpp>
@@ -88,7 +88,7 @@ namespace sim::app {
         constexpr LatticeRunParams run_params{ .n = lbm::Coord(128), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e6) };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "couette.vti";
-        forwardSteadyState<VS>(
+        runners::forwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithCouetteInstance<VS, L, WallAxisIdx>{},
             path.string()

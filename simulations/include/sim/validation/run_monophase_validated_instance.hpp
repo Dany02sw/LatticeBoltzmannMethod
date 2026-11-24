@@ -15,7 +15,7 @@
 #include <lbm/postprocess/errors/errors.hpp>
 
 #include <sim/validation/compute_velocity_errors.hpp>
-#include <sim/run_monophase_instance.hpp>
+#include <sim/runners/run_monophase_instance.hpp>
 
 
 namespace sim::validation {
@@ -35,7 +35,7 @@ namespace sim::validation {
         UEx&& u_ex_fn, lbm::Real error_weight,
         ExecStrategy&& exec
     ) {
-        runMonophaseInstance(monophase_solver, std::forward<ExecStrategy>(exec));
+        runners::runMonophaseInstance(monophase_solver, std::forward<ExecStrategy>(exec));
         return computeVelocityErrors(monophase_solver.domain(), std::forward<UEx>(u_ex_fn), error_weight);
     }
 

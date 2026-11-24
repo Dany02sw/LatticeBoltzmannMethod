@@ -15,10 +15,10 @@
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/postprocess/io/macro_state_vtk_writer.hpp>
 
-#include <sim/run_monophase_instance.hpp>
+#include <sim/runners/run_monophase_instance.hpp>
 
 
-namespace sim {
+namespace sim::runners {
 
     template <
         lbm::velocity::VelocitySet                     VS,
@@ -38,4 +38,4 @@ namespace sim {
         lbm::postprocess::writeMacroStateVtk(vtk_path, monophase_solver.domain(), dx);
     }
 
-} // namespace sim
+} // namespace sim::runners

@@ -15,7 +15,7 @@
 #include <sim/validation/run_monophase_convergence_test.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/refinements_descriptors.hpp>
-#include <sim/app/run_forward.hpp>
+#include <sim/runners/run_forward.hpp>
 
 
 namespace sim::app {
@@ -89,7 +89,7 @@ namespace sim::app {
         };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "plane_poiseuille.vti";
-        forwardSteadyState<VS>(
+        runners::forwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{},
             path.string()

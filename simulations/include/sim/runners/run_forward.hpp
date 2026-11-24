@@ -8,14 +8,14 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 
-#include <sim/run_monophase_forward_instance.hpp>
 #include <sim/physics.hpp>
 #include <sim/steady_state_run_settings.hpp>
 #include <sim/lattice_instance_params.hpp>
 #include <sim/cases/concepts.hpp>
+#include <sim/runners/run_monophase_forward_instance.hpp>
 
 
-namespace sim::app {
+namespace sim::runners {
 
     template <lbm::velocity::VelocitySet VS, cases::MonophaseInstanceObject<VS> WithInstance>
     void forwardSteadyState(
@@ -34,4 +34,4 @@ namespace sim::app {
         );
     }
 
-} // namespace sim::app
+} // namespace sim::runners

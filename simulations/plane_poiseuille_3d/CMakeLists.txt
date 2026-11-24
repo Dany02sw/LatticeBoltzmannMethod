@@ -1,1 +1,0 @@
-lbm_add_simulation(plane_poiseuille_3d)

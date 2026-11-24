@@ -10,6 +10,6 @@ function(lbm_add_google_benchmark target_name src_rel)
     toolbox_add_google_benchmark(${target_name} benchmark ${src_rel} lbm_core)
 endfunction()
 
-function(lbm_add_simulation target_name)
-    toolbox_add_simulation(${target_name} lbm_core sim_core ${ARGN})
+function(lbm_add_simulation target_name src_rel)
+    toolbox_add_app(${target_name} ${src_rel} lbm_core sim_core ${ARGN})
 endfunction()

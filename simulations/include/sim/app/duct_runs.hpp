@@ -15,7 +15,7 @@
 #include <sim/validation/run_monophase_convergence_test.hpp>
 #include <sim/validation/convergence_kind.hpp>
 #include <sim/validation/refinements_descriptors.hpp>
-#include <sim/app/run_forward.hpp>
+#include <sim/runners/run_forward.hpp>
 
 
 namespace sim::app {
@@ -37,7 +37,7 @@ namespace sim::app {
     auto runDuctConvergenceTest() {  
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t FlowAxis = 0;
-        constexpr std::size_t ForceDomainAxis = 1;
+        constexpr std::size_t CoshAxis = 1;
         constexpr std::size_t NTerms = 50;
         constexpr Physics<VS::D> physics = detail::ductPhysics<VS>();
         constexpr SteadyStateRunSettings settings{
@@ -48,7 +48,7 @@ namespace sim::app {
         constexpr lbm::Iteration max_it_base = lbm::Iteration(1e6);
         return validation::runMonophaseConvergenceTest<VS, Traits>(
             physics, settings, max_it_base,
-            cases::DuctRefinementStepFactory<VS, L, FlowAxis, ForceDomainAxis, NTerms, Traits>{}
+            cases::DuctRefinementStepFactory<VS, L, FlowAxis, CoshAxis, NTerms, Traits>{}
         );
     }
 
@@ -91,7 +91,7 @@ namespace sim::app {
         };
         const std::filesystem::path dir = std::filesystem::path(src_loc.file_name()).parent_path();
         const std::filesystem::path path = (dir.empty() ? std::filesystem::path(".") : dir) / "duct.vti";
-        forwardSteadyState<VS>(
+        runners::forwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithDuctInstance<VS, L, FlowAxis, NTerms>{},
             path.string()
