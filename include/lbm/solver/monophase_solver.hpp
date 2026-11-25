@@ -3,6 +3,7 @@
 #include <tbx/io/print.hpp>
 
 #include <lbm/types.hpp>
+#include <lbm/parallel/lbm_omp.hpp>
 
 #include <lbm/velocity/concepts.hpp>
 
@@ -52,25 +53,34 @@ namespace lbm::solver {
                     std::move(forcing_scheme),
                     domain_.populations(),
                     domain_.macroState()
-                } {
+                },
+                parallel_run_{domain_.computationalVolume() > kParallelizeThreshold} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                 }
 
 
             void advance(Iteration n_steps) noexcept {
-                for (Iteration it = 1; it <= n_steps; ++it)
+                LBM_OMP(omp parallel if(parallel_run_))
+                {
+                    for (Iteration it = 1; it <= n_steps; ++it)
                     step();
+                }
             }
             
 
             template <convergence::CheckableCriterion C>
             void solve(C& convergence_handler, Iteration max_it) noexcept {
-                for(Iteration it = 1; it <= max_it; ++it) {
-                    step();
-                    if(convergence_handler.checkConvergence(it)) {
-                        tbx::io::print("Converged reached at iteration: ", it);
-                        break;
+                bool converged = false;
+                LBM_OMP(omp parallel if(parallel_run_))
+                {
+                    for(Iteration it = 1; it <= max_it && !converged; ++it) {
+                        step();
+                        LBM_OMP(omp single)
+                        if(convergence_handler.checkConvergence(it)) {
+                            tbx::io::print("Converged reached at iteration: ", it);
+                            converged = true;
+                        }
                     }
                 }
             }
@@ -80,24 +90,37 @@ namespace lbm::solver {
 
 
         private:
+            inline static constexpr BufferSize kParallelizeThreshold = BufferSize(120000);
             domain::Domain<VS, L, DynBCs>& domain_;
             detail::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
+            const bool parallel_run_;
 
             void step() noexcept {
+                LBM_OMP(omp single)
                 domain_.macroState().swapVelocityBuffers();
+
                 collisionStep();
+
+                LBM_OMP(omp single)
                 domain_.populations().swapBuffers();
+
                 streamingStep();
-                domain_.applyDynamicBcs();
-                domain_.populations().swapBuffers();
+
+                LBM_OMP(omp single)
+                { 
+                    domain_.applyDynamicBcs();
+                    domain_.populations().swapBuffers();
+                }
             }
 
             void collisionStep() noexcept {
+                LBM_OMP(omp for schedule(static))
                 for(Index idx : domain_.topology().fluid_nodes)
                     collision_step_.collide(idx);
             }
 
             void streamingStep() noexcept {
+                LBM_OMP(omp for schedule(static))
                 for (const grid::StreamingLink& link : domain_.topology().streaming_links)
                     domain_.populations().f_new(link.target.idx, link.target.q) = domain_.populations().f(link.source.idx, link.source.q); 
             }

@@ -6,6 +6,6 @@
 
 int main() {
     using VS = lbm::velocity::D3Q27;
-    sim::app::runLidCavityForward<VS>();
+    sim::app::runLidCavityForward<VS>(sim::app::LidCavityCase::Re10);
     return 0;
 }

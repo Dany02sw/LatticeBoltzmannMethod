@@ -9,8 +9,7 @@
 #include <sim/setup/physics.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/lid_cavity.hpp>
-#include <sim/runners/run_forward.hpp>
-#include <sim/io/results_path.hpp>
+#include <sim/runners/run_forward_steady_state.hpp>
 
 
 namespace sim::app {
@@ -46,11 +45,10 @@ namespace sim::app {
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t WallAxisIdx = 1;
-        const std::filesystem::path path = io::resultsPath("lid_cavity", run_params.n, physics.Re, "vti");
-        runners::forwardSteadyState<VS>(
+        runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithLidCavityInstance<VS, L, WallAxisIdx>{},
-            path.string()
+            "lid_cavity"
         );
     }
 

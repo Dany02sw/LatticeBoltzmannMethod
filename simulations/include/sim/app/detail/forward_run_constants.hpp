@@ -1,0 +1,26 @@
+#pragma once
+
+#include <lbm/types.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/run_settings.hpp>
+#include <sim/setup/lattice_instance_params.hpp>
+#include <sim/app/detail/default_run_setups.hpp>
+
+namespace sim::app::detail {
+
+    template <lbm::Dim D>
+    inline constexpr setup::Physics<D> forward_run_physics{ .Re = lbm::Real(10) };
+
+    inline constexpr setup::SteadyStateRunSettings forward_run_settings = defaultSteadyStateRunSettings(lbm::Real(1e-13));
+
+    template <lbm::Dim D>
+    [[nodiscard]] constexpr setup::LatticeRunParams forwardRunParams() noexcept {
+        if constexpr (D == 2)
+            return defaultForwardRunParams<D>(lbm::Coord(128));
+        else if constexpr (D == 3)
+            return defaultForwardRunParams<D>(lbm::Coord(64));
+        else
+            static_assert(D == 2 || D == 3, "forwardRunParams: unsupported dimension");
+    }
+
+} // namespace sim::app::detail

@@ -9,7 +9,7 @@
 
 namespace lbm::velocity{
 
-    using D3Q15 [[deprecated("Use D3Q19 or D3Q27 instead")]] = detail::SetDescriptor<
+    using D3Q15 = detail::SetDescriptor<
         3,
         detail::concatenate(
             detail::cartesian_block,

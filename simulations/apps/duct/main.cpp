@@ -5,7 +5,7 @@
 
 int main () {
     using VS = lbm::velocity::D3Q19;
-    sim::app::runDuctMain<VS>();
+    sim::app::runDuctTests<VS>();
     sim::app::runDuctForward<VS>();
     return 0;
 }

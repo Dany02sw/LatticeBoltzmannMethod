@@ -11,12 +11,11 @@
 #include <sim/cases/duct.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/runners/run_monophase_convergence_test.hpp>
-#include <sim/validation/descriptors/convergence_kind.hpp>
-#include <sim/validation/descriptors/refinements_descriptors.hpp>
-#include <sim/runners/run_forward.hpp>
+#include <sim/runners/run_forward_steady_state.hpp>
 #include <sim/runners/run_convergence_tests_main.hpp>
-#include <sim/io/results_path.hpp>
 #include <sim/app/detail/conv_test_constants.hpp>
+#include <sim/app/detail/forward_run_constants.hpp>
+#include <sim/app/detail/conv_test_traits.hpp>
 
 
 namespace sim::app {
@@ -39,49 +38,27 @@ namespace sim::app {
 
 
     template <lbm::velocity::VelocitySet VS>
-    auto runDuctGridConvergenceTest() {
-        using GridTestTraits = sim::validation::TestTraits<
-            sim::validation::ConvergenceKind::GridRefinement,
-            sim::validation::RefinementsRange<1, 5>,
-            sim::validation::RefinementsTraits<lbm::Coord(2), lbm::Coord(2), lbm::Real(1e-2)>
-        >;
-        return runDuctConvergenceTest<VS, GridTestTraits>();
-    }
-
-    template <lbm::velocity::VelocitySet VS>
-    auto runDuctMachConvergenceTest() {
-        using MachTestTraits = sim::validation::TestTraits<
-            sim::validation::ConvergenceKind::MachNumber,
-            sim::validation::RefinementsRange<3, 6>,
-            sim::validation::RefinementsTraits<lbm::Real(1e-2), lbm::Real(0.5), lbm::Coord(32)>
-        >;
-        return runDuctConvergenceTest<VS, MachTestTraits>();
-    }
-
-    template <lbm::velocity::VelocitySet VS>
     auto runDuctTests() {
         return runners::runConvergenceTestsMain(
-            []{ return runDuctGridConvergenceTest<VS>(); },
-            []{ return runDuctMachConvergenceTest<VS>(); }
+            []{ return runDuctConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(2)>>(); },
+            []{ return runDuctConvergenceTest<VS, detail::MachTestTraits>(); }
         );
     }
-
 
 
     template <lbm::velocity::VelocitySet VS>
     void runDuctForward(
         setup::Physics<VS::D>         physics    = detail::conv_test_physics<VS::D>,
         setup::SteadyStateRunSettings settings   = detail::forward_run_settings,
-        setup::LatticeRunParams       run_params = detail::forward_run_params<VS::D>
+        setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D>()
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t FlowAxis = 0;
         constexpr std::size_t NTerms   = 50;
-        const std::filesystem::path path = io::vtiResultsPath<VS::D>("duct", run_params.n, physics.Re);
-        runners::forwardSteadyState<VS>(
+        runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithDuctInstance<VS, L, FlowAxis, NTerms>{},
-            path.string()
+            "duct"
         );
     } 
 
