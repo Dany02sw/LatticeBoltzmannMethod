@@ -1,7 +1,7 @@
 CPMAddPackage(
     NAME Toolbox
     GIT_REPOSITORY https://github.com/Dany02sw/Toolbox.git
-    GIT_TAG v0.3.6
+    GIT_TAG v0.3.7
     OPTIONS
         "TOOLBOX_BUILD_CPP ON"
 )

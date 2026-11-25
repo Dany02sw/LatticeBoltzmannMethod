@@ -5,7 +5,7 @@
 
 int main () {
     using VS = lbm::velocity::D2Q9;
-    sim::app::runCouetteMain<VS>();
+    sim::app::runCouetteTests<VS>();
     sim::app::runCouetteForward<VS>();
     return 0;
 }

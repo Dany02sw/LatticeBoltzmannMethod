@@ -3,11 +3,11 @@ project_structure.md
 zzz-*
 zzz-*/
 other_tests.md
-.lbm-root
 
 # output
 *.vti
 *.pvd
+results/
 
 # Prerequisites
 *.d

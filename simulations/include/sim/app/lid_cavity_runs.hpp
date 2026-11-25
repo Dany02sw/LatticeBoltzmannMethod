@@ -21,7 +21,7 @@ namespace sim::app {
         lbm::Real  tol;
     };
 
-    enum class LidCavityCase{ Re10, Re100, Re400, Re1000, Re4000, Re10000 };
+    enum class LidCavityCase{ Re10, Re100, Re400, Re1000, Re4000, Re10000, Count };
 
     inline constexpr std::array<LidCavitySetup, 6> lid_cavity_setups{{
         { .Re = 10,    .n = 128,  .tol = 1e-8 },
@@ -31,7 +31,7 @@ namespace sim::app {
         { .Re = 4000,  .n = 512,  .tol = 1e-6 },
         { .Re = 10000, .n = 1024, .tol = 1e-5 }
     }};
-
+    static_assert(lid_cavity_setups.size() == static_cast<std::size_t>(LidCavityCase::Count));
 
     [[nodiscard]] constexpr const LidCavitySetup& lidCavitySetup(LidCavityCase c) noexcept {
         return lid_cavity_setups[std::size_t(c)];
@@ -61,8 +61,15 @@ namespace sim::app {
         runLidCavityForward<VS>(
             setup::Physics<VS::D>{ .Re = lid_cavity_setup.Re },
             setup::SteadyStateRunSettings{ .tol = lid_cavity_setup.tol, .check_every = lbm::Iteration(1e3), .log_every = lbm::Iteration(1e3) },
-            setup::LatticeRunParams{ .n = lid_cavity_setup.n, .u = 1e-1, .max_it = lbm::Iteration(1e6) }
+            setup::LatticeRunParams{ .n = lid_cavity_setup.n, .u = 1e-1, .max_it = lbm::Iteration(2e5) }
         );
+    }
+
+
+    template <lbm::velocity::VelocitySet VS>
+    void runLidCavitySuite() {
+        for (std::size_t i = 0; i < lid_cavity_setups.size(); ++i)
+            runLidCavityForward<VS>(static_cast<LidCavityCase>(i));
     }
 
 } // namespace sim::app
