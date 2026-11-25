@@ -38,7 +38,7 @@ namespace sim::app {
     template <lbm::velocity::VelocitySet VS>
     auto runCouetteTests() {
         return runners::runConvergenceTestsMain(
-            []{ return runCouetteConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(2)>>(); },
+            []{ return runCouetteConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(4)>>(); },
             []{ return runCouetteConvergenceTest<VS, detail::MachTestTraits>(); }
         );
     }
