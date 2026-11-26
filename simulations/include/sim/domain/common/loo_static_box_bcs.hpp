@@ -27,7 +27,8 @@ namespace sim::domain::common {
     ) noexcept {
         return std::tuple_cat(
             std::tuple{axis::makeSideFixedWallEntry<opposite(MovingSide), VS, L>(masks, MovingFixedAxis)},
-            axis::makeNonAxisPair<VS, L, MovingFixedAxis, Axis, CommonPolicy>(masks)...
+            axis::makeNonAxisPair<VS, L, MovingFixedAxis, Axis, CommonPolicy, axis::CornerMode::Open>(masks)...,
+            std::tuple{axis::makeWallAxisComplementEntry<VS, L, CommonPolicy>(masks, MovingFixedAxis)}
         );
     }
 

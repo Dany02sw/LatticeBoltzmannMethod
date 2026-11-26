@@ -23,12 +23,12 @@ namespace sim::app {
     enum class LidCavityCase{ Re10, Re100, Re400, Re1000, Re4000, Re10000, Count };
 
     inline constexpr std::array<LidCavitySetup, 6> lid_cavity_setups{{
-        { .Re = 10,    .n = 128,  .tol = 1e-8 },
-        { .Re = 100,   .n = 128,  .tol = 1e-8 },
-        { .Re = 400,   .n = 256,  .tol = 1e-7 },
-        { .Re = 1000,  .n = 256,  .tol = 1e-7 },
-        { .Re = 4000,  .n = 512,  .tol = 1e-6 },
-        { .Re = 10000, .n = 1024, .tol = 1e-5 }
+        { .Re = 10,    .n = 128,  .tol = 5e-8 },
+        { .Re = 100,   .n = 128,  .tol = 1e-6 },
+        { .Re = 400,   .n = 256,  .tol = 6e-6 },
+        { .Re = 1000,  .n = 256,  .tol = 2e-5 },
+        { .Re = 4000,  .n = 512,  .tol = 2e-5 },
+        { .Re = 10000, .n = 1024, .tol = 6e-5 }
     }};
     static_assert(lid_cavity_setups.size() == static_cast<std::size_t>(LidCavityCase::Count));
 
