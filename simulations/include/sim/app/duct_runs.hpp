@@ -15,35 +15,36 @@
 #include <sim/runners/run_convergence_tests_main.hpp>
 #include <sim/app/detail/conv_test_constants.hpp>
 #include <sim/app/detail/forward_run_constants.hpp>
-#include <sim/app/detail/conv_test_traits.hpp>
+#include <sim/app/detail/run_convergence_tests_generic.hpp>
 
 
 namespace sim::app {
 
-    template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
-    auto runDuctConvergenceTest(
-        setup::Physics<VS::D> physics          = detail::conv_test_physics<VS::D>,
-        setup::SteadyStateRunSettings settings = detail::conv_test_rates_settings,
-        lbm::Iteration max_it_base             = detail::conv_test_max_it_base
-    ) {  
-        using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t FlowAxis = 0;
-        constexpr std::size_t CoshAxis = 1;
-        constexpr std::size_t NTerms   = 50;
-        return validation::runMonophaseConvergenceTest<VS, Traits>(
-            physics, settings, max_it_base,
-            cases::DuctRefinementStepFactory<VS, L, FlowAxis, CoshAxis, NTerms, Traits>{}
-        );
-    }
+    struct DuctConvergenceTest{
+        template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
+        auto run(
+            setup::Physics<VS::D> physics          = detail::conv_test_physics<VS::D>,
+            setup::SteadyStateRunSettings settings = detail::conv_test_rates_settings,
+            lbm::Iteration max_it_base             = detail::conv_test_max_it_base
+        ) {  
+            using L = lbm::grid::CartesianLayout<VS::D>;
+            constexpr std::size_t FlowAxis = 0;
+            constexpr std::size_t CoshAxis = 1;
+            constexpr std::size_t NTerms   = 50;
+            return validation::runMonophaseConvergenceTest<VS, Traits>(
+                physics, settings, max_it_base,
+                cases::DuctRefinementStepFactory<VS, L, FlowAxis, CoshAxis, NTerms, Traits>{}
+            );
+        }
+    };
 
+    
 
     template <lbm::velocity::VelocitySet VS>
     auto runDuctTests() {
-        return runners::runConvergenceTestsMain(
-            []{ return runDuctConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(2)>>(); },
-            []{ return runDuctConvergenceTest<VS, detail::MachTestTraits>(); }
-        );
+        return detail::runConvergenceTestsGeneric<VS, DuctConvergenceTest>();
     }
+
 
 
     template <lbm::velocity::VelocitySet VS>

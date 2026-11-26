@@ -15,32 +15,31 @@
 #include <sim/runners/run_convergence_tests_main.hpp>
 #include <sim/app/detail/conv_test_constants.hpp>
 #include <sim/app/detail/forward_run_constants.hpp>
-#include <sim/app/detail/conv_test_traits.hpp>
+#include <sim/app/detail/run_convergence_tests_generic.hpp>
 
 
 namespace sim::app {
 
-    template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
-    auto runPlanePoiseuilleConvergenceTest(
-        setup::Physics<VS::D> physics          = detail::conv_test_physics<VS::D>,
-        setup::SteadyStateRunSettings settings = detail::conv_test_rates_settings,
-        lbm::Iteration max_it_base             = detail::conv_test_max_it_base
-    ) {  
-        using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxisIdx = 1;
-        return validation::runMonophaseConvergenceTest<VS, Traits>(
-            physics, settings, max_it_base,
-            cases::PlanePoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
-        );
-    }
+    struct PlanePoiseuilleConvergenceTest{
+        template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
+        auto run(
+            setup::Physics<VS::D> physics          = detail::conv_test_physics<VS::D>,
+            setup::SteadyStateRunSettings settings = detail::conv_test_rates_settings,
+            lbm::Iteration max_it_base             = detail::conv_test_max_it_base
+        ) {  
+            using L = lbm::grid::CartesianLayout<VS::D>;
+            constexpr std::size_t WallAxisIdx = 1;
+            return validation::runMonophaseConvergenceTest<VS, Traits>(
+                physics, settings, max_it_base,
+                cases::PlanePoiseuilleRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
+            );
+        }
+    };
 
 
     template <lbm::velocity::VelocitySet VS>
     auto runPlanePoiseuilleTests() {
-        return runners::runConvergenceTestsMain(
-            []{ return runPlanePoiseuilleConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(2)>>(); },
-            []{ return runPlanePoiseuilleConvergenceTest<VS, detail::MachTestTraits>(); }
-        );
+        return detail::runConvergenceTestsGeneric<VS, PlanePoiseuilleConvergenceTest>();
     }
 
 

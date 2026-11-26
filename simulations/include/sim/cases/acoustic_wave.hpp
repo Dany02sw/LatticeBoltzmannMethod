@@ -1,0 +1,138 @@
+#pragma once
+
+#include <cstddef>
+#include <utility>
+#include <cmath>
+
+#include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/postprocess/errors/errors.hpp>
+#include <lbm/forcing/schemes/no_forcing.hpp>
+#include <lbm/moments/initial_macro_state.hpp>
+#include <lbm/solver/factories/bgk_srt_monophase_solver_factory.hpp>
+
+#include <sim/setup/run_settings.hpp>
+#include <sim/setup/physics.hpp>
+#include <sim/setup/lattice_instance_params.hpp>
+#include <sim/domain/axis/acoustic_wave.hpp>
+#include <sim/exact/acoustic_wave.hpp>
+#include <sim/features/acoustic_wave.hpp>
+#include <sim/validation/concepts.hpp>
+#include <sim/validation/lattice_domain_parameters.hpp>
+#include <sim/cases/detail/resolve_instance_params.hpp>
+#include <sim/cases/detail/monophase_refinement_step.hpp>
+#include <sim/cases/detail/finish_unsteady_run.hpp>
+
+
+namespace sim::cases {
+
+    namespace detail {
+    
+        template <lbm::velocity::VelocitySet VS, std::size_t WaveAxis>
+        [[nodiscard]] auto makeAcousticWaveInitialMacroState(
+            const features::AcousticWaveParams& wp
+        ) noexcept {
+            return lbm::moments::makeConstantVelocityInitialMacroState<VS>(
+                [=] (const lbm::Coords<VS::D>& coords) {
+                    return wp.rho_bar + wp.delta_rho * std::sin(wp.k * coords[WaveAxis]);
+                },
+                lbm::Field<VS::D>{}
+            );
+        }
+    
+    } // namespace detail
+
+    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WaveAxis>
+    struct WithAcousticWaveInstance {
+        template <typename F>
+        auto operator()(
+            const setup::LatticeInstanceParams& params, const features::AcousticWaveParams& wp,
+            F&& continuation
+        ) const {
+            const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
+            auto dom = domain::axis::makeAcousticWaveDomain<VS, L>(sizes);
+            const auto ic = detail::makeAcousticWaveInitialMacroState<VS>(wp);
+            auto forcing = lbm::forcing::NoForcing<VS>{};
+            auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
+            return detail::finishUnsteadyRun(dom, bgk_srt_solver, params, std::forward<F>(continuation));
+        }
+    };
+
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WaveAxis,
+        validation::RefinementsTraitsProvider Traits,
+        validation::RefinementMapping<lbm::Real> NuP,
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+    >
+    class AcousticWaveRefinementStep {
+        public:
+            explicit AcousticWaveRefinementStep(
+                setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
+                NuP nu_policy, MaxItP max_it_policy
+            ) noexcept :
+                step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)}, wp_{std::move(wp)} {}
+
+
+            [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
+                return step_(
+                    ref, WithAcousticWaveInstance<VS, L, WaveAxis>{},
+                    [this] (const setup::LatticeInstanceParams& p) {
+                        return exact::AcousticWaveExactSolution<VS::D, WaveAxis>{p.nu, std::sqrt(VS::CS2), wp_};
+                    }
+                );
+            }
+
+
+        private:
+            detail::MonophaseRefinementStep<VS, Traits, NuP, MaxItP> step_;
+            features::AcousticWaveParams wp_;
+
+    };
+
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WaveAxis,
+        validation::RefinementsTraitsProvider Traits,
+        validation::RefinementMapping<lbm::Real> NuP,
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+    >
+    [[nodiscard]] constexpr auto makeAcousticWaveRefinementStep(
+        setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
+        NuP nu_policy, MaxItP max_it_policy
+    ) noexcept {
+        return AcousticWaveRefinementStep<VS, L, WaveAxis, Traits, NuP, MaxItP>{
+            std::move(physics), std::move(settings), std::move(wp),
+            std::move(nu_policy), std::move(max_it_policy)
+        };
+    }
+
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L,
+        std::size_t WaveAxis,
+        validation::RefinementsTraitsProvider Traits
+    >
+    struct AcousticWaveRefinementStepFactory {
+        template <
+            validation::RefinementMapping<lbm::Real> NuP,
+            validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+        >
+        [[nodiscard]] constexpr auto operator()(
+            setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
+            NuP nu_policy, MaxItP max_it_policy
+        ) noexcept {
+            return makeAcousticWaveRefinementStep<VS, L, WaveAxis, Traits>(
+                std::move(physics), std::move(settings), std::move(wp),
+                std::move(nu_policy), std::move(max_it_policy)
+            );
+        }
+    };
+
+} // namespace sim::cases

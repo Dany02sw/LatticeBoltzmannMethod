@@ -15,32 +15,30 @@
 #include <sim/validation/runners/run_monophase_convergence_test.hpp>
 #include <sim/app/detail/conv_test_constants.hpp>
 #include <sim/app/detail/forward_run_constants.hpp>
-#include <sim/app/detail/conv_test_traits.hpp>
-
+#include <sim/app/detail/run_convergence_tests_generic.hpp>
 
 namespace sim::app {
-    
-    template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
-    auto runCouetteConvergenceTest(
-        setup::Physics<VS::D>         physics     = detail::conv_test_physics<VS::D>,
-        setup::SteadyStateRunSettings settings    = detail::conv_test_exact_settings,
-        lbm::Iteration                max_it_base = detail::conv_test_max_it_base
-    ) {  
-        using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxisIdx = 1;
-        return validation::runMonophaseConvergenceTest<VS, Traits>(
-            physics, settings, max_it_base,
-            cases::CouetteRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
-        );
-    }
+
+    struct CouetteConvergenceTest{
+        template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
+        auto run(
+            setup::Physics<VS::D>         physics     = detail::conv_test_physics<VS::D>,
+            setup::SteadyStateRunSettings settings    = detail::conv_test_exact_settings,
+            lbm::Iteration                max_it_base = detail::conv_test_max_it_base
+        ) {  
+            using L = lbm::grid::CartesianLayout<VS::D>;
+            constexpr std::size_t WallAxisIdx = 1;
+            return validation::runMonophaseConvergenceTest<VS, Traits>(
+                physics, settings, max_it_base,
+                cases::CouetteRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
+            );
+        }
+    };
 
     
     template <lbm::velocity::VelocitySet VS>
     auto runCouetteTests() {
-        return runners::runConvergenceTestsMain(
-            []{ return runCouetteConvergenceTest<VS, detail::GridTestTraits<lbm::Coord(4)>>(); },
-            []{ return runCouetteConvergenceTest<VS, detail::MachTestTraits>(); }
-        );
+        return detail::runConvergenceTestsGeneric<VS, CouetteConvergenceTest, lbm::Coord(4)>();
     }
 
 

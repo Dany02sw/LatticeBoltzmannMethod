@@ -1,0 +1,58 @@
+#pragma once
+
+#include <cstddef>
+#include <cassert>
+#include <cmath>
+
+#include <lbm/types.hpp>
+#include <sim/features/acoustic_wave.hpp>
+#include <sim/utils/pow.hpp>
+
+namespace sim::exact {
+
+    struct AcousticWaveExactPrecompute {
+        lbm::Real exp_term;
+        lbm::Real kx;
+        lbm::Real omega_t;
+    };
+
+
+    template <lbm::Dim D, std::size_t WaveAxis>
+    class AcousticWaveExactSolution {
+        public:
+            explicit AcousticWaveExactSolution(
+                lbm::Real nu, lbm::Real cs, features::AcousticWaveParams wave_params
+            ) noexcept :
+                wave_params_{wave_params},
+                omega_{cs * wave_params_.k},
+                damping_rate_{lbm::Real(0.5) * features::acousticDampingCoefficient<D>(nu) * utils::pow<2>(wave_params_.k)},
+                velocity_prefactor_{-wave_params_.delta_rho * cs / wave_params_.rho_bar} {}
+
+            [[nodiscard]] AcousticWaveExactPrecompute precompute(const lbm::Coords<D>& coords, lbm::Iteration it) const noexcept {
+                return {
+                    .exp_term = std::exp(-damping_rate_* it),
+                    .kx       = wave_params_.k * coords[WaveAxis],
+                    .omega_t  = omega_ * it
+                };
+            }
+
+            [[nodiscard]] lbm::Real rho(AcousticWaveExactPrecompute p) const noexcept {
+                return wave_params_.rho_bar + wave_params_.delta_rho * p.exp_term * std::sin(p.kx) * std::cos(p.omega_t);
+            }
+
+            [[nodiscard]] lbm::Field<D> u(AcousticWaveExactPrecompute p) const noexcept {
+                lbm::Field<D> u{};
+                u[WaveAxis] = velocity_prefactor_ * p.exp_term * std::cos(p.kx) * std::sin(p.omega_t);
+                return u;
+            }
+
+
+        private:
+            features::AcousticWaveParams wave_params_;
+            lbm::Real omega_;
+            lbm::Real damping_rate_;
+            lbm::Real velocity_prefactor_;
+
+    };
+
+} // namespace sim::exact

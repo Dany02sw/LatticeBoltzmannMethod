@@ -19,7 +19,8 @@ namespace sim::app::detail {
             c.template run<VS, Traits>();
         };
 
-    template <lbm::velocity::VelocitySet VS, typename Case, lbm::Coord N0>
+
+    template <lbm::velocity::VelocitySet VS, typename Case, lbm::Coord N0 = lbm::Coord(2)>
         requires
             ConvergenceTestCase<Case, VS, GridTestTraits<N0>> &&
             ConvergenceTestCase<Case, VS, MachTestTraits>
