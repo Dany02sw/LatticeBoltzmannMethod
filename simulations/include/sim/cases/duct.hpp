@@ -20,7 +20,6 @@
 #include <sim/exact/duct.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
-#include <sim/utils/pow.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>

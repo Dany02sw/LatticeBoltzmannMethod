@@ -5,9 +5,8 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/topology_context.hpp>
 #include <lbm/grid/distr_indices.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction.hpp>
-#include <lbm/linalg/operators/elementwise/mod.hpp>
+#include <tbx/linalg/operators/elementwise/sum.hpp>
+#include <tbx/linalg/operators/elementwise/mod.hpp>
 #include <lbm/bcs/target_kind.hpp>
 
 namespace lbm::bcs {
@@ -37,8 +36,8 @@ namespace lbm::bcs {
                 const Coords<VS::D>& coords,
                 const Coords<VS::D>& sizes
             ) noexcept {
-                using linalg::operator+;
-                using linalg::operator%;
+                using tbx::linalg::operator+;
+                using tbx::linalg::operator%;
                 return (coords + sizes) % sizes;
             }
             

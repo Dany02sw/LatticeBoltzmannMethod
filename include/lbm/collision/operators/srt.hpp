@@ -8,10 +8,8 @@
 #include <lbm/collision/operators/detail/forcing_helpers.hpp>
 #include <lbm/collision/operators/detail/collision_step_helpers.hpp>
 #include <lbm/forcing/concepts.hpp>
-#include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
 #include <lbm/equilibrium/concepts.hpp>
-#include <lbm/linalg/operators/inner.hpp>
 #include <lbm/moments/macro_state.hpp>
 
 

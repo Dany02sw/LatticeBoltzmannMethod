@@ -7,11 +7,11 @@
 #include <utility>
 #include <vector>
 
+#include <tbx/io/output/field_view.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/fields/macro_state_buffer.hpp>
-
-#include <tbx/io/output/field_view.hpp>
 
 
 namespace lbm::postprocess {

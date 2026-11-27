@@ -1,8 +1,8 @@
 #pragma once
 
 #include <limits>
-#include <lbm/types.hpp>
 #include <tbx/io/print.hpp>
+#include <lbm/types.hpp>
 
 
 namespace lbm::postprocess {

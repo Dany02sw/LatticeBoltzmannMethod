@@ -1,7 +1,8 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/grid/fields/fields.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
+#include <lbm/grid/fields/macro_state_buffer.hpp>
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/equilibrium/compute_distribution.hpp>
 #include <lbm/equilibrium/evaluate_aux.hpp>

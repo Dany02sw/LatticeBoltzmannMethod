@@ -1,7 +1,8 @@
 #pragma once
 
+#include <tbx/linalg/operators/inner.hpp>
+
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/inner.hpp>
 #include <lbm/equilibrium/concepts.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
@@ -21,7 +22,7 @@ namespace lbm::equilibrium {
         PopIndex q, const EqPolicy& eq_policy
     ) noexcept {
         using HC = velocity::HermiteConstants<VS>;
-        const Real cu_over_cs2 = linalg::inner(VS::c[q], u) * HC::one_over_cs2;                    
+        const Real cu_over_cs2 = tbx::linalg::inner(VS::c[q], u) * HC::one_over_cs2;                    
         const Real f_eq        = eq_policy.compute(rho, aux, cu_over_cs2, q);
         return {
             .cu_over_cs2 = cu_over_cs2,

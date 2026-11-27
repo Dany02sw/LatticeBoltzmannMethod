@@ -3,17 +3,18 @@
 #include <stdexcept>
 #include <array>
 
+#include <tbx/linalg/operators/elementwise/sum.hpp>
+#include <tbx/linalg/operators/elementwise/subtraction.hpp>
+
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction.hpp>
 #include <lbm/velocity/detail/require.hpp>
 #include <lbm/velocity/detail/generator_kind.hpp>
 
 
 namespace lbm::velocity::detail {
 
-    using linalg::operator+;
-    using linalg::operator-;
+    using tbx::linalg::operator+;
+    using tbx::linalg::operator-;
 
 
     template <LatticeSize N>

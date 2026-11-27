@@ -2,10 +2,11 @@
 
 #include <stdexcept>
 
+#include <tbx/linalg/operators/reduction.hpp>
+#include <tbx/linalg/operators/binary/sum_op.hpp>
+#include <tbx/linalg/operators/norm/norm_l2_squared.hpp>
+
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/reduction.hpp>
-#include <lbm/linalg/operators/binary/sum_op.hpp>
-#include <lbm/linalg/operators/norm/norm_l2_squared.hpp>
 #include <lbm/velocity/detail/require.hpp>
 #include <lbm/velocity/detail/lattice_weights.hpp>
 
@@ -22,14 +23,14 @@ namespace lbm::velocity::detail {
     consteval void checkWeightsSum(const WeightsSet<Q>& weights) {
         constexpr Real tol = Real(1e-12);
         constexpr Real one = Real(1);
-        const     Real sum = linalg::reduction<linalg::SumOp>(weights);
+        const     Real sum = tbx::linalg::reduction<tbx::linalg::SumOp>(weights);
         require<std::domain_error>((one - tol < sum) && (sum < one + tol), "Input weights must sum to 1!");
     }
 
 
     template <Dim D>
     [[nodiscard]] consteval Real selectWeight(const Direction<D>& direction, const LatticeWeights& weights) {
-        const DimIndex direction_norm_squared = linalg::normL2Squared(direction);
+        const DimIndex direction_norm_squared = tbx::linalg::normL2Squared(direction);
         switch (direction_norm_squared) {
             case DimIndex(0): return weights.rest;
             case DimIndex(1): return weights.cartesian;

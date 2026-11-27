@@ -3,6 +3,7 @@
 #include <optional>
 
 #include <lbm/types.hpp>
+#include <lbm/velocity/concepts.hpp>
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/streaming_link.hpp>
@@ -12,16 +13,14 @@
 #include <lbm/grid/detail/is_in_bounds.hpp>
 #include <lbm/grid/detail/compute_raw_target_coords.hpp>
 
-#include <lbm/velocity/concepts.hpp>
-
 
 namespace lbm::grid::detail {
 
     template <velocity::VelocitySet VS, Layout<VS::D> L, BoundaryResolver<VS, L> BR>
     [[nodiscard]] GridBuffer<StreamingLink> computeStreamingLinks(
         const L& layout,
-        const std::vector<Index>& fluid_nodes,
-        const std::vector<bool>& is_solid,
+        const GridBuffer<Index>& fluid_nodes,
+        const GridBuffer<bool>& is_solid,
         const BR& boundary_resolver
     ) {
         const Coords<VS::D>& sizes = layout.sizes();

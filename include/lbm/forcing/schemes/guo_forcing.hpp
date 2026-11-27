@@ -5,12 +5,13 @@
 #include <span>
 #include <utility>
 
+#include <tbx/linalg/operators/elementwise/sum_in_place.hpp>
+#include <tbx/linalg/operators/elementwise/subtraction.hpp>
+#include <tbx/linalg/operators/elementwise/subtraction_in_place.hpp>
+#include <tbx/linalg/operators/elementwise/product.hpp>
+#include <tbx/linalg/operators/inner.hpp>
+
 #include <lbm/types.hpp>
-#include <lbm/linalg/operators/elementwise/sum_in_place.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction_in_place.hpp>
-#include <lbm/linalg/operators/elementwise/product.hpp>
-#include <lbm/linalg/operators/inner.hpp>
 #include <lbm/forcing/concepts.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -30,7 +31,7 @@ namespace lbm::forcing {
     } // namespace detail
 
 
-    using linalg::operator*;
+    using tbx::linalg::operator*;
     
     template <velocity::VelocitySet VS, detail::ForceField<VS> F>
     class GuoForcing {
@@ -50,7 +51,7 @@ namespace lbm::forcing {
                 Real one_over_rho,
                 const Field<VS::D>& f_idx
             ) noexcept {
-                using linalg::operator+=;
+                using tbx::linalg::operator+=;
                 const Real one_over_2rho = Real(0.5) * one_over_rho;
                 u += one_over_2rho * f_idx;
             }
@@ -60,11 +61,11 @@ namespace lbm::forcing {
                 const Field<VS::D>& u, Real cu_over_cs2,
                 PopIndex q, const Field<VS::D>& f_idx
             ) noexcept {
-                using linalg::operator-=;
+                using tbx::linalg::operator-=;
                 const Real one_plus_cu_inv_cs2 = Real(1) + cu_over_cs2;
                 Field<VS::D> c_scaled_minus_u = one_plus_cu_inv_cs2 * VS::c[q];
                 c_scaled_minus_u -= u;
-                const Real source_term = w_over_cs2_[q] * linalg::inner(
+                const Real source_term = w_over_cs2_[q] * tbx::linalg::inner(
                     c_scaled_minus_u,
                     f_idx
                 );
@@ -77,7 +78,7 @@ namespace lbm::forcing {
                 const Field<VS::D>& u, const Field<VS::D>& f_idx
             ) noexcept {
                 constexpr Real minus_w0_over_cs2 = - w_over_cs2_[0];
-                return minus_w0_over_cs2 * linalg::inner(u, f_idx);
+                return minus_w0_over_cs2 * tbx::linalg::inner(u, f_idx);
             }
 
         private:

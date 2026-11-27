@@ -2,7 +2,7 @@
 
 #include <cstddef>
 #include <lbm/types.hpp>
-#include <sim/utils/pow.hpp>
+#include <tbx/math/pow.hpp>
 #include <sim/validation/descriptors/convergence_kind.hpp>
 
 namespace sim::validation {
@@ -11,7 +11,7 @@ namespace sim::validation {
     [[nodiscard]] constexpr lbm::Iteration powerLawMaxIt(
         lbm::Iteration max_it_base, RefType ref, RefType base 
     ) noexcept {
-        return lbm::Iteration(max_it_base * utils::pow<Exponent>(ref / base));
+        return lbm::Iteration(max_it_base * tbx::math::pow<Exponent>(ref / base));
     }
     
 

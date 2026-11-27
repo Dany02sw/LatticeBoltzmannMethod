@@ -2,10 +2,12 @@
 
 #include <utility>
 
+#include <tbx/linalg/operators/elementwise/sum.hpp>
+#include <tbx/linalg/operators/elementwise/product.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/grid/layout/cartesian_layout.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
-#include <lbm/linalg/operators/elementwise/product.hpp>
+
 
 namespace lbm::grid {
 
@@ -41,8 +43,8 @@ namespace lbm::grid {
                 const Coords<D> block_coords = blocks_layout_.idxToCoords(block_idx);
                 const Coords<D> local_coords = local_layout_.idxToCoords(local_idx);
 
-                using linalg::operator+;
-                using linalg::operator*;
+                using tbx::linalg::operator+;
+                using tbx::linalg::operator*;
                 return block_coords * local_layout_.sizes() + local_coords;
             }
             
@@ -60,7 +62,7 @@ namespace lbm::grid {
                 const CartesianLayout<D>& blocks_layout,
                 const CartesianLayout<D>& local_layout
             ) noexcept {
-                using linalg::operator*;
+                using tbx::linalg::operator*;
                 return blocks_layout.sizes() * local_layout.sizes();
             }
 

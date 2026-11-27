@@ -6,7 +6,7 @@
 #include <array>
 
 #include <lbm/types.hpp>
-#include <sim/utils/pow.hpp>
+#include <tbx/math/pow.hpp>
 
 
 namespace sim::features {
@@ -42,7 +42,7 @@ namespace sim::features {
             const lbm::Real sign   = (n_idx % 2 == 0) ? lbm::Real(1) : lbm::Real(-1);
             const lbm::Real real_n = lbm::Real(n);
 
-            const lbm::Real coeff    = sign * utils::pow<3>(lbm::Real(1) / real_n);
+            const lbm::Real coeff    = sign * tbx::math::pow<3>(lbm::Real(1) / real_n);
             const lbm::Real freq     = real_n * pi_inv_2b;
             const lbm::Real two_freq = lbm::Real(2) * freq;
             const lbm::Real c_freq   = c * freq;
@@ -101,7 +101,7 @@ namespace sim::features {
     [[nodiscard]] lbm::Real ductBodyForce(
         lbm::Real nu, lbm::Real rho_0, lbm::Real b, lbm::Real c, lbm::Real max_u
     ) noexcept {
-        constexpr lbm::Real pi3 = utils::pow<3>(std::numbers::pi_v<lbm::Real>);
+        constexpr lbm::Real pi3 = tbx::math::pow<3>(std::numbers::pi_v<lbm::Real>);
         return pi3 * nu * rho_0 * ductExactPrefactor<NTerms>(b, c, max_u) / (lbm::Real(16) * b * b);
     }
 

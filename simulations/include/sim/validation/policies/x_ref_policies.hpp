@@ -2,7 +2,7 @@
 
 #include <cstddef>
 #include <lbm/types.hpp>
-#include <sim/utils/pow.hpp>
+#include <tbx/math/pow.hpp>
 #include <sim/validation/descriptors/convergence_kind.hpp>
 
 
@@ -10,7 +10,7 @@ namespace sim::validation {
 
     template <std::ptrdiff_t Exponent, typename RefType>
     [[nodiscard]] constexpr lbm::Real powerLawXRef(RefType ref, lbm::Real physical_value) noexcept {
-        return utils::pow<Exponent>(lbm::Real(physical_value / ref));
+        return tbx::math::pow<Exponent>(lbm::Real(physical_value / ref));
     }
 
     template <std::ptrdiff_t Exponent>

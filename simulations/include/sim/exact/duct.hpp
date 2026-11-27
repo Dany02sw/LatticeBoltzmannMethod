@@ -6,7 +6,6 @@
 #include <lbm/types.hpp>
 
 #include <sim/features/duct.hpp>
-#include <sim/utils/pow.hpp>
 #include <sim/utils/axes_checks.hpp>
 
 namespace sim::exact {

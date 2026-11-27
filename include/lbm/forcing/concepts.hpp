@@ -6,6 +6,7 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/forcing/traits.hpp>
 
+
 namespace lbm::forcing {
     
     template <typename F, typename VS>

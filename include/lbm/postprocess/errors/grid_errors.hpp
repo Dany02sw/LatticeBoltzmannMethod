@@ -10,21 +10,19 @@
 
 namespace lbm::postprocess {
 
-    template <NormKind NK, Dim D>
+    template <NormKind NK, typename V>
         requires detail::NormTraitsObj<NK>
     [[nodiscard]] Real gridError(
-        const GridBuffer<Field<D>>& lhs,
-        const GridBuffer<Field<D>>& rhs,
+        const GridBuffer<V>& lhs, const GridBuffer<V>& rhs,
         Real cell_measure = Real(1)
     ) noexcept {
         return NormTraits<NK>::finalize(grid::gridReduction<NormTraits<NK>>(lhs, rhs), cell_measure);
     }
 
 
-    template <Dim D>
+    template <typename V>
     [[nodiscard]] Errors gridErrors(
-        const GridBuffer<Field<D>>& lhs,
-        const GridBuffer<Field<D>>& rhs,
+        const GridBuffer<V>& lhs, const GridBuffer<V>& rhs,
         Real cell_measure = Real(1)
     ) noexcept {
         return {

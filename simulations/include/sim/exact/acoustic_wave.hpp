@@ -4,9 +4,9 @@
 #include <cassert>
 #include <cmath>
 
+#include <tbx/math/pow.hpp>
 #include <lbm/types.hpp>
 #include <sim/features/acoustic_wave.hpp>
-#include <sim/utils/pow.hpp>
 
 namespace sim::exact {
 
@@ -25,7 +25,7 @@ namespace sim::exact {
             ) noexcept :
                 wave_params_{wave_params},
                 omega_{cs * wave_params_.k},
-                damping_rate_{lbm::Real(0.5) * features::acousticDampingCoefficient<D>(nu) * utils::pow<2>(wave_params_.k)},
+                damping_rate_{lbm::Real(0.5) * features::acousticDampingCoefficient<D>(nu) * tbx::math::pow<2>(wave_params_.k)},
                 velocity_prefactor_{-wave_params_.delta_rho * cs / wave_params_.rho_bar} {}
 
             [[nodiscard]] AcousticWaveExactPrecompute precompute(const lbm::Coords<D>& coords, lbm::Iteration it) const noexcept {

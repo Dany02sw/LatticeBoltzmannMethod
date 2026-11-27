@@ -119,20 +119,26 @@ namespace sim::cases {
         std::size_t WaveAxis,
         validation::RefinementsTraitsProvider Traits
     >
-    struct AcousticWaveRefinementStepFactory {
-        template <
-            validation::RefinementMapping<lbm::Real> NuP,
-            validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
-        >
-        [[nodiscard]] constexpr auto operator()(
-            setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
-            NuP nu_policy, MaxItP max_it_policy
-        ) noexcept {
-            return makeAcousticWaveRefinementStep<VS, L, WaveAxis, Traits>(
-                std::move(physics), std::move(settings), std::move(wp),
-                std::move(nu_policy), std::move(max_it_policy)
-            );
-        }
+    class AcousticWaveRefinementStepFactory{
+        public:
+            explicit AcousticWaveRefinementStepFactory(features::AcousticWaveParams wp) noexcept : wp_{std::move(wp)} {}
+            
+            template <
+                validation::RefinementMapping<lbm::Real> NuP,
+                validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+            >
+            [[nodiscard]] constexpr auto operator()(
+                setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings,
+                NuP nu_policy, MaxItP max_it_policy
+            ) noexcept {
+                return makeAcousticWaveRefinementStep<VS, L, WaveAxis, Traits>(
+                    std::move(physics), std::move(settings), wp_,
+                    std::move(nu_policy), std::move(max_it_policy)
+                );
+            }
+
+        private:
+            features::AcousticWaveParams wp_;
     };
 
 } // namespace sim::cases

@@ -2,11 +2,12 @@
 
 #include <array>
 
+#include <tbx/linalg/operators/elementwise/subtraction.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/detail/generators.hpp>
 #include <lbm/velocity/detail/generators_traits.hpp>
 #include <lbm/velocity/detail/generator_kind.hpp>
-#include <lbm/linalg/operators/elementwise/subtraction.hpp>
 
 namespace lbm::velocity::detail {
 
@@ -26,7 +27,7 @@ namespace lbm::velocity::detail {
         const std::array<PopIndex, N>& generators_q
     ) {
         checkUniqueGenerators(generators);
-        using linalg::operator-;
+        using tbx::linalg::operator-;
         DirectionSet<D, lattice_size<N>> result;
         result[0] = Generators::getRest<D>();
         for (PopIndex n = 0; n < N; ++n) {

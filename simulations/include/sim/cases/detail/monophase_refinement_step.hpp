@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include <tbx/math/pow.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
@@ -15,7 +17,6 @@
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/runners/run_monophase_validated_instance.hpp>
-#include <sim/utils/pow.hpp>
 #include <sim/cases/concepts.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
@@ -47,7 +48,7 @@ namespace sim::cases::detail {
                 return with_instance(
                     physics_, settings_, params,
                     [&] (auto& solver, auto& run_policy) {
-                        const lbm::Real cell_measure = utils::pow<VS::D>(lbm::Real(1) / params.n);
+                        const lbm::Real cell_measure = tbx::math::pow<VS::D>(lbm::Real(1) / params.n);
                         return validation::runMonophaseValidatedInstance(
                             solver, std::forward<ExactSolutionFactory>(make_u_ex_fn)(params), cell_measure, run_policy
                         );

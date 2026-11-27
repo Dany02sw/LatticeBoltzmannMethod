@@ -11,6 +11,7 @@
 #include <lbm/forcing/traits.hpp>
 #include <lbm/utils/compute_omega_from_viscosity.hpp>
 
+
 namespace lbm::collision {
 
     enum class MagicNumber {

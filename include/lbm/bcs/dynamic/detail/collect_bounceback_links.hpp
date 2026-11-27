@@ -2,10 +2,11 @@
 
 #include <utility>
 
+#include <tbx/linalg/operators/elementwise/product.hpp>
+#include <tbx/linalg/operators/elementwise/sum.hpp>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/linalg/operators/elementwise/product.hpp>
-#include <lbm/linalg/operators/elementwise/sum.hpp>
 
 #include <lbm/grid/concepts.hpp>
 #include <lbm/grid/distr_indices.hpp>
@@ -28,8 +29,8 @@ namespace lbm::bcs::detail {
         grid::forEachCoord(
             layout.sizes(),
             [&](const Coords<VS::D>& coords) {
-                using linalg::operator*;
-                using linalg::operator+;
+                using tbx::linalg::operator*;
+                using tbx::linalg::operator+;
                 const Index node_idx = layout.nodeIndex(coords);
                 for (PopIndex q = 0; q < VS::Q; ++q) {
                     const Coords<VS::D> raw_target = grid::detail::computeRawTargetCoords<VS>(coords, q);

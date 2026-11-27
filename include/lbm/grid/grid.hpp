@@ -4,7 +4,8 @@
 
 #include <lbm/types.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/grid/fields/fields.hpp>
+#include <lbm/grid/fields/populations_buffer.hpp>
+#include <lbm/grid/fields/macro_state_buffer.hpp>
 #include <lbm/velocity/concepts.hpp>
 
 
