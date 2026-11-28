@@ -1,6 +1,7 @@
 #pragma once
 
 #include <utility>
+#include <stdexcept>
 
 #include <lbm/types.hpp>
 #include <lbm/solver/concepts.hpp>
@@ -10,11 +11,6 @@
 
 
 namespace lbm::solver {
-
-    [[nodiscard]] constexpr auto makeFixedIterationRunPolicy(Iteration n_step) noexcept {
-        return [n_step] (AdvancableSolver auto& solver) noexcept -> void { solver.advance(n_step); };
-    }
-
 
     template <convergence::CheckableCriterion Crit>
     class SteadyStateExecutionPolicy {
@@ -46,6 +42,41 @@ namespace lbm::solver {
             convergence::makeDefaultConvergenceCriterion(dom, tol, check_every, log_every),
             max_it
         );
+    }
+
+
+    
+    [[nodiscard]] constexpr auto makeFixedIterationRunPolicy(Iteration n_step) noexcept {
+        return [n_step] (AdvancableSolver auto& solver) noexcept -> void { solver.advance(n_step); };
+    }
+
+
+
+    class ChunkAdvancePolicy {
+        public:
+            explicit ChunkAdvancePolicy(Iteration max_it, Iteration chunk_size) :
+                chunk_size_{chunk_size}, n_chunks_{nChunksInit(max_it, chunk_size)}, remainder_{max_it % chunk_size} {}
+
+            [[nodiscard]] Iteration nChunks()  const noexcept { return n_chunks_;  }
+            [[nodiscard]] Iteration reminder() const noexcept { return remainder_; }
+
+            void advanceChunk(AdvancableSolver auto& solver)     const noexcept { solver.advance(chunk_size_); }
+            void advanceRemainder(AdvancableSolver auto& solver) const noexcept { solver.advance(remainder_);  }
+
+        private:
+            Iteration chunk_size_;
+            Iteration n_chunks_;
+            Iteration remainder_;
+
+            [[nodiscard]] static Iteration nChunksInit(Iteration max_it, Iteration chunk_size) {
+                if (chunk_size == 0)
+                    throw std::invalid_argument("Chunk size must be > 0");
+                return max_it / chunk_size;
+            }
+    };
+
+    [[nodiscard]] constexpr auto makeChunkAdvancePolicy(Iteration max_it, Iteration chunk_size) {
+        return ChunkAdvancePolicy{max_it, chunk_size};
     }
 
 } // namespace lbm::solver

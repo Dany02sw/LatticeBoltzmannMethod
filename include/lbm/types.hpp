@@ -10,7 +10,6 @@ namespace lbm {
     using BufferSize = std::ptrdiff_t; // alias for a dimension of the general buffer(it can be used also for the total grid size if it is big)
     using GridVolume = std::ptrdiff_t; // alias for a dimension of the spatial grid(it can be used either for one cartesian size or for the whole grid size)
     using Coord      = std::ptrdiff_t; // alias for indexing of single coordinates x, y, z
-    using TimeIndex  = std::ptrdiff_t; // alias for indexing time iterations inside the solver
     using Iteration  = std::ptrdiff_t; // alias for iterations inside the solver
     using DimIndex   = int;
 
