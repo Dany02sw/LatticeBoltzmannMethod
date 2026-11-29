@@ -96,7 +96,7 @@ namespace sim::cases {
 
 
         private:
-            detail::MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::UnsteadyRunSettings> step_;
+            detail::UnsteadyMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
             features::AcousticWaveParams wp_;
 
     };

@@ -57,7 +57,7 @@ namespace lbm::solver {
                     initializeMacroState(initial_macro_state);
                     tbx::io::print(
                         "Computational Volume: ", domain_.computationalVolume(),
-                        ", OpenMP ", parallel_run_ ? "enabled" : "disabled", "."
+                        ", OpenMP: ", parallel_run_ ? "enabled" : "disabled", "."
                     );
                 }
 

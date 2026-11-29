@@ -10,6 +10,7 @@
 #include <lbm/postprocess/errors/errors.hpp>
 
 #include <sim/setup/physics.hpp>
+#include <sim/setup/run_settings.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/axis_side.hpp>
 #include <sim/domain/utils/hypercube_factory.hpp>
@@ -66,5 +67,12 @@ namespace sim::cases::detail {
             MaxItP max_it_policy_;
 
     };
+
+
+    template <typename VS, typename Traits, typename NuP, typename MaxItP>
+    using SteadyStateMonophaseRefStep = MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::SteadyStateRunSettings>;
+
+    template <typename VS, typename Traits, typename NuP, typename MaxItP>
+    using UnsteadyMonophaseRefStep = MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::UnsteadyRunSettings>;
 
 } // namespace sim::cases::detail

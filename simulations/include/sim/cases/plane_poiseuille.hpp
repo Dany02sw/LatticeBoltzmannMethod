@@ -78,7 +78,7 @@ namespace sim::cases {
 
 
         private:
-            detail::MonophaseRefinementStep<VS, Traits, NuP, MaxItP> step_;
+            detail::SteadyStateMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
             static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
 
     };
