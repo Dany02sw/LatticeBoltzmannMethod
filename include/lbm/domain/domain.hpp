@@ -72,7 +72,8 @@ namespace lbm::domain {
 
             [[nodiscard]] const grid::GridTopology& topology() const noexcept { return topology_; }
 
-            [[nodiscard]] BufferSize computationalVolume() const noexcept { return layout().gridVolume() * VS::Q; }
+            [[nodiscard]] BufferSize nFluidNodes()         const noexcept { return topology().fluid_nodes.size(); }
+            [[nodiscard]] BufferSize computationalVolume() const noexcept { return nFluidNodes() * VS::Q;         }
 
 
         private:

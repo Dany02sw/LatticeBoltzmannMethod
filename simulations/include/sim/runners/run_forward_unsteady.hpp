@@ -10,6 +10,7 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/postprocess/io/macro_state_pvd_writer.hpp>
 #include <lbm/solver/run_policies_factories.hpp>
+#include <lbm/solver/run_timed.hpp>
 
 #include <sim/setup/run_settings.hpp>
 #include <sim/setup/physics.hpp>
@@ -20,6 +21,33 @@
 
 
 namespace sim::runners {
+
+    namespace detail {
+
+        template <typename Solver, typename PvdWriter, typename MacroState>
+        class AdvanceAccumulateWrite {
+            public:
+                explicit AdvanceAccumulateWrite(Solver& solver, PvdWriter& pvd_writer, const MacroState& macro) noexcept :
+                    solver_{solver}, pvd_writer_{pvd_writer}, macro_{macro} {}
+
+                void operator()(auto&& advance_policy, lbm::Iteration time) noexcept {
+                    const lbm::solver::TimedRun timed = lbm::solver::runTimed(solver_, std::forward<decltype(advance_policy)>(advance_policy));
+                    total_ += timed;
+                    pvd_writer_.writeFrame(time, macro_);
+                }
+
+                [[nodiscard]] const lbm::solver::TimedRun& total() const noexcept { return total_; }
+
+            private:
+                Solver& solver_;
+                PvdWriter& pvd_writer_;
+                const MacroState& macro_;
+                lbm::solver::TimedRun total_{ .elapsed = lbm::Real(0), .n_steps = lbm::Iteration(0) };
+                
+        };
+    
+    } // namespace detail
+
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
@@ -41,15 +69,20 @@ namespace sim::runners {
                     dir, case_tag, solver.domain().layout()
                 };
                 const auto run_policy = lbm::solver::makeChunkAdvancePolicy(params.max_it, settings.save_every);
-                const auto& macro_state = solver.domain().macroState();
+                detail::AdvanceAccumulateWrite adv_acc_write{solver, pvd_writer, solver.domain().macroState()};
                 for(lbm::Iteration chunk = 1; chunk <= run_policy.nChunks(); ++chunk) {
-                    run_policy.advanceChunk(solver);
-                    pvd_writer.writeFrame(chunk * settings.save_every, macro_state);
+                    adv_acc_write(
+                        [&] (auto& s) noexcept -> lbm::Iteration { return run_policy.advanceChunk(s); },
+                        chunk * settings.save_every
+                    );
                 }
-                if (run_policy.reminder() > 0) {
-                    run_policy.advanceRemainder(solver);
-                    pvd_writer.writeFrame(params.max_it, macro_state);
+                if (run_policy.remainder() > 0) {
+                    adv_acc_write(
+                        [&] (auto& s) noexcept -> lbm::Iteration { return run_policy.advanceRemainder(s); },
+                        params.max_it
+                    );
                 }
+                lbm::solver::logElapsedTime(adv_acc_write.total(), solver.domain().nFluidNodes());
             } 
         );
     }

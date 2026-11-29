@@ -14,7 +14,7 @@
 #include <lbm/bcs/concepts.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
 
-#include <sim/validation/compute_velocity_errors.hpp>
+#include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/runners/run_monophase_instance.hpp>
 
 

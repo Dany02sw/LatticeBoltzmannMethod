@@ -21,12 +21,13 @@ namespace sim::exact {
     class AcousticWaveExactSolution {
         public:
             explicit AcousticWaveExactSolution(
-                lbm::Real nu, lbm::Real cs, features::AcousticWaveParams wave_params
+                lbm::Real nu, lbm::Real cs, lbm::Real rho_0, features::AcousticWaveParams wave_params
             ) noexcept :
+                rho_0_{rho_0},
                 wave_params_{wave_params},
                 omega_{cs * wave_params_.k},
                 damping_rate_{lbm::Real(0.5) * features::acousticDampingCoefficient<D>(nu) * tbx::math::pow<2>(wave_params_.k)},
-                velocity_prefactor_{-wave_params_.delta_rho * cs / wave_params_.rho_bar} {}
+                velocity_prefactor_{-wave_params_.delta_rho * cs / rho_0_} {}
 
             [[nodiscard]] AcousticWaveExactPrecompute precompute(const lbm::Coords<D>& coords, lbm::Iteration it) const noexcept {
                 return {
@@ -37,7 +38,7 @@ namespace sim::exact {
             }
 
             [[nodiscard]] lbm::Real rho(AcousticWaveExactPrecompute p) const noexcept {
-                return wave_params_.rho_bar + wave_params_.delta_rho * p.exp_term * std::sin(p.kx) * std::cos(p.omega_t);
+                return rho_0_ + wave_params_.delta_rho * p.exp_term * std::sin(p.kx) * std::cos(p.omega_t);
             }
 
             [[nodiscard]] lbm::Field<D> u(AcousticWaveExactPrecompute p) const noexcept {
@@ -48,6 +49,7 @@ namespace sim::exact {
 
 
         private:
+            lbm::Real rho_0_;
             features::AcousticWaveParams wave_params_;
             lbm::Real omega_;
             lbm::Real damping_rate_;

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <utility>
+
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
@@ -27,7 +29,10 @@ namespace sim::runners {
         lbm::solver::MonophaseSolver<VS, L, Eq, F, Coll, DynBCs>& monophase_solver,
         ExecStrategy&& exec
     ) {
-        lbm::solver::logElapsedTime(lbm::solver::runTimed(monophase_solver, exec));
+        lbm::solver::logElapsedTime(
+            lbm::solver::runTimed(monophase_solver, std::forward<decltype(exec)>(exec)),
+            monophase_solver.domain().nFluidNodes()
+        );
     }
 
 } // namespace sim::runners

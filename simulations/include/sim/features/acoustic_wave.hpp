@@ -6,7 +6,6 @@
 namespace sim::features {
 
     struct AcousticWaveParams{
-        lbm::Real rho_bar;
         lbm::Real delta_rho;
         lbm::Real k;
     };

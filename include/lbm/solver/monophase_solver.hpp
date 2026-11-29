@@ -25,8 +25,6 @@
 
 #include <lbm/moments/initial_macro_state.hpp>
 
-#include <lbm/linalg/operators/elementwise/sum.hpp>
-
 
 namespace lbm::solver {
 
@@ -57,21 +55,27 @@ namespace lbm::solver {
                 parallel_run_{domain_.computationalVolume() > kParallelizeThreshold} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
+                    tbx::io::print(
+                        "Computational Volume: ", domain_.computationalVolume(),
+                        ", OpenMP ", parallel_run_ ? "enabled" : "disabled", "."
+                    );
                 }
 
 
-            void advance(Iteration n_steps) noexcept {
+            Iteration advance(Iteration n_steps) noexcept {
                 LBM_OMP(omp parallel if(parallel_run_))
                 {
                     for (Iteration it = 1; it <= n_steps; ++it)
                     step();
                 }
+                return n_steps;
             }
             
 
             template <convergence::CheckableCriterion C>
-            void solve(C& convergence_handler, Iteration max_it) noexcept {
-                bool converged = false;
+            Iteration solve(C& convergence_handler, Iteration max_it) noexcept {
+                bool converged    = false;
+                Iteration reached = max_it;
                 LBM_OMP(omp parallel if(parallel_run_))
                 {
                     for(Iteration it = 1; it <= max_it && !converged; ++it) {
@@ -80,9 +84,11 @@ namespace lbm::solver {
                         if(convergence_handler.checkConvergence(it)) {
                             tbx::io::print("Converged reached at iteration: ", it);
                             converged = true;
+                            reached   = it;
                         }
                     }
                 }
+                return reached;
             }
 
 

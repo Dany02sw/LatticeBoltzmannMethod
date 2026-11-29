@@ -18,7 +18,7 @@ namespace lbm::solver {
             explicit SteadyStateExecutionPolicy(Crit crit, Iteration max_it) :
                 crit_{std::move(crit)}, max_it_{max_it} {}
 
-            void operator()(SteadyStateSolver<Crit> auto& solver) noexcept { solver.solve(crit_, max_it_); }
+            Iteration operator()(SteadyStateSolver<Crit> auto& solver) noexcept { return solver.solve(crit_, max_it_); }
 
             [[nodiscard]] const Crit& criterion() const noexcept { return crit_; }
         
@@ -47,7 +47,7 @@ namespace lbm::solver {
 
     
     [[nodiscard]] constexpr auto makeFixedIterationRunPolicy(Iteration n_step) noexcept {
-        return [n_step] (AdvancableSolver auto& solver) noexcept -> void { solver.advance(n_step); };
+        return [n_step] (AdvancableSolver auto& solver) noexcept -> Iteration { return solver.advance(n_step); };
     }
 
 
@@ -57,11 +57,11 @@ namespace lbm::solver {
             explicit ChunkAdvancePolicy(Iteration max_it, Iteration chunk_size) :
                 chunk_size_{chunk_size}, n_chunks_{nChunksInit(max_it, chunk_size)}, remainder_{max_it % chunk_size} {}
 
-            [[nodiscard]] Iteration nChunks()  const noexcept { return n_chunks_;  }
-            [[nodiscard]] Iteration reminder() const noexcept { return remainder_; }
+            [[nodiscard]] Iteration nChunks()   const noexcept { return n_chunks_;  }
+            [[nodiscard]] Iteration remainder() const noexcept { return remainder_; }
 
-            void advanceChunk(AdvancableSolver auto& solver)     const noexcept { solver.advance(chunk_size_); }
-            void advanceRemainder(AdvancableSolver auto& solver) const noexcept { solver.advance(remainder_);  }
+            Iteration advanceChunk(AdvancableSolver auto& solver)     const noexcept { return solver.advance(chunk_size_); }
+            Iteration advanceRemainder(AdvancableSolver auto& solver) const noexcept { return solver.advance(remainder_);  }
 
         private:
             Iteration chunk_size_;

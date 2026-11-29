@@ -9,7 +9,6 @@
 #include <lbm/grid/concepts.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
 
-#include <sim/setup/run_settings.hpp>
 #include <sim/setup/physics.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/axis_side.hpp>
@@ -28,12 +27,13 @@ namespace sim::cases::detail {
         lbm::velocity::VelocitySet VS,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
-        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP,
+        typename RunSettings
     >
     class MonophaseRefinementStep {
         public:
             explicit MonophaseRefinementStep(
-                setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
+                setup::Physics<VS::D> physics, RunSettings settings,
                 NuP nu_policy, MaxItP max_it_policy
             ) noexcept :
                 physics_{std::move(physics)}, settings_{std::move(settings)},
@@ -61,7 +61,7 @@ namespace sim::cases::detail {
 
         private:
             setup::Physics<VS::D> physics_;
-            setup::SteadyStateRunSettings settings_;
+            RunSettings settings_;
             NuP nu_policy_;
             MaxItP max_it_policy_;
 
