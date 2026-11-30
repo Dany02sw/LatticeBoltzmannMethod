@@ -41,9 +41,9 @@ namespace sim::cases::detail {
                 nu_policy_{std::move(nu_policy)}, max_it_policy_{std::move(max_it_policy)} {}
 
 
-            template <MonophaseInstanceObject<VS> WI, typename ExactSolutionFactory>
-            [[nodiscard]] lbm::postprocess::Errors operator()(
-                Traits::RefType ref, WI with_instance, ExactSolutionFactory&& make_u_ex_fn
+            template <MonophaseInstanceObject<VS> WI, typename ComputeErrorsFnFactory>
+            [[nodiscard]] auto operator()(
+                Traits::RefType ref, WI with_instance, ComputeErrorsFnFactory&& make_compute_errors_fn
             ) {
                 const setup::LatticeInstanceParams params = detail::resolveInstanceParams<Traits>(ref, nu_policy_, max_it_policy_);
                 return with_instance(
@@ -51,7 +51,8 @@ namespace sim::cases::detail {
                     [&] (auto& solver, auto& run_policy) {
                         const lbm::Real cell_measure = tbx::math::pow<VS::D>(lbm::Real(1) / params.n);
                         return validation::runMonophaseValidatedInstance(
-                            solver, std::forward<ExactSolutionFactory>(make_u_ex_fn)(params), cell_measure, run_policy
+                            solver, run_policy,
+                            std::forward<ComputeErrorsFnFactory>(make_compute_errors_fn)(params, cell_measure)
                         );
                     }
                 );

@@ -6,7 +6,6 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/postprocess/errors/errors.hpp>
 #include <lbm/forcing/schemes/guo_forcing.hpp>
 #include <lbm/solver/factories/bgk_srt_monophase_solver_factory.hpp>
 
@@ -20,6 +19,7 @@
 #include <sim/exact/plane_poiseuille.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
+#include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
@@ -67,11 +67,12 @@ namespace sim::cases {
                 step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)} {}
 
 
-            [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
+            [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
                     ref, WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{},
-                    [this] (const setup::LatticeInstanceParams& p) {
-                        return exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx>{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
+                    [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
+                        exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx> sol{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
+                        return validation::ComputeVelocityErrors{std::move(sol), cell_measure};
                     }
                 );
             }

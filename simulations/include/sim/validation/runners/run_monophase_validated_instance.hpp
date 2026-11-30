@@ -12,9 +12,7 @@
 #include <lbm/solver/concepts.hpp>
 #include <lbm/solver/run_timed.hpp>
 #include <lbm/bcs/concepts.hpp>
-#include <lbm/postprocess/errors/errors.hpp>
 
-#include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/runners/run_monophase_instance.hpp>
 
 
@@ -26,12 +24,12 @@ namespace sim::validation {
         lbm::collision::CollisionalOperator<VS, F, Eq> Coll,
         typename ExecStrategy, typename ComputeErrorsFn
     >
-    [[nodiscard]] lbm::postprocess::Errors runMonophaseValidatedInstance(
+    [[nodiscard]] auto runMonophaseValidatedInstance(
         lbm::solver::MonophaseSolver<VS, L, Eq, F, Coll, DynBCs>& monophase_solver,
         ExecStrategy&& exec, ComputeErrorsFn&& compute_errors
     ) {
         runners::runMonophaseInstance(monophase_solver, std::forward<ExecStrategy>(exec));
-        std::forward<ComputeErrorsFn>(compute_errors)(monophase_solver.domain());
+        return std::forward<ComputeErrorsFn>(compute_errors)(monophase_solver.domain());
     }
 
 } // namespace sim::validation

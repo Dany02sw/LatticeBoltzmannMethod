@@ -5,15 +5,27 @@
 #include <cstddef>
 
 #include <lbm/types.hpp>
-#include <lbm/postprocess/errors/errors.hpp>
+
+#include <sim/validation/errors/named_errors.hpp>
 
 
 namespace sim::validation {
 
+    namespace detail {
+    
+        template <typename T>
+        inline constexpr bool is_named_errors_array_v = false;
+
+        template <std::size_t N>
+        inline constexpr bool is_named_errors_array_v<std::array<NamedErrors, N>> = true;
+    
+    } // namespace detail
+
+
     template <typename StepFn, typename RefType>
     concept RefinementStep =
         std::invocable<StepFn, RefType> &&
-        std::same_as<std::invoke_result_t<StepFn, RefType>, lbm::postprocess::Errors>;
+        detail::is_named_errors_array_v<std::invoke_result_t<StepFn, RefType>>;
 
 
     template <typename RefTransformFn, typename RefType, typename ResultType = lbm::Real>

@@ -20,9 +20,12 @@
 #include <sim/features/acoustic_wave.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
+#include <sim/validation/errors/field_validation.hpp>
+#include <sim/validation/errors/compute_validation_errors.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
+#include <sim/io/field_names.hpp>
 
 
 namespace sim::cases {
@@ -83,12 +86,23 @@ namespace sim::cases {
                 step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)}, wp_{std::move(wp)} {}
 
 
-            [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
+            [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
                     ref, WithAcousticWaveInstance<VS, L, WaveAxis>{wp_},
-                    [this] (const setup::LatticeInstanceParams& p) {
-                        return exact::AcousticWaveExactSolution<VS::D, WaveAxis>{
+                    [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
+                        exact::AcousticWaveExactSolution<VS::D, WaveAxis> sol{
                             p.nu, std::sqrt(VS::CS2), step_.physics().rho_0, wp_
+                        };
+                        return [sol, cell_measure, p] (const auto& domain) {
+                            return validation::computeValidationErrors<VS::D>(
+                                domain.layout(), cell_measure,
+                                validation::FieldValidation{
+                                    domain.macroState().velocityField(), sol.wrapVelocityExact(p.max_it), io::velocity_field_name
+                                },
+                                validation::FieldValidation{
+                                    domain.macroState().densityField(), sol.wrapDensityExact(p.max_it), io::density_field_name
+                                }  
+                            );
                         };
                     }
                 );

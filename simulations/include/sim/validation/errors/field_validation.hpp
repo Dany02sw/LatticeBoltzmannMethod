@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string_view>
+
 #include <lbm/types.hpp>
 
 namespace sim::validation {
@@ -8,6 +10,7 @@ namespace sim::validation {
     struct FieldValidation{
         const lbm::GridBuffer<T>& computed;
         ExactFn exact_fn;
+        std::string_view name;
     };
 
 } // namespace sim::validation

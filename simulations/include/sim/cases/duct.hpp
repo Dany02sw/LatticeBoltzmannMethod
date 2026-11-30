@@ -6,7 +6,6 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
-#include <lbm/postprocess/errors/errors.hpp>
 #include <lbm/forcing/schemes/guo_forcing.hpp>
 #include <lbm/solver/factories/bgk_srt_monophase_solver_factory.hpp>
 
@@ -20,6 +19,7 @@
 #include <sim/exact/duct.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
+#include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>
@@ -75,12 +75,13 @@ namespace sim::cases {
                 step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)} {}
 
 
-            [[nodiscard]] lbm::postprocess::Errors operator()(Traits::RefType ref) {
+            [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
                     ref, WithDuctInstance<VS, L, FlowAxis, NTerms>{},
-                    [this] (const setup::LatticeInstanceParams& p) {
+                    [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
                         const lbm::Real half_n = detail::halfLength(p.n);
-                        return exact::DuctExactSolution<FlowAxis, CoshAxis, NTerms>{half_n, half_n, p.u};
+                        exact::DuctExactSolution<FlowAxis, CoshAxis, NTerms> sol{half_n, half_n, p.u};
+                        return validation::ComputeVelocityErrors{std::move(sol), cell_measure};
                     }
                 );
             }
