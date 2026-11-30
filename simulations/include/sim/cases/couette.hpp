@@ -48,6 +48,7 @@ namespace sim::cases {
     };
 
 
+    
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
@@ -83,24 +84,6 @@ namespace sim::cases {
     };
 
 
-    template <
-        lbm::velocity::VelocitySet VS,
-        lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx,
-        validation::RefinementsTraitsProvider Traits,
-        validation::RefinementMapping<lbm::Real> NuP,
-        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
-    >
-    [[nodiscard]] constexpr auto makeCouetteRefinementStep(
-        setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
-        NuP nu_policy, MaxItP max_it_policy
-    ) noexcept {
-        return CouetteRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
-            std::move(physics), std::move(settings),
-            std::move(nu_policy), std::move(max_it_policy)
-        };
-    }
-
 
     template <
         lbm::velocity::VelocitySet VS,
@@ -117,9 +100,10 @@ namespace sim::cases {
             setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return makeCouetteRefinementStep<VS, L, WallAxisIdx, Traits>(
-                std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)
-            );
+            return CouetteRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
+                std::move(physics), std::move(settings),
+                std::move(nu_policy), std::move(max_it_policy)
+            };
         }
     };
 

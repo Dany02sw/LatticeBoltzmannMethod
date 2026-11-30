@@ -46,7 +46,7 @@ namespace sim::app {
     template <lbm::velocity::VelocitySet VS>
     void runPlanePoiseuilleForward(
         setup::Physics<VS::D>         physics    = detail::forward_run_physics<VS::D>,
-        setup::SteadyStateRunSettings settings   = detail::forward_run_settings,
+        setup::SteadyStateRunSettings settings   = detail::forward_steady_state_run_settings,
         setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D>()
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;

@@ -50,7 +50,8 @@ namespace sim::cases {
     template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WaveAxis>
     class WithAcousticWaveInstance {
         public:
-            explicit WithAcousticWaveInstance(const features::AcousticWaveParams& wp) noexcept : wp_{wp} {}
+            explicit WithAcousticWaveInstance(lbm::Real delta_rho) noexcept : delta_rho_{delta_rho} {}
+
             template <typename F>
             auto operator()(
                 const setup::Physics<VS::D>& physics, const auto&, const setup::LatticeInstanceParams& params,
@@ -58,14 +59,15 @@ namespace sim::cases {
             ) const {
                 const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
                 auto dom = domain::axis::makeAcousticWaveDomain<VS, L>(sizes);
-                const auto ic = detail::makeAcousticWaveInitialMacroState<VS, WaveAxis>(physics.rho_0, wp_);
+                const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::acousticWaveNumber(params.n)};
+                const auto ic = detail::makeAcousticWaveInitialMacroState<VS, WaveAxis>(physics.rho_0, wp);
                 auto forcing = lbm::forcing::NoForcing<VS>{};
                 auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
                 return detail::finishUnsteadyRun(bgk_srt_solver, params, std::forward<F>(continuation));
             }
 
         private:
-            const features::AcousticWaveParams& wp_;
+            lbm::Real delta_rho_;
     };
 
 
@@ -80,18 +82,20 @@ namespace sim::cases {
     class AcousticWaveRefinementStep {
         public:
             explicit AcousticWaveRefinementStep(
-                setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
-                NuP nu_policy, MaxItP max_it_policy
+                setup::Physics<VS::D> physics, setup::NoRunSettings settings,
+                NuP nu_policy, MaxItP max_it_policy, lbm::Real delta_rho
             ) noexcept :
-                step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)}, wp_{std::move(wp)} {}
+                step_{std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)},
+                delta_rho_{delta_rho} {}
 
 
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
-                    ref, WithAcousticWaveInstance<VS, L, WaveAxis>{wp_},
+                    ref, WithAcousticWaveInstance<VS, L, WaveAxis>{delta_rho_},
                     [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
                         exact::AcousticWaveExactSolution<VS::D, WaveAxis> sol{
-                            p.nu, std::sqrt(VS::CS2), step_.physics().rho_0, wp_
+                            p.nu, std::sqrt(VS::CS2), step_.physics().rho_0,
+                            features::AcousticWaveParams{.delta_rho = delta_rho_, .k = features::acousticWaveNumber(p.n)}
                         };
                         return [sol, cell_measure, p] (const auto& domain) {
                             return validation::computeValidationErrors<VS::D>(
@@ -111,28 +115,9 @@ namespace sim::cases {
 
         private:
             detail::UnsteadyMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
-            features::AcousticWaveParams wp_;
+            lbm::Real delta_rho_;
 
     };
-
-
-    template <
-        lbm::velocity::VelocitySet VS,
-        lbm::grid::Layout<VS::D> L,
-        std::size_t WaveAxis,
-        validation::RefinementsTraitsProvider Traits,
-        validation::RefinementMapping<lbm::Real> NuP,
-        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
-    >
-    [[nodiscard]] constexpr auto makeAcousticWaveRefinementStep(
-        setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings, features::AcousticWaveParams wp,
-        NuP nu_policy, MaxItP max_it_policy
-    ) noexcept {
-        return AcousticWaveRefinementStep<VS, L, WaveAxis, Traits, NuP, MaxItP>{
-            std::move(physics), std::move(settings), std::move(wp),
-            std::move(nu_policy), std::move(max_it_policy)
-        };
-    }
 
 
     template <
@@ -143,24 +128,25 @@ namespace sim::cases {
     >
     class AcousticWaveRefinementStepFactory{
         public:
-            explicit AcousticWaveRefinementStepFactory(features::AcousticWaveParams wp) noexcept : wp_{std::move(wp)} {}
+            explicit AcousticWaveRefinementStepFactory(lbm::Real delta_rho) noexcept : delta_rho_{delta_rho} {}
             
             template <
                 validation::RefinementMapping<lbm::Real> NuP,
                 validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
             >
             [[nodiscard]] constexpr auto operator()(
-                setup::Physics<VS::D> physics, setup::UnsteadyRunSettings settings,
+                setup::Physics<VS::D> physics, setup::NoRunSettings settings,
                 NuP nu_policy, MaxItP max_it_policy
             ) noexcept {
-                return makeAcousticWaveRefinementStep<VS, L, WaveAxis, Traits>(
-                    std::move(physics), std::move(settings), wp_,
-                    std::move(nu_policy), std::move(max_it_policy)
-                );
+                return AcousticWaveRefinementStep<VS, L, WaveAxis, Traits, NuP, MaxItP>{
+                    std::move(physics), std::move(settings),
+                    std::move(nu_policy), std::move(max_it_policy),
+                    delta_rho_
+                };
             }
 
         private:
-            features::AcousticWaveParams wp_;
+            lbm::Real delta_rho_;
     };
 
 } // namespace sim::cases

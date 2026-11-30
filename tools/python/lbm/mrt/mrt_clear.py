@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Recursively remove previously generated MRT C++ output files.
+"""
+Recursively remove previously generated MRT C++ output files.
 
 A file is deleted only if it contains the auto-generated marker comment
 written by generate_mrt.py, so hand-written files are never touched even if

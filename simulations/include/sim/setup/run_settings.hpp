@@ -17,4 +17,7 @@ namespace sim::setup {
         lbm::Iteration log_every;
     };
 
+
+    struct NoRunSettings{};
+
 } // namespace sim::setup

@@ -56,6 +56,7 @@ namespace sim::cases {
     };
 
     
+    
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
@@ -92,25 +93,6 @@ namespace sim::cases {
 
     };
 
-    template <
-        lbm::velocity::VelocitySet VS,
-        lbm::grid::Layout<VS::D> L,
-        std::size_t FlowAxis,
-        std::size_t CoshAxis,
-        std::size_t NTerms,
-        validation::RefinementsTraitsProvider Traits,
-        validation::RefinementMapping<lbm::Real> NuP,
-        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
-    >
-    [[nodiscard]] constexpr auto makeDuctRefinementStep(
-        setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
-        NuP nu_policy, MaxItP max_it_policy
-    ) noexcept {
-        return DuctRefinementStep<VS, L, FlowAxis, CoshAxis, NTerms, Traits, NuP, MaxItP>{
-            std::move(physics), std::move(settings),
-            std::move(nu_policy), std::move(max_it_policy)
-        };
-    }
 
 
     template <
@@ -130,9 +112,10 @@ namespace sim::cases {
             setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return makeDuctRefinementStep<VS, L, FlowAxis, CoshAxis, NTerms, Traits>(
-                std::move(physics), std::move(settings), std::move(nu_policy), std::move(max_it_policy)
-            );
+            return DuctRefinementStep<VS, L, FlowAxis, CoshAxis, NTerms, Traits, NuP, MaxItP>{
+                std::move(physics), std::move(settings),
+                std::move(nu_policy), std::move(max_it_policy)
+            };
         }
     };
 

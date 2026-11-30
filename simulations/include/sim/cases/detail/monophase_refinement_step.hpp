@@ -74,6 +74,6 @@ namespace sim::cases::detail {
     using SteadyStateMonophaseRefStep = MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::SteadyStateRunSettings>;
 
     template <typename VS, typename Traits, typename NuP, typename MaxItP>
-    using UnsteadyMonophaseRefStep = MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::UnsteadyRunSettings>;
+    using UnsteadyMonophaseRefStep = MonophaseRefinementStep<VS, Traits, NuP, MaxItP, setup::NoRunSettings>;
 
 } // namespace sim::cases::detail

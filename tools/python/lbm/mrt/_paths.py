@@ -1,4 +1,5 @@
-"""Filesystem locations shared by the MRT toolchain.
+"""
+Filesystem locations shared by the MRT toolchain.
 
 Kept in one place so a project layout change (e.g. moving the headers
 folder) only needs to be fixed here, not in every script.

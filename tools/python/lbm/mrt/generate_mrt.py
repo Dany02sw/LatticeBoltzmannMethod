@@ -5,7 +5,7 @@ Runs the velocity-set/matrix consistency check first (see mrt_consistency.py),
 then writes the generated code to mrt_cpp_codes_output/<lattice>_mrt.inc.
 
 CLI usage (after `pip install -e .` from the repo root):
-    lbm mrtgen d3q15                  # check, generate, save to file
+    lbm mrtgen d3q15                   # check, generate, save to file
     lbm mrtgen d3q15 --stdout          # also print the generated code
     lbm mrtgen d3q15 --skip-check      # skip the consistency check
 """
