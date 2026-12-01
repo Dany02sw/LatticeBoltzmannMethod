@@ -14,3 +14,5 @@ lbm_add_simulation(lid_cavity_suite_3d lid_cavity/main_suite_3d.cpp)
 lbm_add_simulation(duct duct/main.cpp)
 
 lbm_add_simulation(acoustic_wave_1d acoustic_wave/main_1d.cpp)
+
+lbm_add_simulation(taylor_green_vortex_2d taylor_green_vortex/main_2d.cpp)

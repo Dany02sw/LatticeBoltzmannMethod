@@ -13,7 +13,7 @@ namespace sim::app::detail {
 
     inline constexpr setup::SteadyStateRunSettings forward_steady_state_run_settings = defaultSteadyStateRunSettings(lbm::Real(1e-13));
     inline constexpr setup::UnsteadyRunSettings forward_unsteady_run_settings{
-        .save_every = lbm::Iteration(1e3), .log_every = lbm::Iteration(1e4)
+        .save_every = lbm::Iteration(1e1)
     };
 
     template <lbm::Dim D>

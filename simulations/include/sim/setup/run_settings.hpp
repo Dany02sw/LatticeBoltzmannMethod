@@ -14,7 +14,6 @@ namespace sim::setup {
 
     struct UnsteadyRunSettings {
         lbm::Iteration save_every;
-        lbm::Iteration log_every;
     };
 
 

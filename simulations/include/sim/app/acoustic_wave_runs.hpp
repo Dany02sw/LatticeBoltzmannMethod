@@ -9,7 +9,6 @@
 #include <sim/setup/physics.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/acoustic_wave.hpp>
-#include <sim/features/acoustic_wave.hpp>
 #include <sim/runners/run_forward_unsteady.hpp>
 #include <sim/runners/run_convergence_tests_main.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
@@ -24,7 +23,7 @@ namespace sim::app {
         template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
         auto run(
             setup::Physics<VS::D> physics     = detail::conv_test_physics<VS::D>,
-            lbm::Iteration        max_it_base = detail::conv_test_max_it_base,
+            lbm::Iteration        max_it_base = detail::conv_test_lattice_time,
             lbm::Real             delta_rho   = lbm::Real(1e-3)
         ) {  
             using L = lbm::grid::CartesianLayout<VS::D>;

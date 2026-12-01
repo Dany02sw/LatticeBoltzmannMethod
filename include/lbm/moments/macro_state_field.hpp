@@ -8,11 +8,7 @@
 
 namespace lbm::moments {
 
-    template <
-        velocity::VelocitySet VS,
-        grid::GridScalarField<VS::D> Rho0,
-        grid::GridVectorField<VS::D> U0
-    >
+    template <velocity::VelocitySet VS, grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
     class MacroStateFields {
         public:
             explicit MacroStateFields(Rho0 rho_0, U0 u_0) noexcept :
@@ -28,6 +24,12 @@ namespace lbm::moments {
             const U0   u_0_;
 
     };
+
+
+    template <velocity::VelocitySet VS, grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
+    [[nodiscard]] auto makeMacroStateFields(Rho0 rho_0_fn, U0 u_0_fn) noexcept {
+        return MacroStateFields<VS, Rho0, U0>{std::move(rho_0_fn), std::move(u_0_fn)};
+    }
 
 
     template <velocity::VelocitySet VS>

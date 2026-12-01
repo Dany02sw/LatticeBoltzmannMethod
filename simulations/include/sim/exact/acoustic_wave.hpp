@@ -1,13 +1,12 @@
 #pragma once
 
-#include <utility>
 #include <cstddef>
-#include <cassert>
 #include <cmath>
 
 #include <tbx/math/pow.hpp>
 #include <lbm/types.hpp>
 #include <sim/features/acoustic_wave.hpp>
+#include <sim/exact/detail/wrap_exact.hpp>
 
 namespace sim::exact {
 
@@ -47,16 +46,16 @@ namespace sim::exact {
             }
 
             [[nodiscard]] auto wrapDensityExact(lbm::Iteration it) const noexcept {
-                return wrapExact(
-                    [this] (const lbm::Coords<D>& c, AcousticWaveExactPrecompute p) { return rho(c, p); },
-                    it
+                return detail::wrapExact<D>(
+                    *this, it,
+                    [] (const auto& self, const lbm::Coords<D>& c, auto p) { return self.rho(c, p); }
                 );
             }
 
             [[nodiscard]] auto wrapVelocityExact(lbm::Iteration it) const noexcept {
-                return wrapExact(
-                    [this] (const lbm::Coords<D>& c, AcousticWaveExactPrecompute p) { return u(c, p); },
-                    it
+                return detail::wrapExact<D>(
+                    *this, it,
+                    [] (const auto& self, const lbm::Coords<D>& c, auto p) { return self.u(c, p); }
                 );
             }
 
@@ -70,13 +69,6 @@ namespace sim::exact {
 
             [[nodiscard]] constexpr lbm::Real kx(const lbm::Coords<D>& coords) const noexcept {
                 return wave_params_.k * coords[WaveAxis];
-            }
-
-            template <std::invocable<const lbm::Coords<D>&, AcousticWaveExactPrecompute> Fn>
-            [[nodiscard]] auto wrapExact(Fn&& fn, lbm::Iteration it) const noexcept {
-                return [this, p = precompute(it), fn = std::forward<Fn>(fn)] (const lbm::Coords<D>& coords) {
-                    return fn(coords, p);
-                };
             }
 
     };

@@ -17,11 +17,11 @@
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/acoustic_wave.hpp>
 #include <sim/exact/acoustic_wave.hpp>
-#include <sim/features/acoustic_wave.hpp>
+#include <sim/features/periodic_domain_wave_number.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/field_validation.hpp>
-#include <sim/validation/errors/compute_validation_errors.hpp>
+#include <sim/validation/errors/compute_macro_state_errors.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
@@ -59,7 +59,7 @@ namespace sim::cases {
             ) const {
                 const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
                 auto dom = domain::axis::makeAcousticWaveDomain<VS, L>(sizes);
-                const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::acousticWaveNumber(params.n)};
+                const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(params.n)};
                 const auto ic = detail::makeAcousticWaveInitialMacroState<VS, WaveAxis>(physics.rho_0, wp);
                 auto forcing = lbm::forcing::NoForcing<VS>{};
                 auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
@@ -95,18 +95,10 @@ namespace sim::cases {
                     [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
                         exact::AcousticWaveExactSolution<VS::D, WaveAxis> sol{
                             p.nu, std::sqrt(VS::CS2), step_.physics().rho_0,
-                            features::AcousticWaveParams{.delta_rho = delta_rho_, .k = features::acousticWaveNumber(p.n)}
+                            features::AcousticWaveParams{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(p.n)}
                         };
-                        return [sol, cell_measure, p] (const auto& domain) {
-                            return validation::computeValidationErrors<VS::D>(
-                                domain.layout(), cell_measure,
-                                validation::FieldValidation{
-                                    domain.macroState().velocityField(), sol.wrapVelocityExact(p.max_it), io::velocity_field_name
-                                },
-                                validation::FieldValidation{
-                                    domain.macroState().densityField(), sol.wrapDensityExact(p.max_it), io::density_field_name
-                                }  
-                            );
+                        return validation::ComputeMacroStateErrors{
+                            sol.wrapDensityExact(p.max_it), sol.wrapVelocityExact(p.max_it), cell_measure
                         };
                     }
                 );

@@ -11,7 +11,8 @@ namespace sim::app::detail {
     template <lbm::Dim D>
     inline constexpr setup::Physics<D> conv_test_physics{ .Re = lbm::Real(6.4) };
 
-    inline constexpr lbm::Iteration conv_test_max_it_base = lbm::Iteration(1e6);
+    inline constexpr lbm::Iteration conv_test_max_it_base  = lbm::Iteration(1e6);
+    inline constexpr lbm::Iteration conv_test_lattice_time = lbm::Iteration(1e2);
 
     inline constexpr setup::SteadyStateRunSettings conv_test_rates_settings = defaultSteadyStateRunSettings(lbm::Real(1e-9));
     inline constexpr setup::SteadyStateRunSettings conv_test_exact_settings = defaultSteadyStateRunSettings(lbm::Real(1e-12));
