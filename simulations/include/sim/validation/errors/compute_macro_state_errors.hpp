@@ -11,29 +11,38 @@
 #include <sim/io/field_names.hpp>
 #include <sim/validation/errors/field_validation.hpp>
 #include <sim/validation/errors/compute_validation_errors.hpp>
+#include <sim/exact/utils/wrap_exact_field.hpp>
 
 
 namespace sim::validation {
 
-    template <typename RhoEx, typename UEx>
+    template <typename Self>
     class ComputeMacroStateErrors {
         public:
-            explicit ComputeMacroStateErrors(RhoEx rho_ex_fn, UEx u_ex_fn, lbm::Real error_weight) noexcept :
-                rho_ex_fn_{std::move(rho_ex_fn)}, u_ex_fn_{std::move(u_ex_fn)}, error_weight_{error_weight} {}
+            explicit ComputeMacroStateErrors(Self self, lbm::Iteration it, lbm::Real error_weight) noexcept :
+                self_{std::move(self)}, it_{it}, error_weight_{error_weight} {}
 
             template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, lbm::bcs::DynamicBC DynBCs>
-                requires lbm::grid::GridScalarField<RhoEx, VS::D> && lbm::grid::GridVectorField<UEx, VS::D>
+                requires exact::MacroStateExact<Self, VS::D>
             [[nodiscard]] auto operator()(const lbm::domain::Domain<VS, L, DynBCs>& domain) const {
                 return computeValidationErrors<VS::D>(
                     domain.layout(), error_weight_,
-                    FieldValidation{domain.macroState().velocityField(), u_ex_fn_,   io::velocity_field_name},
-                    FieldValidation{domain.macroState().densityField(),  rho_ex_fn_, io::density_field_name}
+                    FieldValidation{
+                        domain.macroState().velocityField(),
+                        exact::wrapExactField<VS::D, exact::ExactField::Velocity>(self_, it_),
+                        io::velocity_field_name
+                    },
+                    FieldValidation{
+                        domain.macroState().densityField(), 
+                        exact::wrapExactField<VS::D, exact::ExactField::Density>(self_, it_),
+                        io::density_field_name
+                    }
                 );
             }
                 
         private:
-            RhoEx rho_ex_fn_;
-            UEx u_ex_fn_;
+            Self self_;
+            lbm::Iteration it_;
             lbm::Real error_weight_;
     };
 

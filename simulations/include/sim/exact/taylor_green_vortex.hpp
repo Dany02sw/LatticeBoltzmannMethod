@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <cmath>
 #include <lbm/types.hpp>
-#include <sim/exact/detail/wrap_exact.hpp>
+
 
 namespace sim::exact {
 
@@ -43,13 +43,6 @@ namespace sim::exact {
                 return u;
             }
 
-            [[nodiscard]] auto wrapDensityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExactField<D, detail::ExactField::Density>(*this, it);
-            }
-
-            [[nodiscard]] auto wrapVelocityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExactField<D, detail::ExactField::Velocity>(*this, it);
-            }
 
         private:
             lbm::Real rho_0_;

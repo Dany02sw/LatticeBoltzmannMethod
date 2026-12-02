@@ -27,7 +27,7 @@ namespace lbm::moments {
 
         template <velocity::VelocitySet VS, PopIndex... Qs>
         constexpr void accumulateOver(
-            Real& rho, Field<VS::D>& j, std::span<const Real, VS::Q> f, std::index_sequence<Qs...>
+            Real& rho, Field<VS::D>& j, [[maybe_unused]] std::span<const Real, VS::Q> f, std::index_sequence<Qs...>
         ) noexcept {
             (accumulateMomentsForQ<VS, Qs>(rho, j, f[Qs], f[VS::opp[Qs]], std::make_index_sequence<VS::D>()), ...);
         }

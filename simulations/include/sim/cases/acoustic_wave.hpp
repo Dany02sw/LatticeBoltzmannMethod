@@ -20,12 +20,10 @@
 #include <sim/features/periodic_domain_wave_number.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
-#include <sim/validation/errors/field_validation.hpp>
 #include <sim/validation/errors/compute_macro_state_errors.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
-#include <sim/io/field_names.hpp>
 
 
 namespace sim::cases {
@@ -97,9 +95,7 @@ namespace sim::cases {
                             p.nu, std::sqrt(VS::CS2), step_.physics().rho_0,
                             features::AcousticWaveParams{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(p.n)}
                         };
-                        return validation::ComputeMacroStateErrors{
-                            sol.wrapDensityExact(p.max_it), sol.wrapVelocityExact(p.max_it), cell_measure
-                        };
+                        return validation::ComputeMacroStateErrors{std::move(sol), p.max_it, cell_measure};
                     }
                 );
             }

@@ -6,7 +6,7 @@
 #include <tbx/math/pow.hpp>
 #include <lbm/types.hpp>
 #include <sim/features/acoustic_wave.hpp>
-#include <sim/exact/detail/wrap_exact.hpp>
+
 
 namespace sim::exact {
 
@@ -43,14 +43,6 @@ namespace sim::exact {
                 lbm::Field<D> u{};
                 u[WaveAxis] = velocity_prefactor_ * p.exp_term * std::cos(kx(coords)) * std::sin(p.omega_t);
                 return u;
-            }
-
-            [[nodiscard]] auto wrapDensityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExactField<D, detail::ExactField::Density>(*this, it);
-            }
-
-            [[nodiscard]] auto wrapVelocityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExactField<D, detail::ExactField::Velocity>(*this, it);
             }
 
 

@@ -16,15 +16,14 @@
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/box/taylor_green_vortex.hpp>
 #include <sim/exact/taylor_green_vortex.hpp>
+#include <sim/exact/utils/wrap_exact_field.hpp>
 #include <sim/features/periodic_domain_wave_number.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
-#include <sim/validation/errors/field_validation.hpp>
 #include <sim/validation/errors/compute_macro_state_errors.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
-#include <sim/io/field_names.hpp>
 
 
 namespace sim::cases {
@@ -33,10 +32,11 @@ namespace sim::cases {
     
         template <lbm::velocity::VelocitySet VS>
         [[nodiscard]] auto makeTaylorGreenVortexInitialMacroState(
-            const exact::TaylorGreenVortex2DExactSolution<VS::D>& exact
+            const exact::TaylorGreenVortex2DExactSolution<VS::D>& sol
         ) noexcept {
             return lbm::moments::makeInitialMacroState<VS>(
-                exact.wrapDensityExact(0), exact.wrapVelocityExact(0)
+                exact::wrapExactField<VS::D, exact::ExactField::Density>(sol, 0),
+                exact::wrapExactField<VS::D, exact::ExactField::Velocity>(sol, 0)
             );
         }
     
@@ -85,10 +85,7 @@ namespace sim::cases {
                         exact::TaylorGreenVortex2DExactSolution<VS::D> sol{
                             step_.physics().rho_0, p.u, p.nu, std::sqrt(VS::CS2), features::periodicDomainWaveNumber(p.n)
                         };
-                        return validation::ComputeMacroStateErrors{
-                            sol.wrapDensityExact(p.max_it), sol.wrapVelocityExact(p.max_it), cell_measure
-                        };
-                        
+                        return validation::ComputeMacroStateErrors{std::move(sol), p.max_it, cell_measure};
                     }
                 );
             }
