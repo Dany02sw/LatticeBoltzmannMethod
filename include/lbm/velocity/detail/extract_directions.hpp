@@ -45,8 +45,8 @@ namespace lbm::velocity::detail {
         OppIndices<lattice_size<N>> result;
         result[0] = 0;
         for (const PopIndex q : generators_q) {
-            result[q]        = q + 1;
-            result[q+1]      = q;
+            result[q]   = q + 1;
+            result[q+1] = q;
         }
         return result;
     }

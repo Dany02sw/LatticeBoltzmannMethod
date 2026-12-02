@@ -46,17 +46,11 @@ namespace sim::exact {
             }
 
             [[nodiscard]] auto wrapDensityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExact<D>(
-                    *this, it,
-                    [] (const auto& self, const lbm::Coords<D>& c, auto p) { return self.rho(c, p); }
-                );
+                return detail::wrapExactField<D, detail::ExactField::Density>(*this, it);
             }
 
             [[nodiscard]] auto wrapVelocityExact(lbm::Iteration it) const noexcept {
-                return detail::wrapExact<D>(
-                    *this, it,
-                    [] (const auto& self, const lbm::Coords<D>& c, auto p) { return self.u(c, p); }
-                );
+                return detail::wrapExactField<D, detail::ExactField::Velocity>(*this, it);
             }
 
 
