@@ -1,7 +1,7 @@
 #pragma once
 
 #include <lbm/types.hpp>
-#include <lbm/velocity/concepts.hpp>
+#include <sim/features/detail/damping_rate_core.hpp>
 
 namespace sim::features {
 
@@ -17,6 +17,11 @@ namespace sim::features {
         } else {
             static_assert(D == 1, "Placeholder: acoustic damping coefficient not yet written for D > 1");
         }
+    }
+
+    template <lbm::Dim D>
+    [[nodiscard]] constexpr lbm::Real acousticWaveDampingRate(lbm::Real nu, lbm::Real k) noexcept {
+        return lbm::Real(0.5) * detail::dampingRateCore(acousticDampingCoefficient<D>(nu), k);
     }
 
 } // namespace sim::features

@@ -16,18 +16,26 @@
 #include <sim/app/detail/conv_test_constants.hpp>
 #include <sim/app/detail/forward_run_constants.hpp>
 #include <sim/app/detail/run_convergence_tests_generic.hpp>
+#include <sim/app/detail/run_kind.hpp>
+#include <sim/app/detail/calibrate_max_it_base.hpp>
+#include <sim/features/acoustic_wave.hpp>
+
 
 namespace sim::app {
 
     struct AcousticWaveConvergenceTest{
         template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
         auto run(
-            setup::Physics<VS::D> physics     = detail::conv_test_physics<VS::D>,
-            lbm::Iteration        max_it_base = detail::conv_test_lattice_time,
-            lbm::Real             delta_rho   = lbm::Real(1e-3)
+            setup::Physics<VS::D> physics         = detail::conv_test_physics<VS::D>,
+            lbm::Real             target_exponent = detail::conv_test_damping_exponent,
+            lbm::Real             delta_rho       = lbm::Real(1e-3)
         ) {  
             using L = lbm::grid::CartesianLayout<VS::D>;
             constexpr std::size_t WaveAxis = 0;
+            const lbm::Iteration max_it_base = detail::calibrateMaxItBase<Traits>(
+                physics.Re, target_exponent,
+                [](lbm::Real nu, lbm::Real k) { return features::acousticWaveDampingRate<VS::D>(nu, k); }
+            );
             return validation::runMonophaseConvergenceTest<VS, Traits>(
                 physics, setup::NoRunSettings{}, max_it_base,
                 cases::AcousticWaveRefinementStepFactory<VS, L, WaveAxis, Traits>{delta_rho}
@@ -45,14 +53,14 @@ namespace sim::app {
     template <lbm::velocity::VelocitySet VS>
     void runAcousticWaveForward(
         setup::Physics<VS::D>      physics    = detail::forward_run_physics<VS::D>,
-        setup::UnsteadyRunSettings settings   = detail::forward_unsteady_run_settings,
-        setup::LatticeRunParams    run_params = detail::forwardRunParams<VS::D>(),
+        lbm::Iteration             save_every = detail::forward_unsteady_save_every,
+        setup::LatticeRunParams    run_params = detail::forwardRunParams<VS::D, detail::RunKind::Unsteady>(),
         lbm::Real                  delta_rho  = lbm::Real(1e-3)
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t WaveAxis = 0;
         runners::runForwardUnsteady<VS, L>(
-            physics, settings, run_params,
+            physics, save_every, run_params,
             cases::WithAcousticWaveInstance<VS, L, WaveAxis>{delta_rho},
             "acoustic_wave"
         );

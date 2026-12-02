@@ -12,7 +12,6 @@
 #include <lbm/solver/run_policies_factories.hpp>
 #include <lbm/solver/run_timed.hpp>
 
-#include <sim/setup/run_settings.hpp>
 #include <sim/setup/physics.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/concepts.hpp>
@@ -54,7 +53,7 @@ namespace sim::runners {
         cases::MonophaseInstanceObject<VS> WithInstance
     >
     void runForwardUnsteady(
-        const setup::Physics<VS::D>& physics, const setup::UnsteadyRunSettings& settings,
+        const setup::Physics<VS::D>& physics, lbm::Iteration save_every,
         const setup::LatticeRunParams& run_params,
         WithInstance&& with_instance,
         std::string_view case_tag
@@ -63,17 +62,17 @@ namespace sim::runners {
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
         const setup::LatticeInstanceParams params{run_params, nu};
         std::forward<WithInstance>(with_instance)(
-            physics, settings, params,
+            physics, save_every, params,
             [&, dir = std::move(dir)] (auto& solver, auto&) {
                 lbm::postprocess::MacroStatePvdWriter<VS::D, L> pvd_writer{
                     dir, case_tag, solver.domain().layout()
                 };
-                const auto run_policy = lbm::solver::makeChunkAdvancePolicy(params.max_it, settings.save_every);
+                const auto run_policy = lbm::solver::makeChunkAdvancePolicy(params.max_it, save_every);
                 detail::AdvanceAccumulateWrite adv_acc_write{solver, pvd_writer, solver.domain().macroState()};
                 for(lbm::Iteration chunk = 1; chunk <= run_policy.nChunks(); ++chunk) {
                     adv_acc_write(
                         [&] (auto& s) noexcept -> lbm::Iteration { return run_policy.advanceChunk(s); },
-                        chunk * settings.save_every
+                        chunk * save_every
                     );
                 }
                 if (run_policy.remainder() > 0) {

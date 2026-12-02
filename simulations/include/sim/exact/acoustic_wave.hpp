@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <cmath>
 
-#include <tbx/math/pow.hpp>
 #include <lbm/types.hpp>
 #include <sim/features/acoustic_wave.hpp>
 
@@ -25,7 +24,7 @@ namespace sim::exact {
                 rho_0_{rho_0},
                 wave_params_{wave_params},
                 omega_{cs * wave_params_.k},
-                damping_rate_{lbm::Real(0.5) * features::acousticDampingCoefficient<D>(nu) * tbx::math::pow<2>(wave_params_.k)},
+                damping_rate_{features::acousticWaveDampingRate<D>(nu, wave_params_.k)},
                 velocity_prefactor_{-wave_params_.delta_rho * cs / rho_0_} {}
 
             [[nodiscard]] AcousticWaveExactPrecompute precompute(lbm::Iteration it) const noexcept {

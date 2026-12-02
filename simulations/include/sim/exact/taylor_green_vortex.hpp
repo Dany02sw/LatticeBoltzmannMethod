@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <cmath>
 #include <lbm/types.hpp>
+#include <sim/features/taylor_green_vortex.hpp>
 
 
 namespace sim::exact {
@@ -21,7 +22,7 @@ namespace sim::exact {
                 lbm::Real rho_0, lbm::Real u_0, lbm::Real nu, lbm::Real cs2, lbm::Real k
             ) noexcept :
                 rho_0_{rho_0}, u_0_{u_0}, k_{k},
-                u_damping_rate_{lbm::Real(2) * nu * k_ * k_}, rho_damping_rate_{lbm::Real(2) * u_damping_rate_},
+                u_damping_rate_{features::tgvVelocityDampingRate(nu, k_)}, rho_damping_rate_{lbm::Real(2) * u_damping_rate_},
                 rho_prefactor_{rho_0_ * u_0_ * u_0_ / (lbm::Real(4) * cs2)} {}
 
             [[nodiscard]] TaylorGreenVortexPrecompute precompute(lbm::Iteration t) const noexcept {

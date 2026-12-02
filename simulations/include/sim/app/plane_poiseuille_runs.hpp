@@ -16,6 +16,7 @@
 #include <sim/app/detail/conv_test_constants.hpp>
 #include <sim/app/detail/forward_run_constants.hpp>
 #include <sim/app/detail/run_convergence_tests_generic.hpp>
+#include <sim/app/detail/run_kind.hpp>
 
 
 namespace sim::app {
@@ -47,7 +48,7 @@ namespace sim::app {
     void runPlanePoiseuilleForward(
         setup::Physics<VS::D>         physics    = detail::forward_run_physics<VS::D>,
         setup::SteadyStateRunSettings settings   = detail::forward_steady_state_run_settings,
-        setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D>()
+        setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D, detail::RunKind::SteadyState>()
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
         constexpr std::size_t WallAxisIdx = 1;
