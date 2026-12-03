@@ -43,7 +43,7 @@ namespace sim::app {
 
     template <lbm::velocity::VelocitySet VS>
     auto runDuctTests() {
-        return detail::runConvergenceTestsGeneric<VS, DuctConvergenceTest>();
+        return detail::runDefaultConvergenceTestsGeneric<VS, DuctConvergenceTest>();
     }
 
 

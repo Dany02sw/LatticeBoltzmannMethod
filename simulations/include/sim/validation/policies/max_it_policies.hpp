@@ -4,6 +4,7 @@
 #include <lbm/types.hpp>
 #include <tbx/math/pow.hpp>
 #include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/validation/descriptors/time_scale_kind.hpp>
 
 namespace sim::validation {
 
@@ -30,11 +31,26 @@ namespace sim::validation {
             RefType base_;
     };
 
-    using GridConvergenceMaxIt = PowerLawMaxIt<2,  lbm::Coord>;
-    using MachConvergenceMaxIt = PowerLawMaxIt<-1, lbm::Real>;
 
-    template <ConvergenceKind CK> struct MaxItPolicy;
-    template <> struct MaxItPolicy<ConvergenceKind::GridRefinement> { using policy = GridConvergenceMaxIt; };
-    template <> struct MaxItPolicy<ConvergenceKind::MachNumber>     { using policy = MachConvergenceMaxIt; };
+
+    template <std::ptrdiff_t Exponent> using GridConvergenceMaxIt = PowerLawMaxIt<Exponent, lbm::Coord>;
+    template <std::ptrdiff_t Exponent> using MachConvergenceMaxIt = PowerLawMaxIt<Exponent, lbm::Real>;
+
+    
+    template <ConvergenceKind CK, TimeScaleKind TS>
+    struct MaxItPolicy;
+
+    template <>
+    struct MaxItPolicy<ConvergenceKind::GridRefinement, TimeScaleKind::Diffusive> {
+        using policy = GridConvergenceMaxIt<2>;
+    };
+    template <>
+    struct MaxItPolicy<ConvergenceKind::MachNumber, TimeScaleKind::Diffusive> {
+        using policy = MachConvergenceMaxIt<-1>;
+    };
+    template <>
+    struct MaxItPolicy<ConvergenceKind::GridRefinement, TimeScaleKind::Wave> {
+        using policy = GridConvergenceMaxIt<1>;
+    };
 
 } // namespace sim::validation

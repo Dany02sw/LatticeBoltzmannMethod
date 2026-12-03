@@ -24,4 +24,9 @@ namespace sim::features {
         return lbm::Real(0.5) * detail::dampingRateCore(acousticDampingCoefficient<D>(nu), k);
     }
 
+
+    [[nodiscard]] constexpr lbm::Real waveAngularFrequency(lbm::Real cs, lbm::Real k) noexcept {
+        return cs * k;
+    }
+
 } // namespace sim::features

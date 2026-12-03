@@ -23,14 +23,14 @@ namespace sim::exact {
             ) noexcept :
                 rho_0_{rho_0},
                 wave_params_{wave_params},
-                omega_{cs * wave_params_.k},
+                omega_{features::waveAngularFrequency(cs, wave_params_.k)},
                 damping_rate_{features::acousticWaveDampingRate<D>(nu, wave_params_.k)},
                 velocity_prefactor_{-wave_params_.delta_rho * cs / rho_0_} {}
 
-            [[nodiscard]] AcousticWaveExactPrecompute precompute(lbm::Iteration it) const noexcept {
+            [[nodiscard]] AcousticWaveExactPrecompute precompute(lbm::Iteration t) const noexcept {
                 return {
-                    .exp_term = std::exp(-damping_rate_* it),
-                    .omega_t  = omega_ * it
+                    .exp_term = std::exp(-damping_rate_ * t),
+                    .omega_t  = omega_ * t
                 };
             }
 

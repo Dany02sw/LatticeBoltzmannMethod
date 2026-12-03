@@ -40,7 +40,7 @@ namespace sim::app {
     
     template <lbm::velocity::VelocitySet VS>
     auto runCouetteTests() {
-        return detail::runConvergenceTestsGeneric<VS, CouetteConvergenceTest, lbm::Coord(4)>();
+        return detail::runDefaultConvergenceTestsGeneric<VS, CouetteConvergenceTest, lbm::Coord(4)>();
     }
 
 

@@ -40,7 +40,7 @@ namespace sim::app {
 
     template <lbm::velocity::VelocitySet VS>
     auto runPlanePoiseuilleTests() {
-        return detail::runConvergenceTestsGeneric<VS, PlanePoiseuilleConvergenceTest>();
+        return detail::runDefaultConvergenceTestsGeneric<VS, PlanePoiseuilleConvergenceTest>();
     }
 
 

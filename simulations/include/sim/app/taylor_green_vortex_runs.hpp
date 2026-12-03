@@ -43,7 +43,7 @@ namespace sim::app {
     
     template <lbm::velocity::VelocitySet VS>
     auto runTaylorGreenVortexTests() {
-        return detail::runConvergenceTestsGeneric<VS, TaylorGreenVortexConvergenceTest, lbm::Coord(4)>();
+        return detail::runDefaultConvergenceTestsGeneric<VS, TaylorGreenVortexConvergenceTest, lbm::Coord(4)>();
     }
 
 

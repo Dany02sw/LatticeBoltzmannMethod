@@ -3,13 +3,15 @@
 #include <concepts>
 
 #include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/validation/descriptors/time_scale_kind.hpp>
 #include <sim/validation/concepts.hpp>
 
 namespace sim::validation {
 
     template <typename T>
     concept KindProvider = requires {
-        { T::kind } -> std::convertible_to<ConvergenceKind>;
+        { T::kind       } -> std::convertible_to<ConvergenceKind>;
+        { T::time_scale } -> std::convertible_to<TimeScaleKind>;
     };
 
 

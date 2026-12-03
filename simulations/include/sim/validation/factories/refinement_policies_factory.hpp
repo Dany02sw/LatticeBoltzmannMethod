@@ -8,6 +8,7 @@
 #include <sim/setup/physics.hpp>
 #include <sim/validation/convergence_test_traits_concepts.hpp>
 #include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/validation/descriptors/time_scale_kind.hpp>
 #include <sim/validation/policies/nu_policies.hpp>
 #include <sim/validation/policies/max_it_policies.hpp>
 #include <sim/validation/policies/x_ref_policies.hpp>
@@ -34,7 +35,7 @@ namespace sim::validation {
 
         template <ConvergenceTraits Traits>
         [[nodiscard]] constexpr auto makeMaxItPolicy(lbm::Iteration max_it_base) noexcept {
-            return typename MaxItPolicy<Traits::kind>::policy{max_it_base, Traits::ref_base_value};
+            return typename MaxItPolicy<Traits::kind, Traits::time_scale>::policy{max_it_base, Traits::ref_base_value};
         }
 
         template <ConvergenceKind CK, lbm::velocity::VelocitySet VS>
