@@ -16,7 +16,7 @@ namespace lbm::equilibrium {
     };
 
 
-    template <velocity::VelocitySet VS, EquilibriumPolicy EqPolicy>
+    template <velocity::VelocitySet VS, EquilibriumPolicy<VS::D> EqPolicy>
     [[nodiscard]] constexpr EquilibriumAtQ evaluateAtQ(
         Real rho, const Field<VS::D>& u, Real aux,
         PopIndex q, const EqPolicy& eq_policy

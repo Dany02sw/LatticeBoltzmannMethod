@@ -17,7 +17,7 @@ namespace lbm::solver::detail {
 
     template <
         velocity::VelocitySet                               VS,
-        equilibrium::EquilibriumPolicy                      EqPolicy, 
+        equilibrium::EquilibriumPolicy<VS::D>               EqPolicy, 
         forcing::ForcingScheme<VS>                          Force,
         collision::CollisionalOperator<VS, Force, EqPolicy> CollOp
     >
@@ -52,8 +52,8 @@ namespace lbm::solver::detail {
 
 
             [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force) const noexcept {
-                moments::MacroState<VS::D> ms = moments::computeMacroState<VS>(populations_.f(idx));
-                forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho, force);
+                moments::MacroState<VS::D> ms = moments::computeMacroState<VS>(populations_.f(idx), eq_policy_);
+                forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho_ref, force);
                 return ms;
             }
             

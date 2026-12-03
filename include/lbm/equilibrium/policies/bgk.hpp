@@ -19,6 +19,10 @@ namespace lbm::equilibrium {
         [[nodiscard]] static constexpr Real precomputeAux(Real rho, Real u2_over_2cs2) noexcept {
             return detail::precomputeAux(rho, rho, u2_over_2cs2);
         }
+
+        [[nodiscard]] static constexpr Real oneOverRhoRef(Real rho) noexcept {
+            return Real(1) / rho;
+        }
     };
 
 } // namespace lbm::equilibrium

@@ -7,11 +7,14 @@
 
 namespace lbm::equilibrium {
 
-    template <typename P>
-    concept EquilibriumPolicy = requires(const P& p, Real rho, Real u2_over_2cs2, Real cu_over_cs2, PopIndex q, Real aux) {
+    template <typename P, Dim D>
+    concept EquilibriumPolicy = requires(
+        const P& p, Real rho, Real u2_over_2cs2, Real cu_over_cs2, PopIndex q, Real aux
+    ) {
         { p.compute(rho, aux, cu_over_cs2, q) } noexcept -> std::same_as<Real>;
         { p.compute0(aux)                     } noexcept -> std::same_as<Real>;
         { p.precomputeAux(rho, u2_over_2cs2)  } noexcept -> std::same_as<Real>;
+        { p.oneOverRhoRef(rho)                } noexcept -> std::same_as<Real>;
     };
 
 } // namespace lbm::equilibrium

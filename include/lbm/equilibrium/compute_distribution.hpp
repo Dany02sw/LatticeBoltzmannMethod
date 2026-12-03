@@ -9,7 +9,7 @@
 
 namespace lbm::equilibrium {
 
-    template <velocity::VelocitySet VS, EquilibriumPolicy EqPolicy>
+    template <velocity::VelocitySet VS, EquilibriumPolicy<VS::D> EqPolicy>
     [[nodiscard]] constexpr Populations<VS::Q> computeDistribution(
         const EqPolicy& eq_policy,
         Real rho, const Field<VS::D>& u

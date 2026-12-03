@@ -11,7 +11,7 @@ namespace lbm::equilibrium {
     class Incompressible {
         public:
             explicit Incompressible(Real rho_0) noexcept :
-                rho_0_{rho_0} {}
+                rho_0_{rho_0}, one_over_rho_0_{Real(1) / rho_0_} {}
 
             [[nodiscard]] constexpr Real compute(Real, Real aux, Real cu_over_cs2, PopIndex q) const noexcept {
                 return detail::computeCore(VS::w[q], aux, rho_0_, cu_over_cs2);
@@ -24,9 +24,14 @@ namespace lbm::equilibrium {
             [[nodiscard]] constexpr Real precomputeAux(Real rho, Real u2_over_2cs2) const noexcept {
                 return detail::precomputeAux(rho, rho_0_, u2_over_2cs2);
             }
+
+            [[nodiscard]] constexpr Real oneOverRhoRef(Real) const noexcept {
+                return one_over_rho_0_;
+            }
         
         private:
             const Real rho_0_;
+            const Real one_over_rho_0_;
     };
 
 } // namespace lbm::equilibrium
