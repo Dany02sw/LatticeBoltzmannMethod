@@ -22,7 +22,10 @@
 
 namespace sim::cases {
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx>
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
+        typename SolverFactory = lbm::solver::BgkTrtMonophaseSolverFactory<VS, lbm::collision::MagicNumber::BestStability>
+    >
     struct WithLidCavityInstance {
         template <typename F>
         auto operator()(
@@ -35,7 +38,7 @@ namespace sim::cases {
             auto dom = domain::box::makeLidCavityDomain<VS, L, WallAxisIdx, moving_wall_side>(u_wall_fn, sizes);
             const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
             auto forcing = lbm::forcing::NoForcing<VS>{};
-            auto bgk_trt_solver = lbm::solver::makeBgkTrtMonophaseSolver<lbm::collision::MagicNumber::BestStability>(dom, params.nu, ic, std::move(forcing));
+            auto bgk_trt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
             return detail::finishSteadyStateRun(dom, bgk_trt_solver, params, settings, std::forward<F>(continuation));
         }
     };

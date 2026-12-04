@@ -5,6 +5,7 @@
 
 #include <lbm/types.hpp>
 #include <sim/features/acoustic_wave.hpp>
+#include <sim/exact/utils/wave_components.hpp>
 
 
 namespace sim::exact {
@@ -29,18 +30,18 @@ namespace sim::exact {
 
             [[nodiscard]] AcousticWaveExactPrecompute precompute(lbm::Iteration t) const noexcept {
                 return {
-                    .exp_term = std::exp(-damping_rate_ * t),
+                    .exp_term = expMinusRateT(damping_rate_, t),
                     .omega_t  = omega_ * t
                 };
             }
 
             [[nodiscard]] lbm::Real rho(const lbm::Coords<D>& coords, AcousticWaveExactPrecompute p) const noexcept {
-                return rho_0_ + wave_params_.delta_rho * p.exp_term * std::sin(kx(coords)) * std::cos(p.omega_t);
+                return rho_0_ + wave_params_.delta_rho * p.exp_term * sinKComponent<WaveAxis>(wave_params_.k, coords) * std::cos(p.omega_t);
             }
 
             [[nodiscard]] lbm::Field<D> u(const lbm::Coords<D>& coords, AcousticWaveExactPrecompute p) const noexcept {
                 lbm::Field<D> u{};
-                u[WaveAxis] = velocity_prefactor_ * p.exp_term * std::cos(kx(coords)) * std::sin(p.omega_t);
+                u[WaveAxis] = velocity_prefactor_ * p.exp_term * cosKComponent<WaveAxis>(wave_params_.k, coords) * std::sin(p.omega_t);
                 return u;
             }
 
@@ -51,10 +52,6 @@ namespace sim::exact {
             lbm::Real omega_;
             lbm::Real damping_rate_;
             lbm::Real velocity_prefactor_;
-
-            [[nodiscard]] constexpr lbm::Real kx(const lbm::Coords<D>& coords) const noexcept {
-                return wave_params_.k * coords[WaveAxis];
-            }
 
     };
 

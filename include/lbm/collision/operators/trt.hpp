@@ -74,7 +74,7 @@ namespace lbm::collision {
             }
 
 
-            template <forcing::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy<VS::D> EqPolicy>
+            template <forcing::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
             void apply(
                 std::span<Real, VS::Q> f_new,
                 std::span<const Real, VS::Q> f,

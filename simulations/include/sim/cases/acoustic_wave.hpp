@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <utility>
-#include <cmath>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -17,6 +16,7 @@
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/acoustic_wave.hpp>
 #include <sim/exact/acoustic_wave.hpp>
+#include <sim/exact/utils/wave_components.hpp>
 #include <sim/features/periodic_domain_wave_number.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
@@ -36,7 +36,7 @@ namespace sim::cases {
         ) noexcept {
             return lbm::moments::makeConstantVelocityInitialMacroState<VS>(
                 [=] (const lbm::Coords<VS::D>& coords) {
-                    return rho_0 + wp.delta_rho * std::sin(wp.k * coords[WaveAxis]);
+                    return rho_0 + wp.delta_rho * exact::sinKComponent<WaveAxis>(wp.k, coords);
                 },
                 lbm::Field<VS::D>{}
             );
@@ -45,7 +45,10 @@ namespace sim::cases {
     } // namespace detail
 
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WaveAxis>
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WaveAxis,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
+    >
     class WithAcousticWaveInstance {
         public:
             explicit WithAcousticWaveInstance(lbm::Real delta_rho) noexcept : delta_rho_{delta_rho} {}
@@ -60,7 +63,7 @@ namespace sim::cases {
                 const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(params.n)};
                 const auto ic = detail::makeAcousticWaveInitialMacroState<VS, WaveAxis>(physics.rho_0, wp);
                 auto forcing = lbm::forcing::NoForcing<VS>{};
-                auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
+                auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
                 return detail::finishUnsteadyRun(bgk_srt_solver, params, std::forward<F>(continuation));
             }
 

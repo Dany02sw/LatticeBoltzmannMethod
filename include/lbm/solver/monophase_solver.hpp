@@ -31,7 +31,7 @@ namespace lbm::solver {
     template <
         velocity::VelocitySet                               VS,
         grid::Layout<VS::D>                                 L,
-        equilibrium::EquilibriumPolicy<VS::D>               EqPolicy,
+        equilibrium::EquilibriumPolicy                      EqPolicy,
         forcing::ForcingScheme<VS>                          Force,
         collision::CollisionalOperator<VS, Force, EqPolicy> CollOp,
         bcs::DynamicBC                                      DynBCs

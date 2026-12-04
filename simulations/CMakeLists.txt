@@ -16,3 +16,4 @@ lbm_add_simulation(duct duct/main.cpp)
 lbm_add_simulation(acoustic_wave_1d acoustic_wave/main_1d.cpp)
 
 lbm_add_simulation(taylor_green_vortex_2d taylor_green_vortex/main_2d.cpp)
+lbm_add_simulation(taylor_green_vortex_3d taylor_green_vortex/main_3d.cpp)

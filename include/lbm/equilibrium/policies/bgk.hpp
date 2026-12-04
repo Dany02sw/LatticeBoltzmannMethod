@@ -8,6 +8,8 @@ namespace lbm::equilibrium {
     
     template <velocity::VelocitySet VS>
     struct BGK {
+        [[nodiscard]] static constexpr BGK fromReferenceDensity(Real) noexcept { return BGK{}; }
+        
         [[nodiscard]] static constexpr Real compute(Real rho, Real aux, Real cu_over_cs2, PopIndex q) noexcept {
             return detail::computeCore(VS::w[q], aux, rho, cu_over_cs2);
         }

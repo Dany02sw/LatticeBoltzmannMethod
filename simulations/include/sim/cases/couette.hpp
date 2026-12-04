@@ -29,7 +29,10 @@
 
 namespace sim::cases {
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx>
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
+    >
     struct WithCouetteInstance {
         template <typename F>
         auto operator()(
@@ -42,7 +45,7 @@ namespace sim::cases {
             auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxisIdx, moving_wall_side>(u_wall_fn, sizes);
             const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
             auto forcing = lbm::forcing::NoForcing<VS>{};
-            auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, std::move(forcing));
+            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
             return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
         }
     };

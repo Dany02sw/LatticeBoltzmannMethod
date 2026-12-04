@@ -13,7 +13,7 @@
 
 namespace lbm::moments {
     
-    template <velocity::VelocitySet VS, equilibrium::EquilibriumPolicy<VS::D> EqPolicy>
+    template <velocity::VelocitySet VS, equilibrium::EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr MacroState<VS::D> computeMacroState(
         std::span<const Real, VS::Q> f, const EqPolicy& eq_policy
     ) noexcept {

@@ -14,9 +14,9 @@ namespace lbm::collision {
 
     template <typename C, typename VS, typename F, typename E>
     concept CollisionalOperator =
-        velocity::VelocitySet<VS>                &&
-        forcing::ForcingScheme<F, VS>            &&
-        equilibrium::EquilibriumPolicy<E, VS::D> &&
+        velocity::VelocitySet<VS>         &&
+        forcing::ForcingScheme<F, VS>     &&
+        equilibrium::EquilibriumPolicy<E> &&
         requires(
             C c,
             std::span<Real, VS::Q> f_new, std::span<const Real, VS::Q> f,
@@ -25,5 +25,11 @@ namespace lbm::collision {
         ) {
             { c.template apply<F>(f_new, f, ms, u2_over_2cs2, force, eq_policy) } noexcept -> std::same_as<void>;
         };
+
+    
+    template <typename Coll>
+    concept ConstructibleFromViscosity = requires (Real nu) {
+        { Coll::fromViscosity(nu) } noexcept -> std::same_as<Coll>;
+    };
 
 } // namespace lbm::collision

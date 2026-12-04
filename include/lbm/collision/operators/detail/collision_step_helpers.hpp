@@ -11,7 +11,7 @@
 
 namespace lbm::collision::detail {
 
-    template <velocity::VelocitySet VS, equilibrium::EquilibriumPolicy<VS::D> EqPolicy>
+    template <velocity::VelocitySet VS, equilibrium::EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr equilibrium::EquilibriumAtQ precomputeForCollision(
         const moments::MacroState<VS::D>& ms, Real aux,
         PopIndex q, const EqPolicy& eq_policy
@@ -20,7 +20,7 @@ namespace lbm::collision::detail {
     }
 
 
-    template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> F, equilibrium::EquilibriumPolicy<VS::D> EqPolicy>
+    template <velocity::VelocitySet VS, forcing::ForcingScheme<VS> F, equilibrium::EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr Real relaxRestWithForcing(
         Real f, Real omega, Real forcing_weight, const Field<VS::D>& force,
         const moments::MacroState<VS::D>& ms, Real aux, const EqPolicy& eq_policy

@@ -9,7 +9,7 @@
 
 namespace lbm::equilibrium {
 
-    template <velocity::VelocitySet VS, EquilibriumPolicy<VS::D> EqPolicy>
+    template <velocity::VelocitySet VS, EquilibriumPolicy EqPolicy>
     [[nodiscard]] constexpr Real evaluateAux(const EqPolicy& eq_policy, Real rho, const Field<VS::D>& u) noexcept {
         using HC = velocity::HermiteConstants<VS>;
         const Real u2_over_2cs2 = tbx::linalg::inner(u, u) * HC::one_over_2cs2;

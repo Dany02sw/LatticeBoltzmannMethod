@@ -20,7 +20,7 @@ namespace sim::validation {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, lbm::bcs::DynamicBC DynBCs,
-        lbm::equilibrium::EquilibriumPolicy<VS::D> Eq, lbm::forcing::ForcingScheme<VS> F,
+        lbm::equilibrium::EquilibriumPolicy Eq, lbm::forcing::ForcingScheme<VS> F,
         lbm::collision::CollisionalOperator<VS, F, Eq> Coll,
         typename ExecStrategy, typename ComputeErrorsFn
     >

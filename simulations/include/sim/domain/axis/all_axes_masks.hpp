@@ -74,4 +74,4 @@ namespace sim::domain::axis {
         return AllAxesMasks<D, AM::PlusType, AM::MinusType>{sizes};
     }
 
-} // namespace sim::domain::axis::axis
+} // namespace sim::domain::axis

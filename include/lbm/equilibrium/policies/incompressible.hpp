@@ -13,6 +13,10 @@ namespace lbm::equilibrium {
             explicit Incompressible(Real rho_0) noexcept :
                 rho_0_{rho_0}, one_over_rho_0_{Real(1) / rho_0_} {}
 
+            [[nodiscard]] static constexpr Incompressible fromReferenceDensity(Real rho_0) noexcept {
+                return Incompressible{rho_0};
+            }
+
             [[nodiscard]] constexpr Real compute(Real, Real aux, Real cu_over_cs2, PopIndex q) const noexcept {
                 return detail::computeCore(VS::w[q], aux, rho_0_, cu_over_cs2);
             }

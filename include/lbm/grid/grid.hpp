@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <utility>
 
 #include <lbm/types.hpp>
 #include <lbm/grid/concepts.hpp>
@@ -16,7 +17,7 @@ namespace lbm::grid {
         public:
             template <typename... LayoutArgs>
                 requires std::constructible_from<L, LayoutArgs...>
-            explicit Grid(LayoutArgs... layout_args) :
+            explicit Grid(LayoutArgs&&... layout_args) :
                 layout_{std::forward<LayoutArgs>(layout_args)...},
                 populations_{layout_.gridVolume()},
                 macro_state_{layout_.gridVolume()} {}

@@ -36,7 +36,10 @@ namespace sim::cases {
     
     } // namespace detail
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t FlowAxis, std::size_t NTerms>
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t FlowAxis, std::size_t NTerms,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
+    >
     struct WithDuctInstance {
         template <typename F>
         auto operator()(
@@ -50,7 +53,7 @@ namespace sim::cases {
             const auto forcing_scheme = forcing::makeDuctForcing<VS, FlowAxis, NTerms>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, half_n, half_n, params.u
             );
-            auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, forcing_scheme);
+            auto bgk_srt_solver = SolverFactory::make(dom, params.nu, ic, forcing_scheme);
             return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
         }
     };

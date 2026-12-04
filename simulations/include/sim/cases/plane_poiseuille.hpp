@@ -29,7 +29,10 @@
 
 namespace sim::cases {
 
-    template <lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx>
+    template <
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
+    >
     struct WithPlanePoiseuilleInstance {
         template <typename F>
         auto operator()(
@@ -44,7 +47,7 @@ namespace sim::cases {
             const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, flow_axis, kind>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(params.n), params.u
             );
-            auto bgk_srt_solver = lbm::solver::makeBgkSrtMonophaseSolver(dom, params.nu, ic, forcing_scheme);
+            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
             return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
         }
     };
