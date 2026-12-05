@@ -53,7 +53,7 @@ namespace sim::cases {
             const auto forcing_scheme = forcing::makeDuctForcing<VS, FlowAxis, NTerms>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, half_n, half_n, params.u
             );
-            auto bgk_srt_solver = SolverFactory::make(dom, params.nu, ic, forcing_scheme);
+            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
             return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
         }
     };
@@ -82,7 +82,7 @@ namespace sim::cases {
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
                     ref, WithDuctInstance<VS, L, FlowAxis, NTerms>{},
-                    [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
+                    [] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
                         const lbm::Real half_n = detail::halfLength(p.n);
                         exact::DuctExactSolution<FlowAxis, CoshAxis, NTerms> sol{half_n, half_n, p.u};
                         return validation::ComputeVelocityErrors{std::move(sol), cell_measure};

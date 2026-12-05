@@ -2,6 +2,7 @@ toolbox_add_interface_library(sim_core ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 lbm_add_simulation(plane_poiseuille_2d poiseuille/plane/main_2d.cpp)
 lbm_add_simulation(plane_poiseuille_3d poiseuille/plane/main_3d.cpp)
+lbm_add_simulation(hagen_poiseuille    poiseuille/hagen/main.cpp)
 
 lbm_add_simulation(couette_2d couette/main_2d.cpp)
 lbm_add_simulation(couette_3d couette/main_3d.cpp)

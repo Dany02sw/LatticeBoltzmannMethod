@@ -19,7 +19,7 @@ namespace sim::app::detail {
     [[nodiscard]] constexpr setup::LatticeRunParams defaultForwardRunParams(lbm::Coord n) noexcept {
         lbm::Iteration max_it{};
         if constexpr (RK == RunKind::SteadyState) max_it = lbm::Iteration(1e6);
-        else                                      max_it = lbm::Iteration(1e3);
+        else                                      max_it = lbm::Iteration(1e4);
         return setup::LatticeRunParams{ .n = n, .u = lbm::Real(1e-1), .max_it = max_it };
     }
 

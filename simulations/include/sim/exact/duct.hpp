@@ -7,6 +7,7 @@
 
 #include <sim/features/duct.hpp>
 #include <sim/utils/axes_checks.hpp>
+#include <sim/utils/resolve_axis.hpp>
 
 namespace sim::exact {
 
@@ -35,7 +36,7 @@ namespace sim::exact {
 
 
         private:
-            inline static constexpr std::size_t cos_axis_ = 3 - FlowAxis - CoshAxis;
+            inline static constexpr std::size_t cos_axis_ = utils::resolveOtherAxis3D<FlowAxis, CoshAxis>();
             lbm::Real half_cosh_size_;
             lbm::Real half_cos_size_;
             std::array<features::DuctSeriesTerm, NTerms> terms_;

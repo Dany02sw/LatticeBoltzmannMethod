@@ -5,37 +5,38 @@
 #include <lbm/types.hpp>
 
 #include <sim/features/poiseuille.hpp>
-
+#include <sim/utils/resolve_axis.hpp>
+#include <sim/utils/cross_section_center.hpp>
 
 namespace sim::exact {
 
-    template <lbm::Dim D, std::size_t FlowAxis, std::size_t WallAxis1, std::size_t WallAxis2>
+    template <std::size_t FlowAxis>
     class HagenPoiseuilleExactSolution {
+        static_assert(FlowAxis < 3, "FlowAxis cannot exceed physical dimension");
         public:
             explicit constexpr HagenPoiseuilleExactSolution(
-                lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real max_u,
-                lbm::PhysCoords<2> center
+                lbm::Real nu, lbm::Real rho_0, lbm::Coord radius, lbm::Real max_u
             ) noexcept :
-                prefactor_{features::poiseuilleExactPrefactor<kind_>(nu, rho_0, channel_amplitude, max_u)},
-                radius_sq_{(channel_amplitude * lbm::Real(0.5)) * (channel_amplitude * lbm::Real(0.5))},
-                center_{center} {
-                    features::assertHagenPoiseuilleDim<D>();
-                }
+                prefactor_{features::poiseuilleExactPrefactor<kind_>(nu, rho_0, lbm::Real(2 * radius), max_u)},
+                radius_sq_{lbm::Real(radius * radius)},
+                center_{utils::crossSectionCenter<3, FlowAxis>(radius)} {}
 
-            [[nodiscard]] constexpr lbm::Field<D> operator()(const lbm::Coords<D>& coords) const noexcept {
-                const lbm::Real d1 = coords[WallAxis1] - center_[0];
-                const lbm::Real d2 = coords[WallAxis2] - center_[1];
-                lbm::Field<D> u{};
+            [[nodiscard]] constexpr lbm::Field<3> operator()(const lbm::Coords<3>& coords) const noexcept {
+                const lbm::Real d1 = lbm::Real(coords[wall_axis_1_] - center_[wall_axis_1_]);
+                const lbm::Real d2 = lbm::Real(coords[wall_axis_2_] - center_[wall_axis_2_]);
+                lbm::Field<3> u{};
                 u[FlowAxis] = prefactor_ * (radius_sq_ - (d1 * d1 + d2 * d2));
                 return u;
             }
             
 
         private:
+            static constexpr std::size_t wall_axis_1_ = utils::resolveAxis<FlowAxis>();
+            static constexpr std::size_t wall_axis_2_ = utils::resolveOtherAxis3D<FlowAxis, wall_axis_1_>();
             lbm::Real prefactor_;
             lbm::Real radius_sq_;
-            lbm::PhysCoords<2> center_;
-            inline static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Hagen; 
+            lbm::Coords<3> center_;
+            inline static constexpr features::PoiseuilleKind kind_ = features::PoiseuilleKind::Hagen;
             
     };
 

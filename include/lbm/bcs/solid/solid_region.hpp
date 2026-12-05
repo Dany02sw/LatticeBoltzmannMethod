@@ -28,6 +28,12 @@ namespace lbm::bcs {
             const Coords<D> sizes_;
             Predicate mask_predicate_;
 
-    }; 
+    };
+
+    
+    template <Dim D, detail::MaskPredicate<D> Predicate>
+    [[nodiscard]] constexpr auto makeSolidRegion(const Coords<D>& c, Predicate p) noexcept {
+        return SolidRegion<D, Predicate>{c, std::move(p)};
+    }
 
 } // namespace lbm::bcs
