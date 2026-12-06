@@ -13,8 +13,10 @@ namespace lbm::convergence {
     template <Dim D, postprocess::NormKind NK = postprocess::NormKind::L2>
     class VelocityConvergence {
         public:
-            explicit VelocityConvergence(const grid::MacroStateBuffer<D>& macro, Real tol) noexcept :
-                field_convergence_{macro.velocityField(), macro.velocityFieldOld(), tol} {}
+            explicit VelocityConvergence(
+                const grid::MacroStateBuffer<D>& macro, const GridBuffer<Index>& fluid_nodes, Real tol
+            ) noexcept :
+                field_convergence_{macro.velocityField(), macro.velocityFieldOld(), fluid_nodes, tol} {}
 
             [[nodiscard]] bool isConverged()  const noexcept { return field_convergence_.isConverged();  }
             [[nodiscard]] Real currentError() const noexcept { return field_convergence_.currentError(); }

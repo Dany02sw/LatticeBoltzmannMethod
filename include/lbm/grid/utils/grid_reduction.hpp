@@ -1,8 +1,12 @@
 #pragma once
 
 #include <concepts>
+
 #include <tbx/linalg/operators/concepts.hpp>
+
 #include <lbm/types.hpp>
+#include <lbm/grid/concepts.hpp>
+#include <lbm/grid/utils/grid_index_range.hpp>
 
 
 namespace lbm::grid {
@@ -20,30 +24,43 @@ namespace lbm::grid {
     } // namespace detail
 
 
-    
-    template <typename Traits, typename V>
+
+    template <typename Traits, typename V, IndexRange R>
         requires detail::GridReductionTraits<Traits, V>
-    [[nodiscard]] Real gridReduction(const GridBuffer<V>& grid_field) noexcept {
+    [[nodiscard]] Real gridReduction(const GridBuffer<V>& grid_field, R&& indices) noexcept {
         Real accumulator = Traits::GridReductionOp::template identity<Real>();
-        for (const auto& nodal_field : grid_field)
-            accumulator = Traits::GridReductionOp::apply(accumulator, Traits::nodalContribution(nodal_field));
+        for (Index idx : indices)
+            accumulator = Traits::GridReductionOp::apply(accumulator, Traits::nodalContribution(grid_field[idx]));
         return accumulator;
     }
 
+    template <typename Traits, typename V>
+        requires detail::GridReductionTraits<Traits, V>
+    [[nodiscard]] Real gridReduction(const GridBuffer<V>& grid_field) noexcept {
+        return gridReduction<Traits>(grid_field, gridIndexRange(grid_field));
+    }
+
+    
+
+    template <typename Traits, typename V, IndexRange R>
+        requires detail::GridReductionTraits<Traits, V>
+    [[nodiscard]] Real gridReduction(
+        const GridBuffer<V>& lhs, const GridBuffer<V>& rhs, R&& indices
+    ) noexcept {
+        Real accumulator = Traits::GridReductionOp::template identity<Real>();
+        for (Index idx : indices)
+            accumulator = Traits::GridReductionOp::apply(
+                accumulator, Traits::nodalContribution(lhs[idx], rhs[idx])
+            );
+        return accumulator;
+    }
 
     template <typename Traits, typename V>
         requires detail::GridReductionTraits<Traits, V>
     [[nodiscard]] Real gridReduction(
-        const GridBuffer<V>& lhs,
-        const GridBuffer<V>& rhs
+        const GridBuffer<V>& lhs, const GridBuffer<V>& rhs
     ) noexcept {
-        Real accumulator = Traits::GridReductionOp::template identity<Real>();
-        for (Index i = 0; i < Index(lhs.size()); ++i)
-            accumulator = Traits::GridReductionOp::apply(
-                accumulator,
-                Traits::nodalContribution(lhs[i], rhs[i])
-            );
-        return accumulator;
+        return gridReduction<Traits>(lhs, rhs, gridIndexRange(lhs));
     }
 
 } // namespace lbm::grid

@@ -16,13 +16,11 @@ namespace lbm::convergence {
     class FieldConvergence {
         public:
             FieldConvergence(
-                const GridBuffer<Field<D>>& grid_field_new,
-                const GridBuffer<Field<D>>& grid_field_old,
-                Real tol
+                const GridBuffer<Field<D>>& grid_field_new, const GridBuffer<Field<D>>& grid_field_old,
+                const GridBuffer<Index>& fluid_nodes, Real tol
             ) noexcept :
-                grid_field_new_{grid_field_new},
-                grid_field_old_{grid_field_old},
-                tol_{tol} {}
+                grid_field_new_{grid_field_new}, grid_field_old_{grid_field_old},
+                fluid_nodes_{fluid_nodes}, tol_{tol} {}
 
 
             [[nodiscard]] bool isConverged() const noexcept {
@@ -42,12 +40,13 @@ namespace lbm::convergence {
 
             const GridBuffer<Field<D>>& grid_field_new_;
             const GridBuffer<Field<D>>& grid_field_old_;
+            const GridBuffer<Index>& fluid_nodes_;
             const Real tol_;
             mutable Real current_error_ = std::numeric_limits<Real>::max();
 
             [[nodiscard]] Real computeCurrentError() const noexcept {
-                const Real err = postprocess::gridError<NK>(grid_field_new_, grid_field_old_);
-                const Real den = std::max(EPS, postprocess::gridNorm<NK>(grid_field_new_));
+                const Real err = postprocess::gridError<NK>(grid_field_new_, grid_field_old_, fluid_nodes_);
+                const Real den = std::max(EPS, postprocess::gridNorm<NK>(grid_field_new_, fluid_nodes_));
                 return err / den;
             }
             

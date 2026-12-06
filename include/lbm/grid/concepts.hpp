@@ -1,6 +1,7 @@
 #pragma once
 
 #include <concepts>
+#include <ranges>
 #include <lbm/types.hpp>
 
 namespace lbm::grid {
@@ -45,8 +46,14 @@ namespace lbm::grid {
     
     
     template <typename T>
-    concept MacroStateProvider = requires (const T& t) {
+    concept FluidInfoProvider = requires (const T& t) {
         t.macroState();
+        t.topology().fluid_nodes;
     };
+
+    template <typename R>
+    concept IndexRange =
+        std::ranges::forward_range<R> &&
+        std::convertible_to<std::ranges::range_value_t<R>, Index>;
 
 } // namespace lbm::grid

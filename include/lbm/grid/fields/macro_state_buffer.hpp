@@ -1,5 +1,6 @@
 #pragma once
 
+#include <limits>
 #include <lbm/types.hpp>
 
 namespace lbm::grid {
@@ -7,11 +8,13 @@ namespace lbm::grid {
     template <Dim D>
     class MacroStateBuffer {
         public:
-            explicit MacroStateBuffer(GridVolume grid_volume) {
-                rho_grid_.resize(grid_volume);
-                u_grid_.resize(grid_volume);
-                u_grid_old_.resize(grid_volume);
-            }
+            explicit MacroStateBuffer(GridVolume grid_volume) :
+                rho_grid_(grid_volume, std::numeric_limits<Real>::quiet_NaN()) {
+                    Field<D> nan_field;
+                    nan_field.fill(std::numeric_limits<Real>::quiet_NaN());
+                    u_grid_.resize(grid_volume, nan_field);
+                    u_grid_old_.resize(grid_volume, nan_field);
+                }
 
             void initialize(Index node_idx, Real rho_0, const Field<D>& u_0) noexcept {
                 storeMacroState(node_idx, rho_0, u_0);

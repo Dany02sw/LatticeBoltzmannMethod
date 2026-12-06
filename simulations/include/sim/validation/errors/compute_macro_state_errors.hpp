@@ -26,7 +26,7 @@ namespace sim::validation {
                 requires exact::MacroStateExact<Self, VS::D>
             [[nodiscard]] auto operator()(const lbm::domain::Domain<VS, L, DynBCs>& domain) const {
                 return computeValidationErrors<VS::D>(
-                    domain.layout(), error_weight_,
+                    domain.layout(), domain.topology().fluid_nodes, error_weight_,
                     FieldValidation{
                         domain.macroState().velocityField(),
                         exact::wrapExactField<VS::D, exact::ExactField::Velocity>(self_, it_),

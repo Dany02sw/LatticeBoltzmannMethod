@@ -33,7 +33,7 @@ namespace lbm::solver {
     } 
     
 
-    template <grid::MacroStateProvider Dom>
+    template <grid::FluidInfoProvider Dom>
     [[nodiscard]] constexpr auto makeDefaultSteadyStateRunPolicy(
         Dom& dom,
         Iteration max_it, Real tol, Iteration check_every, Iteration log_every

@@ -135,7 +135,7 @@ namespace lbm::solver {
 
             template <grid::GridScalarField<VS::D> Rho0, grid::GridVectorField<VS::D> U0>
             void initializePopulations(const moments::InitialMacroState<VS, Rho0, U0>& initial_macro_state) noexcept {
-                for (Index idx = 0; idx < domain_.layout().gridVolume(); ++idx) {
+                for (Index idx : domain_.topology().fluid_nodes) {
                     const Coords<VS::D>      coords = domain_.layout().idxToCoords(idx);
                     const Populations<VS::Q> f_eq_0 = collision_step_.computeInitialEquilibriumDistribution(
                         initial_macro_state.rho0(coords),

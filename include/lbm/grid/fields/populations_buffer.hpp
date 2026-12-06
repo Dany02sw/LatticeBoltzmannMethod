@@ -3,6 +3,7 @@
 #include <utility>
 #include <span>
 #include <algorithm>
+#include <limits>
 
 #include <lbm/types.hpp>
 
@@ -12,7 +13,7 @@ namespace lbm::grid {
     class PopulationsBuffer {
         public:
             explicit PopulationsBuffer(GridVolume grid_volume) :
-                f_(grid_volume * Q, Real(0)),
+                f_(grid_volume * Q, std::numeric_limits<Real>::quiet_NaN()),
                 f_new_(f_) {}
 
             void initialize(Index node_idx, const Populations<Q>& f_eq_0) noexcept {

@@ -25,7 +25,7 @@ namespace sim::validation {
                 requires lbm::grid::GridVectorField<UEx, VS::D>
             [[nodiscard]] auto operator()(const lbm::domain::Domain<VS, L, DynBCs>& domain) const {
                 return computeValidationErrors<VS::D>(
-                    domain.layout(), error_weight_,
+                    domain.layout(), domain.topology().fluid_nodes, error_weight_,
                     FieldValidation{domain.macroState().velocityField(), u_ex_fn_, io::velocity_field_name} 
                 );
             }

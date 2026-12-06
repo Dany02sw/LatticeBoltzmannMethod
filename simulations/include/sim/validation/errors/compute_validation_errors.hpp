@@ -14,9 +14,10 @@ namespace sim::validation {
 
     template <lbm::Dim D, lbm::grid::Layout<D> L, typename... Ts, lbm::grid::GridField<Ts, D>... ExactFns>
     [[nodiscard]] std::array<NamedErrors, sizeof...(Ts)> computeValidationErrors(
-        const L& layout, lbm::Real error_weight, const FieldValidation<Ts, ExactFns>&... fields
+        const L& layout, const lbm::GridBuffer<lbm::Index>& fluid_nodes, lbm::Real error_weight,
+        const FieldValidation<Ts, ExactFns>&... fields
     ) noexcept {
-        return { NamedErrors{fields.name, detail::computeFieldErrors<D>(layout, fields, error_weight)}... };
+        return { NamedErrors{fields.name, detail::computeFieldErrors<D>(layout, fluid_nodes, fields, error_weight)}... };
     }
 
 } // namespace sim::validation
