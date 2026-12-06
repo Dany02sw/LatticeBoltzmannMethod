@@ -3,13 +3,13 @@
 #include <utility>
 
 #include <lbm/types.hpp>
-#include <lbm/bcs/detail/concepts.hpp>
+#include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/solid/detail/collect_masked_nodes.hpp>
 
 
 namespace lbm::bcs {
 
-    template <Dim D_, detail::MaskPredicate<D_> Predicate>
+    template <Dim D_, MaskPredicate<D_> Predicate>
     class SolidRegion {
         public:
             static constexpr Dim D = D_;
@@ -31,9 +31,9 @@ namespace lbm::bcs {
     };
 
     
-    template <Dim D, detail::MaskPredicate<D> Predicate>
-    [[nodiscard]] constexpr auto makeSolidRegion(const Coords<D>& c, Predicate p) noexcept {
-        return SolidRegion<D, Predicate>{c, std::move(p)};
+    template <Dim D, MaskPredicate<D> Predicate>
+    [[nodiscard]] constexpr auto makeSolidRegion(const Coords<D>& sizes, Predicate p) noexcept {
+        return SolidRegion<D, Predicate>{sizes, std::move(p)};
     }
 
 } // namespace lbm::bcs

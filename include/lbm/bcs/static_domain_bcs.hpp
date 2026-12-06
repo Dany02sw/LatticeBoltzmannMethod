@@ -10,27 +10,23 @@
 #include <lbm/grid/topology_context.hpp>
 #include <lbm/grid/distr_indices.hpp>
 #include <lbm/bcs/concepts.hpp>
-#include <lbm/bcs/detail/concepts.hpp>
 
 
 namespace lbm::bcs {
 
     template <
-        velocity::VelocitySet        VS,
-        grid::Layout<VS::D>          L,
-        StaticBC<VS, L>              Policy,
-        detail::MaskPredicate<VS::D> Predicate
+        velocity::VelocitySet VS, grid::Layout<VS::D> L,
+        StaticBC<VS, L> Policy, MaskPredicate<VS::D> Predicate
     >
     struct StaticEntry {
         using PolicyType = Policy;
         Predicate owns;
     };
+    
 
     template <
-        velocity::VelocitySet        VS,
-        grid::Layout<VS::D>          L,
-        StaticBC<VS, L>              Policy,
-        detail::MaskPredicate<VS::D> Predicate
+        velocity::VelocitySet VS, grid::Layout<VS::D> L,
+        StaticBC<VS, L> Policy, MaskPredicate<VS::D> Predicate
     >
     [[nodiscard]] constexpr auto makeStaticEntry(Predicate owns) noexcept {
         return StaticEntry<VS, L, Policy, Predicate>{std::move(owns)};

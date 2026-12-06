@@ -5,7 +5,7 @@
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
 
-#include <lbm/bcs/detail/concepts.hpp>
+#include <lbm/bcs/concepts.hpp>
 #include <lbm/bcs/dynamic/detail/wall_link.hpp>
 #include <lbm/bcs/dynamic/detail/wall_correction.hpp>
 #include <lbm/bcs/dynamic/detail/collect_bounceback_links.hpp>
@@ -24,7 +24,7 @@ namespace lbm::bcs {
         public:
             static constexpr Dim D = VS::D;
 
-            template <detail::MaskPredicate<D> Predicate>
+            template <MaskPredicate<D> Predicate>
             explicit HalfwayBouncebackWithMomentum(grid::Grid<VS, L>& grid, UWall u_wall, Predicate owns_raw_target) :
                 populations_{grid.populations()},
                 macro_state_{grid.macroState()},

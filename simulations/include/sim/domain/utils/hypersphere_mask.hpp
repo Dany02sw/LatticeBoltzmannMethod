@@ -1,6 +1,7 @@
 #pragma once
 
 #include <lbm/types.hpp>
+#include <sim/domain/utils/detail/not_excluded_axis.hpp>
 
 namespace sim::domain::utils {
 
@@ -11,9 +12,7 @@ namespace sim::domain::utils {
     
     } // namespace detail
 
-    inline constexpr lbm::DimIndex kNotExcludedAxis = -1;
-
-    template <lbm::Dim D, lbm::DimIndex ExcludedAxis = kNotExcludedAxis>
+    template <lbm::Dim D, lbm::DimIndex ExcludedAxis = detail::kNotExcludedAxis>
         requires (D >= 2)
     struct Hypersphere {
         lbm::Coords<D> center;
