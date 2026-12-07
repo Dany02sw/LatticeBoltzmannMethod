@@ -23,7 +23,6 @@
 #include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/resolve_flow_axis.hpp>
-#include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>
 #include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
 

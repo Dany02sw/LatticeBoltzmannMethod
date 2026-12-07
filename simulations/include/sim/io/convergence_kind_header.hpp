@@ -1,15 +1,15 @@
 #pragma once
 
 #include <string_view>
-#include <stdexcept>
 #include <sim/validation/descriptors/convergence_kind.hpp>
+#include <sim/io/detail/throw_invalid.hpp>
 
 namespace sim::io {
 
     namespace detail {
     
         [[noreturn]] inline void throwInvalidConvergenceKind() {
-            throw std::invalid_argument("Invalid Convergence Kind!");
+            throwInvalid("Convergence Kind");
         }
     
     } // namespace detail

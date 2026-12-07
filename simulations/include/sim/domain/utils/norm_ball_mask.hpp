@@ -40,20 +40,39 @@ namespace sim::domain::utils {
 
     template <lbm::Dim D, lbm::postprocess::NormKind NK, lbm::DimIndex ExcludedAxis = detail::kNotExcludedAxis>
         requires (D >= 2)
-    struct NormBall {
-        lbm::Coords<D> center;
-        lbm::Coord     radius;
+    class NormBall {
+        public:
+            explicit NormBall(lbm::Coords<D> center, lbm::Coord radius) noexcept :
+                center_{std::move(center)}, radius_{radius}, threshold_{Traits::apply(radius)} {}
 
-        [[nodiscard]] constexpr bool operator()(const lbm::Coords<D>& c) const noexcept {
-            using tbx::linalg::operator-;
-            lbm::Coords<D> diff = c - center;
-            if constexpr (ExcludedAxis >= 0) {
-                static_assert(ExcludedAxis < D, "ExcludedAxis cannot exceed physical dimension");
-                diff[ExcludedAxis] = 0;
+            [[nodiscard]] constexpr bool operator()(const lbm::Coords<D>& c) const noexcept {
+                using tbx::linalg::operator-;
+                lbm::Coords<D> diff = c - center_;
+                if constexpr (ExcludedAxis >= 0) {
+                    static_assert(ExcludedAxis < D, "ExcludedAxis cannot exceed physical dimension");
+                    diff[ExcludedAxis] = 0;
+                }
+                return Traits::apply(diff) <= threshold_;
             }
-            using Traits = detail::NormBallTraits<NK>;
-            return Traits::apply(diff) <= Traits::apply(radius);
-        }
+
+        private:
+            using Traits = detail::NormBallTraits<NK>;    
+            lbm::Coords<D> center_;
+            lbm::Coord     radius_;
+            lbm::Coord     threshold_;
     };
+
+    template <lbm::Dim D, lbm::DimIndex ExcludedAxis = detail::kNotExcludedAxis>
+    using Hypercube = NormBall<D, lbm::postprocess::NormKind::LInf, ExcludedAxis>;
+
+    template <lbm::Dim D, lbm::DimIndex ExcludedAxis = detail::kNotExcludedAxis>
+    using Hypersphere = NormBall<D, lbm::postprocess::NormKind::L2, ExcludedAxis>;
+
+    template <lbm::Dim D, lbm::DimIndex ExcludedAxis = detail::kNotExcludedAxis>
+    using Octahedron = NormBall<D, lbm::postprocess::NormKind::L1, ExcludedAxis>;
+
+    template <lbm::Dim D, lbm::DimIndex FlowAxis>
+        requires (D == 3)
+    using Cylinder = Hypersphere<D, FlowAxis>;
 
 } // namespace sim::domain::utils

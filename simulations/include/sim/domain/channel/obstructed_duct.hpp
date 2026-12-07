@@ -21,7 +21,7 @@ namespace sim::domain::channel {
         lbm::bcs::MaskPredicate<VS::D> ObstaclePredicate, typename... LayoutArgs
     >
         requires std::constructible_from<L, LayoutArgs...>
-    [[nodiscard]] auto makeDuctWithObstacleDomain(ObstaclePredicate&& solid_owns, LayoutArgs&&... layout_args) {
+    [[nodiscard]] auto makeObstructedDuctDomain(ObstaclePredicate&& solid_owns, LayoutArgs&&... layout_args) {
         static_assert(VS::D >= 2, "Cannot create a domain with an obstacle in dimension D < 2");
         auto [grid, duct_entries] = makeStaticChannelBcs<VS, L, FlowAxisIdx, lbm::bcs::HalfwayBounceback<VS, L>, lbm::bcs::Periodic<VS, L>>(
             std::forward<LayoutArgs>(layout_args)...

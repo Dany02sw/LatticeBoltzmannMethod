@@ -21,7 +21,6 @@
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_macro_state_errors.hpp>
-#include <sim/cases/detail/resolve_instance_params.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
 
