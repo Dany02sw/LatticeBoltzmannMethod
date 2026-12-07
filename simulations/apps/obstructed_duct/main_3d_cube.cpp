@@ -5,6 +5,6 @@
 
 int main () {
     using VS = lbm::velocity::D3Q27;
-    sim::app::runObstructedDuctLInfForward<VS>();
+    sim::app::runObstructedDuctLInfForwardSteadyState<VS>();
     return 0;
 }

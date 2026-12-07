@@ -58,7 +58,8 @@ namespace sim::runners {
         WithInstance&& with_instance,
         std::string_view case_tag
     ) {
-        std::filesystem::path dir = io::resultsDir(case_tag);
+        std::string run_tag = io::resultsTag<VS::D>(case_tag, run_params.n, physics.Re);
+        std::filesystem::path dir = io::pvdResultsDir(case_tag, std::move(run_tag));
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
         const setup::LatticeInstanceParams params{run_params, nu};
         std::forward<WithInstance>(with_instance)(
