@@ -29,10 +29,10 @@ namespace sim::app {
             lbm::Iteration                max_it_base = detail::conv_test_max_it_base
         ) {  
             using L = lbm::grid::CartesianLayout<VS::D>;
-            constexpr std::size_t WallAxisIdx = 1;
+            constexpr std::size_t WallAxis = 1;
             return validation::runMonophaseConvergenceTest<VS, Traits>(
                 physics, settings, max_it_base,
-                cases::CouetteRefinementStepFactory<VS, L, WallAxisIdx, Traits>{}
+                cases::CouetteRefinementStepFactory<VS, L, WallAxis, Traits>{}
             );
         }
     };
@@ -51,10 +51,10 @@ namespace sim::app {
         setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D, detail::RunKind::SteadyState>()
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxisIdx = 1;
+        constexpr std::size_t WallAxis = 1;
         runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
-            cases::WithCouetteInstance<VS, L, WallAxisIdx>{},
+            cases::WithCouetteInstance<VS, L, WallAxis>{},
             "couette"
         );
     }

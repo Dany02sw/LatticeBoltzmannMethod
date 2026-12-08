@@ -29,7 +29,7 @@
 namespace sim::cases {
 
     template <
-        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxis,
         typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
     >
     struct WithCouetteInstance {
@@ -39,9 +39,9 @@ namespace sim::cases {
             const setup::LatticeInstanceParams& params, F&& continuation
         ) const {
             constexpr domain::axis::AxisSide moving_wall_side = domain::axis::AxisSide::Plus;
-            auto u_wall_fn = detail::makeMovingWallConstantVelocity<VS, WallAxisIdx>(params.u);
+            auto u_wall_fn = detail::makeMovingWallConstantVelocity<VS, WallAxis>(params.u);
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
-            auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxisIdx, moving_wall_side>(u_wall_fn, sizes);
+            auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxis, moving_wall_side>(u_wall_fn, sizes);
             const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
             auto forcing = lbm::forcing::NoForcing<VS>{};
             auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
@@ -54,7 +54,7 @@ namespace sim::cases {
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx,
+        std::size_t WallAxis,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
         validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
@@ -70,9 +70,9 @@ namespace sim::cases {
 
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
-                    ref, WithCouetteInstance<VS, L, WallAxisIdx>{},
+                    ref, WithCouetteInstance<VS, L, WallAxis>{},
                     [] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
-                        exact::CouetteExactSolution<VS::D, flow_axis_, WallAxisIdx> sol{lbm::Real(p.n), p.u};
+                        exact::CouetteExactSolution<VS::D, flow_axis_, WallAxis> sol{lbm::Real(p.n), p.u};
                         return validation::ComputeVelocityErrors{std::move(sol), cell_measure};
                     }
                 );
@@ -81,7 +81,7 @@ namespace sim::cases {
 
         private:
             detail::SteadyStateMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
-            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
+            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxis>();
 
     };
 
@@ -90,7 +90,7 @@ namespace sim::cases {
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx,
+        std::size_t WallAxis,
         validation::RefinementsTraitsProvider Traits
     >
     struct CouetteRefinementStepFactory {
@@ -102,7 +102,7 @@ namespace sim::cases {
             setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return CouetteRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
+            return CouetteRefinementStep<VS, L, WallAxis, Traits, NuP, MaxItP>{
                 std::move(physics), std::move(settings),
                 std::move(nu_policy), std::move(max_it_policy)
             };

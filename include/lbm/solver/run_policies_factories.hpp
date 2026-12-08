@@ -7,6 +7,7 @@
 #include <lbm/solver/concepts.hpp>
 #include <lbm/convergence/concepts.hpp>
 #include <lbm/convergence/default_convergence_criterion_factory.hpp>
+#include <lbm/convergence/default_plateau_convergence_criterion_factory.hpp>
 #include <lbm/grid/concepts.hpp>
 
 
@@ -45,6 +46,18 @@ namespace lbm::solver {
     }
 
 
+    template <grid::FluidInfoProvider Dom>
+    [[nodiscard]] constexpr auto makeDefaultPlateauSteadyStateRunPolicy(
+        Dom& dom,
+        Iteration max_it, Real plateau_tol, Iteration lookback, Iteration check_every, Iteration log_every
+    ) {
+        return makeSteadyStateRunPolicy(
+            convergence::makeDefaultPlateauConvergenceCriterion(dom, plateau_tol, lookback, check_every, log_every),
+            max_it
+        );
+    }
+
+
     
     [[nodiscard]] constexpr auto makeFixedIterationRunPolicy(Iteration n_step) noexcept {
         return [n_step] (AdvancableSolver auto& solver) noexcept -> Iteration { return solver.advance(n_step); };
@@ -69,7 +82,7 @@ namespace lbm::solver {
             Iteration remainder_;
 
             [[nodiscard]] static Iteration nChunksInit(Iteration max_it, Iteration chunk_size) {
-                if (chunk_size == 0)
+                if (chunk_size <= 0)
                     throw std::invalid_argument("Chunk size must be > 0");
                 return max_it / chunk_size;
             }

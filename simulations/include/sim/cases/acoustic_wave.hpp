@@ -57,6 +57,14 @@ namespace sim::cases {
                 const setup::Physics<VS::D>& physics, const auto&, const setup::LatticeInstanceParams& params,
                 F&& continuation
             ) const {
+                return (*this)(physics, params, std::forward<F>(continuation));
+            }
+
+            template <typename F>
+            auto operator()(
+                const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
+                F&& continuation
+            ) const {
                 const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
                 auto dom = domain::axis::makeAcousticWaveDomain<VS, L>(sizes);
                 const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(params.n)};
@@ -106,7 +114,6 @@ namespace sim::cases {
         private:
             detail::UnsteadyMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
             lbm::Real delta_rho_;
-
     };
 
 

@@ -50,7 +50,7 @@ namespace sim::cases {
 
             template <typename F>
             auto operator()(
-                const setup::Physics<VS::D>& physics, lbm::Iteration, const setup::LatticeInstanceParams& params,
+                const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
                 F&& continuation, lbm::Coord length_ratio = lbm::Coord(2)
             ) const {
                 return core(

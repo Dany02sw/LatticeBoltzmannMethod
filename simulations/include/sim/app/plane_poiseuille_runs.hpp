@@ -24,9 +24,9 @@ namespace sim::app {
     struct PlanePoiseuilleConvergenceTest{
         template <lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits>
         auto run(
-            setup::Physics<VS::D> physics          = detail::conv_test_physics<VS::D>,
-            setup::SteadyStateRunSettings settings = detail::conv_test_rates_settings,
-            lbm::Iteration max_it_base             = detail::conv_test_max_it_base
+            setup::Physics<VS::D>         physics     = detail::conv_test_physics<VS::D>,
+            setup::SteadyStateRunSettings settings    = detail::conv_test_rates_settings,
+            lbm::Iteration                max_it_base = detail::conv_test_max_it_base
         ) {  
             using L = lbm::grid::CartesianLayout<VS::D>;
             constexpr std::size_t WallAxisIdx = 1;

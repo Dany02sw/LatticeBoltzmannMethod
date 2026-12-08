@@ -49,9 +49,9 @@ namespace sim::app {
 
     template <lbm::velocity::VelocitySet VS>
     void runTaylorGreenVortexForward(
-        setup::Physics<VS::D>      physics    = detail::forward_run_physics<VS::D>,
-        lbm::Iteration             save_every = detail::forward_unsteady_save_every,
-        setup::LatticeRunParams    run_params = detail::forwardRunParams<VS::D, detail::RunKind::Unsteady>()
+        setup::Physics<VS::D>   physics    = detail::forward_run_physics<VS::D>,
+        lbm::Iteration          save_every = detail::forward_unsteady_save_every,
+        setup::LatticeRunParams run_params = detail::forwardRunParams<VS::D, detail::RunKind::Unsteady>()
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
         runners::runForwardUnsteady<VS, L>(

@@ -29,7 +29,7 @@
 namespace sim::cases {
 
     template <
-        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxisIdx,
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxis,
         typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
     >
     struct WithPlanePoiseuilleInstance {
@@ -38,10 +38,10 @@ namespace sim::cases {
             const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
             const setup::LatticeInstanceParams& params, F&& continuation
         ) const {   
-            constexpr std::size_t flow_axis = detail::resolveFlowAxis<WallAxisIdx>();
+            constexpr std::size_t flow_axis = detail::resolveFlowAxis<WallAxis>();
             constexpr features::PoiseuilleKind kind = features::PoiseuilleKind::Plane;
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
-            auto dom = domain::channel::makePoiseuilleDomain<VS, L, WallAxisIdx>(sizes);
+            auto dom = domain::channel::makePoiseuilleDomain<VS, L, WallAxis>(sizes);
             const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
             const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, flow_axis, kind>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(params.n), params.u
@@ -55,7 +55,7 @@ namespace sim::cases {
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx,
+        std::size_t WallAxis,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
         validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
@@ -71,9 +71,9 @@ namespace sim::cases {
 
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
-                    ref, WithPlanePoiseuilleInstance<VS, L, WallAxisIdx>{},
+                    ref, WithPlanePoiseuilleInstance<VS, L, WallAxis>{},
                     [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
-                        exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxisIdx> sol{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
+                        exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxis> sol{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
                         return validation::ComputeVelocityErrors{std::move(sol), cell_measure};
                     }
                 );
@@ -82,7 +82,7 @@ namespace sim::cases {
 
         private:
             detail::SteadyStateMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
-            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxisIdx>();
+            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxis>();
 
     };
 
@@ -90,7 +90,7 @@ namespace sim::cases {
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
-        std::size_t WallAxisIdx,
+        std::size_t WallAxis,
         validation::RefinementsTraitsProvider Traits
     >
     struct PlanePoiseuilleRefinementStepFactory {
@@ -102,7 +102,7 @@ namespace sim::cases {
             setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return PlanePoiseuilleRefinementStep<VS, L, WallAxisIdx, Traits, NuP, MaxItP>{
+            return PlanePoiseuilleRefinementStep<VS, L, WallAxis, Traits, NuP, MaxItP>{
                 std::move(physics), std::move(settings),
                 std::move(nu_policy), std::move(max_it_policy)
             };

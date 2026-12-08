@@ -41,7 +41,7 @@ namespace sim::cases::detail {
                 nu_policy_{std::move(nu_policy)}, max_it_policy_{std::move(max_it_policy)} {}
 
 
-            template <MonophaseInstanceObject<VS> WI, typename ComputeErrorsFnFactory>
+            template <MonophaseInstance<VS, RunSettings> WI, typename ComputeErrorsFnFactory>
             [[nodiscard]] auto operator()(
                 Traits::RefType ref, WI with_instance, ComputeErrorsFnFactory&& make_compute_errors_fn
             ) {

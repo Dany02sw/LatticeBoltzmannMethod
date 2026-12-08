@@ -78,8 +78,17 @@ namespace sim::cases {
     >
     struct WithTaylorGreenVortexInstance {
         template <typename F>
+            requires (VS::D == 2)
         auto operator()(
             const setup::Physics<VS::D>& physics, const auto&, const setup::LatticeInstanceParams& params,
+            F&& continuation
+        ) const {
+            return (*this)(physics, params, std::forward<F>(continuation));
+        }
+
+        template <typename F>
+        auto operator()(
+            const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
             F&& continuation
         ) const {
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);

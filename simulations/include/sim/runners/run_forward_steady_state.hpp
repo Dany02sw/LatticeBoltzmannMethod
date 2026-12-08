@@ -19,9 +19,9 @@
 
 namespace sim::runners {
 
-    template <lbm::velocity::VelocitySet VS, cases::MonophaseInstanceObject<VS> WithInstance>
+    template <lbm::velocity::VelocitySet VS, typename Settings, cases::MonophaseInstance<VS, Settings> WithInstance>
     void runForwardSteadyState(
-        const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
+        const setup::Physics<VS::D>& physics, const Settings& settings,
         const setup::LatticeRunParams& run_params,
         WithInstance&& with_instance,
         std::string_view case_tag

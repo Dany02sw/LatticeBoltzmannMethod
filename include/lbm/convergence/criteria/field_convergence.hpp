@@ -8,6 +8,7 @@
 #include <lbm/postprocess/norm/grid_norm.hpp>
 #include <lbm/postprocess/errors/grid_errors.hpp>
 #include <lbm/postprocess/norm/norm_kind.hpp>
+#include <lbm/convergence/criteria/detail/eps.hpp>
 
 
 namespace lbm::convergence {
@@ -24,7 +25,7 @@ namespace lbm::convergence {
 
 
             [[nodiscard]] bool isConverged() const noexcept {
-                current_error_ = computeCurrentError();
+                computeCurrentError();
                 return current_error_ < tol_;
             }
 
@@ -34,22 +35,20 @@ namespace lbm::convergence {
                 return postprocess::gridNormName<NK>();
             }
 
+            void computeCurrentError() const noexcept {
+                const Real err = postprocess::gridError<NK>(grid_field_new_, grid_field_old_, fluid_nodes_);
+                const Real den = std::max(detail::eps, postprocess::gridNorm<NK>(grid_field_new_, fluid_nodes_));
+                current_error_ = err / den;
+            }
+
 
         private:
-            static constexpr Real EPS = Real(1e-14);
-
             const GridBuffer<Field<D>>& grid_field_new_;
             const GridBuffer<Field<D>>& grid_field_old_;
             const GridBuffer<Index>& fluid_nodes_;
             const Real tol_;
             mutable Real current_error_ = std::numeric_limits<Real>::max();
 
-            [[nodiscard]] Real computeCurrentError() const noexcept {
-                const Real err = postprocess::gridError<NK>(grid_field_new_, grid_field_old_, fluid_nodes_);
-                const Real den = std::max(EPS, postprocess::gridNorm<NK>(grid_field_new_, fluid_nodes_));
-                return err / den;
-            }
-            
     };
 
 } // namespace lbm::convergence

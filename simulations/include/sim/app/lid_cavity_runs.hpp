@@ -44,10 +44,10 @@ namespace sim::app {
         setup::LatticeRunParams run_params
     ) {
         using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxisIdx = 1;
+        constexpr std::size_t WallAxis = 1;
         runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
-            cases::WithLidCavityInstance<VS, L, WallAxisIdx>{},
+            cases::WithLidCavityInstance<VS, L, WallAxis>{},
             "lid_cavity"
         );
     }

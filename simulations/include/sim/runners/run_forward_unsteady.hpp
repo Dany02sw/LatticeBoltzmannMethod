@@ -50,7 +50,7 @@ namespace sim::runners {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
-        cases::MonophaseInstanceObject<VS> WithInstance
+        cases::UnsteadyMonophaseInstance<VS> WithInstance
     >
     void runForwardUnsteady(
         const setup::Physics<VS::D>& physics, lbm::Iteration save_every,
@@ -63,7 +63,7 @@ namespace sim::runners {
         const lbm::Real nu = lbm::utils::computeViscosityFromReynolds(run_params.u, run_params.n, physics.Re);
         const setup::LatticeInstanceParams params{run_params, nu};
         std::forward<WithInstance>(with_instance)(
-            physics, save_every, params,
+            physics, params,
             [&, dir = std::move(dir)] (auto& solver, auto&) {
                 lbm::postprocess::MacroStatePvdWriter<VS::D, L> pvd_writer{
                     dir, case_tag, solver.domain().layout()

@@ -18,6 +18,8 @@ namespace lbm::convergence {
             ) noexcept :
                 field_convergence_{macro.velocityField(), macro.velocityFieldOld(), fluid_nodes, tol} {}
 
+            void computeCurrentError() const noexcept { field_convergence_.computeCurrentError(); }
+             
             [[nodiscard]] bool isConverged()  const noexcept { return field_convergence_.isConverged();  }
             [[nodiscard]] Real currentError() const noexcept { return field_convergence_.currentError(); }
 
