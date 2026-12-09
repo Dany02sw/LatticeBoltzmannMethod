@@ -34,9 +34,9 @@ namespace sim::cases {
     >
     class WithObstructedDuctInstance {
         public:
-            template <typename F>
+            template <typename F, typename Settings>
             auto operator()(
-                const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
+                const setup::Physics<VS::D>& physics, const Settings& settings,
                 const setup::LatticeInstanceParams& params, F&& continuation,
                 lbm::Coord length_ratio = lbm::Coord(2)
             ) const {
@@ -72,7 +72,7 @@ namespace sim::cases {
                 const lbm::Coord radius = params.n / 8;
                 auto center = utils::minSideCenter(sizes);
                 center[FlowAxis] = sizes[FlowAxis] / 4;
-                center[utils::resolveAxis<FlowAxis>()] += radius / 10; // breaks mirror symmetry to seed vortex shedding            
+                center[utils::resolveAxis<FlowAxis>()] += radius / 4; // breaks mirror symmetry to seed vortex shedding            
                 auto obst_owns = domain::utils::NormBall<VS::D, NK>{center, radius};
                 auto dom = domain::channel::makeObstructedDuctDomain<VS, L, FlowAxis>(obst_owns, sizes);
                 const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);

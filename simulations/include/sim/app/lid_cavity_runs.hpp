@@ -59,7 +59,7 @@ namespace sim::app {
         runLidCavityForward<VS>(
             setup::Physics<VS::D>{ .Re = lid_cavity_setup.Re },
             setup::SteadyStateRunSettings{ .tol = lid_cavity_setup.tol, .check_every = lbm::Iteration(1e3), .log_every = lbm::Iteration(1e3) },
-            setup::LatticeRunParams{ .n = lid_cavity_setup.n, .u = 1e-1, .max_it = lbm::Iteration(2e5) }
+            setup::LatticeRunParams{ .n = lid_cavity_setup.n, .u = 1e-1, .max_it = lbm::Iteration(3e5) }
         );
     }
 
