@@ -1,24 +1,18 @@
 #!/usr/bin/env python3
 """Generate unrolled C++ MRT collision code from a sympy transformation matrix.
 
-Runs the velocity-set/matrix consistency check first (see mrt_consistency.py),
-then writes the generated code to mrt_cpp_codes_output/<lattice>_mrt.inc.
-
-CLI usage (after `pip install -e .` from the repo root):
-    lbm mrtgen d3q15                   # check, generate, save to file
-    lbm mrtgen d3q15 --stdout          # also print the generated code
-    lbm mrtgen d3q15 --skip-check      # skip the consistency check
+The matrix is first reordered to the population order the project's own
+velocity-set header actually uses (see mrt_reorder.py) -- there's no way to
+generate correct code without it, so a missing/unreadable header is a hard
+error here, unlike the --skip-check path below, which only skips the
+separate diagnostic check (see mrt_consistency.py).
 """
-
-import argparse
-import sys
 
 import sympy as sp
 
-from .._cli_common import command_parser
 from ._paths import OUTPUT_DIR
 from .mrt_consistency import check_lattice
-from .mrt_matrices import LATTICES
+from .mrt_reorder import matrix_for_actual_ordering
 
 
 def _field_widths(M, Q):
@@ -60,13 +54,13 @@ def _backward_transform_lines(M, Q):
     lines = ["// --- Backward Transformation (Moments -> New Populations) ---"]
     for i in range(Q):
         simplified_expr = sp.simplify(populations_equations[i])
-        lines.append(f"g.f_new(idx, {i}) = {simplified_expr};")
+        lines.append(f"f_new[{i}] = {simplified_expr};")
     return lines
 
 
 def generate_mrt_cpp_code(lattice_name):
     """Build the full generated C++ source for a lattice, as a single string."""
-    M = LATTICES[lattice_name]
+    M, *_ = matrix_for_actual_ordering(lattice_name)
     Q = M.rows
     coeff_width, f_width, idx_width = _field_widths(M, Q)
 
@@ -93,40 +87,21 @@ def _ensure_output_dir():
     return OUTPUT_DIR
 
 
-def main():
-    run(_build_parser().parse_args())
-
-
-def _build_parser(subparsers=None):
-    parser = command_parser(subparsers, "mrtgen", __doc__)
-    parser.add_argument("lattice", choices=sorted(LATTICES.keys()), help="the velocity set to generate code for")
-    parser.add_argument("--stdout", action="store_true", help="also print the generated code")
-    parser.add_argument("--skip-check", action="store_true", help="skip the velocity-set consistency check")
-    return parser
-
-
-def run(args):
-    if not args.skip_check:
-        result = check_lattice(args.lattice)
+def run(lattice_name, stdout=False, skip_check=False):
+    if not skip_check:
+        result = check_lattice(lattice_name)
         if result is False:
-            print(f"Aborting: '{args.lattice}' failed the consistency check.", file=sys.stderr)
-            sys.exit(1)
+            raise SystemExit(f"Aborting: '{lattice_name}' failed the consistency check.")
 
-    code = generate_mrt_cpp_code(args.lattice)
+    try:
+        code = generate_mrt_cpp_code(lattice_name)
+    except (FileNotFoundError, ValueError) as error:
+        raise SystemExit(f"Aborting: {error}") from None
 
     out_dir = _ensure_output_dir()
-    out_path = out_dir / f"{args.lattice}_mrt.inc"
+    out_path = out_dir / f"{lattice_name}_mrt.inc"
     out_path.write_text(code)
     print(f"Written: {out_path}")
 
-    if args.stdout:
+    if stdout:
         print(code)
-
-
-def add_subparser(subparsers):
-    """Register this command under the aggregated `lbm` parser."""
-    _build_parser(subparsers).set_defaults(func=run)
-
-
-if __name__ == "__main__":
-    main()

@@ -1,36 +1,56 @@
 #!/usr/bin/env python3
-"""LBM project command-line toolkit. Run `lbm <command> --help` for details on any command."""
+"""LBM project command-line toolkit."""
 
-import argparse
+import typer
 
-from tools.python.lbm.mrt import mrt_consistency
-from tools.python.lbm.mrt import generate_mrt, mrt_clear
-from tools.python.lbm.validation import plot_rates
-from tools.python.lbm.validation import print_rates
-from tools.python.lbm.visualization import export_vtk
-from tools.python.lbm.visualization import visualize
+from .mrt import generate_mrt, mrt_clear, mrt_consistency
+from .mrt.mrt_matrices import LATTICES
 
-# Adding a new command: give the module an add_subparser(subparsers) + run(args)
-# (see tools/_cli_common.py and any existing module for the pattern), then list it here.
-COMMAND_MODULES = [
-    generate_mrt,
-    mrt_consistency,
-    mrt_clear,
-    visualize,
-    export_vtk,
-    print_rates,
-    plot_rates,
-]
+app = typer.Typer(help=__doc__, no_args_is_help=True, add_completion=False)
+
+_LATTICE_CHOICES = sorted(LATTICES.keys())
+
+
+def _check_lattice_name(lattice):
+    if lattice not in LATTICES:
+        raise typer.BadParameter(f"unknown lattice '{lattice}'. Choices: {', '.join(_LATTICE_CHOICES)}")
+
+
+@app.command("mrt-gen")
+def mrt_gen(
+    lattice: str = typer.Argument(..., help=f"velocity set to generate code for ({', '.join(_LATTICE_CHOICES)})"),
+    stdout: bool = typer.Option(False, help="also print the generated code"),
+    skip_check: bool = typer.Option(False, "--skip-check", help="skip the velocity-set consistency check"),
+):
+    """Generate unrolled C++ MRT collision code for a lattice."""
+    _check_lattice_name(lattice)
+    generate_mrt.run(lattice, stdout=stdout, skip_check=skip_check)
+
+
+@app.command("mrt-check")
+def mrt_check(
+    lattice: str = typer.Argument(None, help="lattice to check (omit when using --all)"),
+    all_: bool = typer.Option(False, "--all", help="check every lattice"),
+):
+    """Compare every velocity-set header against its MRT matrix."""
+    if not all_ and lattice is None:
+        raise typer.BadParameter("specify a lattice name, or use --all")
+    if lattice is not None:
+        _check_lattice_name(lattice)
+    mrt_consistency.run(lattice, all_)
+
+
+@app.command("mrt-clear")
+def mrt_clear_cmd(
+    lattice: str = typer.Argument(..., help="lattice to clear, or 'all'"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="list files without deleting them"),
+):
+    """Remove previously generated MRT C++ output files."""
+    mrt_clear.run(lattice, dry_run=dry_run)
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="lbm", description=__doc__)
-    subparsers = parser.add_subparsers(dest="command", required=True)
-    for module in COMMAND_MODULES:
-        module.add_subparser(subparsers)
-
-    args = parser.parse_args()
-    args.func(args)
+    app()
 
 
 if __name__ == "__main__":

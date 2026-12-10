@@ -1,55 +1,21 @@
 #!/usr/bin/env python3
 """Consistency checker between LBM velocity-set headers and their MRT matrices.
 
-Reads (cx, cy, cz, opp) straight from the C++ header of each lattice and
-compares them against the corresponding sympy matrix in mrt_matrices.LATTICES.
-Row positions are not assumed: momentum rows are located by content, so the
-check is independent of how a matrix orders its moments.
-
-CLI usage (after `pip install -e .` from the repo root):
-    lbm mrt-check d3q15       # check a single lattice
-    lbm mrt-check --all       # check every lattice in LATTICES
+Reorders each lattice's literature matrix to the population ordering its
+velocity-set header actually uses (see mrt_reorder.py), then checks: opp[]
+is self-consistent, the reordered matrix's jx/jy/jz rows equal the header's
+own cx/cy/cz, and its rows are mutually orthogonal. Row positions are not
+assumed: momentum rows are located by content, so the check is independent
+of how a matrix orders its moments.
 """
 
-import re
 import sys
 
 import sympy as sp
 
-from .._cli_common import command_parser
-from ._paths import VELOCITY_SETS_DIR
 from .mrt_matrices import LATTICES
-
-# Only needed when a lattice's header filename doesn't follow the "<name>.hpp" convention.
-HEADER_OVERRIDES = {}
-
-
-def header_path_for(lattice_name):
-    """Resolve the header file path for a given lattice name."""
-    filename = HEADER_OVERRIDES.get(lattice_name, f"{lattice_name}.hpp")
-    return VELOCITY_SETS_DIR / filename
-
-
-def extract_array(header_text, name):
-    """Extract a std::array<int, N> body (cx, cy, cz, opp, ...) from header source."""
-    pattern = rf'std::array<int,\s*\d+>\s*{name}\s*=\s*\{{(.*?)\}};'
-    match = re.search(pattern, header_text, re.DOTALL)
-    if not match:
-        return None  # e.g. cz doesn't exist in a 2D set
-    body = re.sub(r'//.*', '', match.group(1))
-    return [int(x) for x in body.split(',') if x.strip() != '']
-
-
-def load_velocity_set(header_path):
-    """Read cx, cy, cz, opp straight from a velocity-set header file."""
-    text = header_path.read_text()
-    cx = extract_array(text, "cx")
-    opp = extract_array(text, "opp")
-    if cx is None or opp is None:
-        raise ValueError(f"{header_path}: could not find cx/opp arrays")
-    cy = extract_array(text, "cy") or [0] * len(cx)
-    cz = extract_array(text, "cz") or [0] * len(cx)
-    return cx, cy, cz, opp
+from .mrt_reorder import matrix_for_actual_ordering
+from .velocity_header import header_path_for
 
 
 def opp_is_consistent(cx, cy, cz, opp):
@@ -98,7 +64,8 @@ def monomial_library(cx, cy, cz):
 
 
 def check_mrt_consistency(cx, cy, cz, opp, M, name=""):
-    """Run all checks between a velocity set (cx, cy, cz, opp) and matrix M."""
+    """Run all checks between a velocity set (cx, cy, cz, opp) and matrix M
+    (already reordered to that velocity set's population order)."""
     print(f"=== {name}  (Q={len(cx)}) ===")
     ok = True
 
@@ -107,6 +74,9 @@ def check_mrt_consistency(cx, cy, cz, opp, M, name=""):
     ok &= opp_ok
 
     for label, target in (("cx", cx), ("cy", cy), ("cz", cz)):
+        if label == "cz" and not any(target):
+            print(f"row(s) exactly matching {label:<3}      : (2D lattice, skipped)")
+            continue
         exact = [r for r in range(M.rows) if list(M.row(r)) == list(target)]
         print(f"row(s) exactly matching {label:<3}      : {exact or 'NONE'}")
         ok &= bool(exact)
@@ -128,48 +98,24 @@ def check_mrt_consistency(cx, cy, cz, opp, M, name=""):
 
 
 def check_lattice(name):
-    """Load a lattice's header + matrix and run the full consistency check.
+    """Reorder `name`'s matrix to its header's population order and check it.
 
     Returns True/False, or None if the header file could not be found
-    (generation can then proceed with a warning instead of hard-failing).
+    (generation then hard-fails separately -- it has no fallback ordering
+    to generate against).
     """
     path = header_path_for(name)
     if not path.exists():
         print(f"=== {name} ===\nSKIPPED: header not found at {path}\n", file=sys.stderr)
         return None
-    cx, cy, cz, opp = load_velocity_set(path)
-    return check_mrt_consistency(cx, cy, cz, opp, LATTICES[name], name=name)
+    M, cx, cy, cz, opp = matrix_for_actual_ordering(name)
+    return check_mrt_consistency(cx, cy, cz, opp, M, name=name)
 
 
-def main():
-    run(_build_parser().parse_args())
-
-
-def _build_parser(subparsers=None):
-    parser = command_parser(subparsers, "mrt-check", __doc__)
-    parser.add_argument("lattice", nargs="?", choices=sorted(LATTICES.keys()), help="lattice to check")
-    parser.add_argument("--all", action="store_true", help="check every lattice in mrt_matrices.LATTICES")
-    return parser
-
-
-def run(args):
-    if not args.all and args.lattice is None:
-        print("error: specify a lattice name, or use --all", file=sys.stderr)
-        sys.exit(2)
-
-    names = sorted(LATTICES.keys()) if args.all else [args.lattice]
+def run(lattice, check_all):
+    names = sorted(LATTICES.keys()) if check_all else [lattice]
     results = [check_lattice(name) for name in names]
     failed = [n for n, r in zip(names, results) if r is False]
-
     if failed:
         print(f"FAILED: {', '.join(failed)}", file=sys.stderr)
-        sys.exit(1)
-
-
-def add_subparser(subparsers):
-    """Register this command under the aggregated `lbm` parser."""
-    _build_parser(subparsers).set_defaults(func=run)
-
-
-if __name__ == "__main__":
-    main()
+        raise SystemExit(1)

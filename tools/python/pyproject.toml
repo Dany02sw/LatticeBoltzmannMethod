@@ -3,17 +3,14 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lbm-mrt-tools"
+name = "lbm-tools"
 version = "0.1.0"
-description = "Code generation and consistency checking for LBM MRT collision matrices"
+description = "Code generation and consistency checking for MRT in the LBM project"
 requires-python = ">=3.8"
-dependencies = ["sympy", "numpy", "pandas", "matplotlib"]
-
-[project.optional-dependencies]
-vtk = ["pyevtk"]
+dependencies = ["sympy", "typer"]
 
 [project.scripts]
-lbm = "tools.cli:main"
+lbm = "lbm.cli:main"
 
 [tool.setuptools]
-packages = ["tools", "tools.mrt_utils", "tools.viz_utils", "tools.validation_utils"]
+packages = ["lbm", "lbm.mrt"]

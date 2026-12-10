@@ -38,7 +38,7 @@ namespace sim::cases {
             auto operator()(
                 const setup::Physics<VS::D>& physics, const Settings& settings,
                 const setup::LatticeInstanceParams& params, F&& continuation,
-                lbm::Coord length_ratio = lbm::Coord(2)
+                lbm::Coord length_ratio = default_length_ratio_
             ) const {
                 return core(
                     physics, params, std::forward<F>(continuation), length_ratio,
@@ -51,7 +51,7 @@ namespace sim::cases {
             template <typename F>
             auto operator()(
                 const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
-                F&& continuation, lbm::Coord length_ratio = lbm::Coord(2)
+                F&& continuation, lbm::Coord length_ratio = default_length_ratio_
             ) const {
                 return core(
                     physics, params, std::forward<F>(continuation), length_ratio,
@@ -62,6 +62,8 @@ namespace sim::cases {
             }
 
         private:
+            static constexpr lbm::Coord default_length_ratio_ = lbm::Coord(1);
+
             template <typename F, typename FinishRun>
             auto core(
                 const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
@@ -69,7 +71,7 @@ namespace sim::cases {
             ) const {
                 auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
                 sizes[FlowAxis] *= length_ratio;
-                const lbm::Coord radius = params.n / 8;
+                const lbm::Coord radius = params.n / 16;
                 auto center = utils::minSideCenter(sizes);
                 center[FlowAxis] = sizes[FlowAxis] / 4;
                 center[utils::resolveAxis<FlowAxis>()] += radius / 4; // breaks mirror symmetry to seed vortex shedding            

@@ -2,8 +2,8 @@
 project_structure.md
 zzz-*
 zzz-*/
-other_tests.md
 *tmp/
+mrt_cpp_codes_output/
 
 # output
 *.vti

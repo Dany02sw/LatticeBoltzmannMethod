@@ -1,1 +1,0 @@
-"Validation utilities package. Supports plot and print of convergence rates."

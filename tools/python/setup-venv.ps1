@@ -1,6 +1,6 @@
 #!/usr/bin/env pwsh
 
-# Run from the project root: .\setup_venv.ps1
+# Run from the project root: .tools\python\setup-venv.ps1
 
 $ErrorActionPreference = "Stop"
 
@@ -31,8 +31,5 @@ if ($LASTEXITCODE -ne 0) {
 if ($LASTEXITCODE -ne 0) {
     throw "Failed to install the project."
 }
-
-# Optional: if you want to install optional dependencies like vtk by default, use:
-# & $PYTHON -m pip install -e ".[vtk]" --quiet
 
 Write-Host "done - activate with: .\.venv\Scripts\Activate.ps1"

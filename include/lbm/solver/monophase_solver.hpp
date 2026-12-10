@@ -55,10 +55,9 @@ namespace lbm::solver {
                 parallel_run_{domain_.computationalVolume() > kParallelizeThreshold} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
-                    tbx::io::print(
-                        "Computational Volume: ", domain_.computationalVolume(),
-                        ", OpenMP: ", parallel_run_ ? "enabled" : "disabled", "."
-                    );
+                    tbx::io::print("Computational Volume: ", domain_.computationalVolume(), ".");
+                    if (tbx::parallel::kOmpEnabled)
+                        tbx::io::print("OpenMP: ", parallel_run_ ? "enabled" : "disabled", ".");
                 }
 
 
