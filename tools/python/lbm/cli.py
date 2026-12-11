@@ -8,6 +8,9 @@ from .mrt.mrt_matrices import LATTICES
 
 app = typer.Typer(help=__doc__, no_args_is_help=True, add_completion=False)
 
+mrt_app = typer.Typer(help="MRT matrix code generation and consistency checks.", no_args_is_help=True)
+app.add_typer(mrt_app, name="mrt")
+
 _LATTICE_CHOICES = sorted(LATTICES.keys())
 
 
@@ -16,8 +19,8 @@ def _check_lattice_name(lattice):
         raise typer.BadParameter(f"unknown lattice '{lattice}'. Choices: {', '.join(_LATTICE_CHOICES)}")
 
 
-@app.command("mrt-gen")
-def mrt_gen(
+@mrt_app.command("gen-code")
+def gen_code(
     lattice: str = typer.Argument(..., help=f"velocity set to generate code for ({', '.join(_LATTICE_CHOICES)})"),
     stdout: bool = typer.Option(False, help="also print the generated code"),
     skip_check: bool = typer.Option(False, "--skip-check", help="skip the velocity-set consistency check"),
@@ -27,8 +30,8 @@ def mrt_gen(
     generate_mrt.run(lattice, stdout=stdout, skip_check=skip_check)
 
 
-@app.command("mrt-check")
-def mrt_check(
+@mrt_app.command("check")
+def check(
     lattice: str = typer.Argument(None, help="lattice to check (omit when using --all)"),
     all_: bool = typer.Option(False, "--all", help="check every lattice"),
 ):
@@ -40,8 +43,8 @@ def mrt_check(
     mrt_consistency.run(lattice, all_)
 
 
-@app.command("mrt-clear")
-def mrt_clear_cmd(
+@mrt_app.command("clear")
+def clear(
     lattice: str = typer.Argument(..., help="lattice to clear, or 'all'"),
     dry_run: bool = typer.Option(False, "--dry-run", help="list files without deleting them"),
 ):

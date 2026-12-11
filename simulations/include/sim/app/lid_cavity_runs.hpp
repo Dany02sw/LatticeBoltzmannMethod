@@ -10,6 +10,7 @@
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/cases/lid_cavity.hpp>
 #include <sim/runners/run_forward_steady_state.hpp>
+#include <sim/runners/run_forward_unsteady.hpp>
 
 
 namespace sim::app {
@@ -68,6 +69,36 @@ namespace sim::app {
     void runLidCavitySuite() {
         for (std::size_t i = 0; i < lid_cavity_setups.size(); ++i)
             runLidCavityForward<VS>(static_cast<LidCavityCase>(i));
+    }
+
+
+    namespace detail {
+
+        // (Re_cr in the order of 1500-2000 in the literature, depends on aspect ratio
+        // and exact formulation) - still needs empirical tuning against this solver/resolution.
+        template <lbm::Dim D> inline constexpr setup::Physics<D> lid_cavity_unsteady_physics{ .Re = lbm::Real(1000) };
+
+        inline constexpr lbm::Iteration lid_cavity_unsteady_save_every = lbm::Iteration(1e3);
+
+        inline constexpr setup::LatticeRunParams lid_cavity_unsteady_run_params{
+            .n = lbm::Coord(64), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e5)
+        };
+
+    } // namespace detail
+
+    template <lbm::velocity::VelocitySet VS>
+    void runLidCavityForwardUnsteady(
+        setup::Physics<VS::D>   physics    = detail::lid_cavity_unsteady_physics<VS::D>,
+        lbm::Iteration          save_every = detail::lid_cavity_unsteady_save_every,
+        setup::LatticeRunParams run_params = detail::lid_cavity_unsteady_run_params
+    ) {
+        using L = lbm::grid::CartesianLayout<VS::D>;
+        constexpr std::size_t WallAxis = 1;
+        runners::runForwardUnsteady<VS, L>(
+            physics, save_every, run_params,
+            cases::WithLidCavityInstance<VS, L, WallAxis>{},
+            "lid_cavity"
+        );
     }
 
 } // namespace sim::app

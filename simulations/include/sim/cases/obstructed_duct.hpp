@@ -28,6 +28,37 @@
 
 namespace sim::cases {
 
+    namespace detail {
+    
+        template <
+            lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t FlowAxis,
+            lbm::postprocess::NormKind NK, typename F, typename FinishRun,
+            typename SolverFactory =
+                lbm::solver::IncompressibleTrtMonophaseSolverFactory<VS, lbm::collision::MagicNumber::BestStability>  
+        >
+        auto obstructedDuctCore(
+            const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
+            F&& continuation, lbm::Coord length_ratio, FinishRun&& finish 
+        ) {
+            auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
+            sizes[FlowAxis] *= length_ratio;
+            const lbm::Coord radius = params.n / 16;
+            auto center = utils::minSideCenter(sizes);
+            center[FlowAxis] = sizes[FlowAxis] / 4;
+            center[utils::resolveAxis<FlowAxis>()] += radius / 4; // breaks mirror symmetry to seed vortex shedding            
+            auto obst_owns = domain::utils::NormBall<VS::D, NK>{center, radius};
+            auto dom = domain::channel::makeObstructedDuctDomain<VS, L, FlowAxis>(obst_owns, sizes);
+            const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
+            const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, FlowAxis, features::PoiseuilleKind::Plane>(
+                lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(params.n), params.u
+            );
+            auto solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
+            return std::forward<FinishRun>(finish)(dom, solver, params, std::forward<F>(continuation));
+        }
+    
+    } // namespace detail
+
+
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t FlowAxis, lbm::postprocess::NormKind NK,
         typename SolverFactory = lbm::solver::IncompressibleTrtMonophaseSolverFactory<VS, lbm::collision::MagicNumber::BestStability>
@@ -40,11 +71,9 @@ namespace sim::cases {
                 const setup::LatticeInstanceParams& params, F&& continuation,
                 lbm::Coord length_ratio = default_length_ratio_
             ) const {
-                return core(
+                return detail::obstructedDuctCore<VS, L, FlowAxis, NK>(
                     physics, params, std::forward<F>(continuation), length_ratio,
-                    [&settings](auto& dom, auto& solver, const setup::LatticeInstanceParams& p, F&& continuation) noexcept {
-                        return detail::finishSteadyStateRun(dom, solver, p, settings, std::forward<F>(continuation));
-                    }
+                    detail::FinishSteadyStateRun{settings}
                 );
             }
 
@@ -53,37 +82,15 @@ namespace sim::cases {
                 const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
                 F&& continuation, lbm::Coord length_ratio = default_length_ratio_
             ) const {
-                return core(
+                return detail::obstructedDuctCore<VS, L, FlowAxis, NK>(
                     physics, params, std::forward<F>(continuation), length_ratio,
-                    [](auto&, auto& solver, const setup::LatticeInstanceParams& p, F&& continuation) noexcept {
-                        return detail::finishUnsteadyRun(solver, p, std::forward<F>(continuation));
-                    }
+                    detail::FinishUnsteadyRun{}
                 );
             }
+
 
         private:
             static constexpr lbm::Coord default_length_ratio_ = lbm::Coord(1);
-
-            template <typename F, typename FinishRun>
-            auto core(
-                const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
-                F&& continuation, lbm::Coord length_ratio, FinishRun&& finish 
-            ) const {
-                auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
-                sizes[FlowAxis] *= length_ratio;
-                const lbm::Coord radius = params.n / 16;
-                auto center = utils::minSideCenter(sizes);
-                center[FlowAxis] = sizes[FlowAxis] / 4;
-                center[utils::resolveAxis<FlowAxis>()] += radius / 4; // breaks mirror symmetry to seed vortex shedding            
-                auto obst_owns = domain::utils::NormBall<VS::D, NK>{center, radius};
-                auto dom = domain::channel::makeObstructedDuctDomain<VS, L, FlowAxis>(obst_owns, sizes);
-                const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
-                const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, FlowAxis, features::PoiseuilleKind::Plane>(
-                    lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(params.n), params.u
-                );
-                auto solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
-                return finish(dom, solver, params, std::forward<F>(continuation));
-            }
             
     };
 

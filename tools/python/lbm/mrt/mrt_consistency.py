@@ -74,8 +74,10 @@ def check_mrt_consistency(cx, cy, cz, opp, M, name=""):
     ok &= opp_ok
 
     for label, target in (("cx", cx), ("cy", cy), ("cz", cz)):
-        if label == "cz" and not any(target):
-            print(f"row(s) exactly matching {label:<3}      : (2D lattice, skipped)")
+        if not any(target):
+            # Identically zero in lower dimensions (no cy in 1D, no cz below 3D):
+            # there's no matching row to look for, so skip rather than fail.
+            print(f"row(s) exactly matching {label:<3}      : (identically zero, skipped)")
             continue
         exact = [r for r in range(M.rows) if list(M.row(r)) == list(target)]
         print(f"row(s) exactly matching {label:<3}      : {exact or 'NONE'}")
@@ -86,7 +88,11 @@ def check_mrt_consistency(cx, cy, cz, opp, M, name=""):
     print(f"M rows mutually orthogonal      : {diag_ok}")
     ok &= diag_ok
 
-    print("-- best-effort row identification --")
+    # Informational only, no bearing on PASS/FAIL above: the library only
+    # covers the common named moments (rho, jx/jy/jz, the stress tensor...).
+    # Higher-order / basis-specific moments (energy, heat flux, ...) will
+    # legitimately show "(not in library)" even on a lattice that passes.
+    print("-- best-effort row identification (informational only) --")
     lib = monomial_library(cx, cy, cz)
     for r in range(M.rows):
         row = list(M.row(r))

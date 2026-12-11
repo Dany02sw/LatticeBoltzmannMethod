@@ -15,4 +15,11 @@ namespace sim::cases::detail {
         return std::forward<F>(continuation)(solver, unsteady_run_policy);
     }
 
+    struct FinishUnsteadyRun {
+        template <typename F>
+        auto operator()(auto&, auto& solver, const setup::LatticeInstanceParams& p, F&& continuation) const noexcept {
+            return finishUnsteadyRun(solver, p, std::forward<F>(continuation));
+        }
+    };
+
 } // namespace sim::cases::detail
