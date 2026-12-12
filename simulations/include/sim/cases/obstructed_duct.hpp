@@ -45,7 +45,8 @@ namespace sim::cases {
             const lbm::Coord radius = params.n / 16;
             auto center = utils::minSideCenter(sizes);
             center[FlowAxis] = sizes[FlowAxis] / 4;
-            center[utils::resolveAxis<FlowAxis>()] += radius / 4; // breaks mirror symmetry to seed vortex shedding            
+            for (lbm::Dim d = 0; d < VS::D; ++d)
+                if (d != FlowAxis) center[d] += radius / 4; // breaks mirror symmetry to seed vortex shedding 
             auto obst_owns = domain::utils::NormBall<VS::D, NK>{center, radius};
             auto dom = domain::channel::makeObstructedDuctDomain<VS, L, FlowAxis>(obst_owns, sizes);
             const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);

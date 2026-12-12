@@ -1,4 +1,4 @@
-// Lid Cavity 3D flow - Re1000 - Unsteady Run
+// Lid Cavity 3D flow - Unsteady Run
 
 #include <lbm/velocity/sets/sets_3d.hpp>
 

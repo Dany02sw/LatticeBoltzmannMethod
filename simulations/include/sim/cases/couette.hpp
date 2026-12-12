@@ -19,11 +19,11 @@
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_velocity_errors.hpp>
-#include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/moving_wall_constant_velocity_factory.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>
 #include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/utils/resolve_axis.hpp>
 
 
 namespace sim::cases {
@@ -81,7 +81,7 @@ namespace sim::cases {
 
         private:
             detail::SteadyStateMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
-            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxis>();
+            static constexpr std::size_t flow_axis_ = utils::resolveAxis<WallAxis>();
 
     };
 

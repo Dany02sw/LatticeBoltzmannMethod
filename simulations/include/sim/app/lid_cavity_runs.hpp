@@ -76,12 +76,12 @@ namespace sim::app {
 
         // (Re_cr in the order of 1500-2000 in the literature, depends on aspect ratio
         // and exact formulation) - still needs empirical tuning against this solver/resolution.
-        template <lbm::Dim D> inline constexpr setup::Physics<D> lid_cavity_unsteady_physics{ .Re = lbm::Real(1000) };
+        template <lbm::Dim D> inline constexpr setup::Physics<D> lid_cavity_unsteady_physics{ .Re = lbm::Real(2000) };
 
         inline constexpr lbm::Iteration lid_cavity_unsteady_save_every = lbm::Iteration(1e3);
 
         inline constexpr setup::LatticeRunParams lid_cavity_unsteady_run_params{
-            .n = lbm::Coord(64), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e5)
+            .n = lbm::Coord(128), .u = lbm::Real(1e-1), .max_it = lbm::Iteration(1e5)
         };
 
     } // namespace detail

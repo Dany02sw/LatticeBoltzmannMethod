@@ -15,8 +15,8 @@ lbm_add_simulation(lid_cavity_2d_re4000_steady  lid_cavity/steady/main_2d_re4000
 lbm_add_simulation(lid_cavity_2d_re10000_steady lid_cavity/steady/main_2d_re10000.cpp)
 lbm_add_simulation(lid_cavity_2d_suite_steady   lid_cavity/steady/main_suite_2d.cpp)
 
-lbm_add_simulation(lid_cavity_3d_re10_steady     lid_cavity/steady/main_3d_re10.cpp)
-lbm_add_simulation(lid_cavity_3d_re1000_unsteady lid_cavity/unsteady/main_3d_re1000.cpp)
+lbm_add_simulation(lid_cavity_3d_re10_steady lid_cavity/steady/main_3d_re10.cpp)
+lbm_add_simulation(lid_cavity_3d_unsteady    lid_cavity/unsteady/main_3d.cpp)
 
 lbm_add_simulation(duct duct/main.cpp)
 

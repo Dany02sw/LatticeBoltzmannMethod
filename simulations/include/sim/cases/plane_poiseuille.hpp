@@ -21,9 +21,9 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>
 #include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/utils/resolve_axis.hpp>
 
 
 namespace sim::cases {
@@ -38,7 +38,7 @@ namespace sim::cases {
             const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
             const setup::LatticeInstanceParams& params, F&& continuation
         ) const {   
-            constexpr std::size_t flow_axis = detail::resolveFlowAxis<WallAxis>();
+            constexpr std::size_t flow_axis = utils::resolveAxis<WallAxis>();
             constexpr features::PoiseuilleKind kind = features::PoiseuilleKind::Plane;
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
             auto dom = domain::channel::makePoiseuilleDomain<VS, L, WallAxis>(sizes);
@@ -82,7 +82,7 @@ namespace sim::cases {
 
         private:
             detail::SteadyStateMonophaseRefStep<VS, Traits, NuP, MaxItP> step_;
-            static constexpr std::size_t flow_axis_ = detail::resolveFlowAxis<WallAxis>();
+            static constexpr std::size_t flow_axis_ = utils::resolveAxis<WallAxis>();
 
     };
 

@@ -5,9 +5,9 @@
 
 namespace sim::utils {
 
-    template <std::size_t AxisIdx>
+    template <std::size_t Axis>
     [[nodiscard]] consteval std::size_t resolveAxis() noexcept {
-        return (AxisIdx == 0) ? 1 : 0;
+        return (Axis == 0) ? 1 : 0;
     }
 
     template <std::size_t Axis1, std::size_t Axis2>

@@ -18,7 +18,6 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/runners/run_monophase_validated_instance.hpp>
 #include <sim/cases/concepts.hpp>
-#include <sim/cases/detail/resolve_flow_axis.hpp>
 #include <sim/cases/detail/resolve_instance_params.hpp>
 
 
