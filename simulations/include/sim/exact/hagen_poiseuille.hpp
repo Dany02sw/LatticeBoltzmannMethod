@@ -7,11 +7,13 @@
 #include <sim/features/poiseuille.hpp>
 #include <sim/utils/resolve_axis.hpp>
 #include <sim/utils/cross_section_center.hpp>
+#include <sim/exact/detail/axis_flow_solution.hpp>
+
 
 namespace sim::exact {
 
     template <std::size_t FlowAxis>
-    class HagenPoiseuilleExactSolution {
+    class HagenPoiseuilleExactSolution : public detail::AxisFlowSolution<HagenPoiseuilleExactSolution<FlowAxis>, 3, FlowAxis> {
         static_assert(FlowAxis < 3, "FlowAxis cannot exceed physical dimension");
         public:
             explicit constexpr HagenPoiseuilleExactSolution(
@@ -21,12 +23,10 @@ namespace sim::exact {
                 radius_sq_{lbm::Real(radius * radius)},
                 center_{utils::crossSectionCenter<3, FlowAxis>(radius)} {}
 
-            [[nodiscard]] constexpr lbm::Field<3> operator()(const lbm::Coords<3>& coords) const noexcept {
-                const lbm::Real d1 = lbm::Real(coords[wall_axis_1_] - center_[wall_axis_1_]);
-                const lbm::Real d2 = lbm::Real(coords[wall_axis_2_] - center_[wall_axis_2_]);
-                lbm::Field<3> u{};
-                u[FlowAxis] = prefactor_ * (radius_sq_ - (d1 * d1 + d2 * d2));
-                return u;
+            [[nodiscard]] constexpr lbm::Real flowComponent(const lbm::Coords<3>& c) const noexcept {
+                const lbm::Real d1 = lbm::Real(c[wall_axis_1_] - center_[wall_axis_1_]);
+                const lbm::Real d2 = lbm::Real(c[wall_axis_2_] - center_[wall_axis_2_]);
+                return prefactor_ * (radius_sq_ - (d1 * d1 + d2 * d2));
             }
             
 
