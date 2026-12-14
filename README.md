@@ -47,7 +47,9 @@ On top of the core library sits a simulations suite: a set of flow cases, each w
 | Lid-driven cavity | 2D/3D | qualitative (not yet validated against reference data) |
 | Taylor-Green vortex (2D) | 2D | exact solution |
 | Taylor-Green vortex (3D) | 3D | qualitative (not yet validated against reference data) |
-| Obstructed duct (circular/square/diamond/cube/octahedron/sphere obstacle) | 2D/3D | qualitative (vortex shedding) |
+| Obstructed duct (L¹/L²/L∞ obstacle†) | 2D/3D | qualitative (vortex shedding) |
+
+†Obstacle shapes are norm balls: L¹ = diamond/octahedron, L² = circle/sphere, L∞ = square/cube (2D/3D).
 
 ## Quick example
 
@@ -95,7 +97,7 @@ Other presets (debug/release, serial/OpenMP) are listed with `cmake --list-prese
 
 ## Design notes
 
-- **Memory layout**: populations and macro-state fields are currently stored array-of-structs (AoS), indexed node-major. This was the simplest layout to reason about while the solver, equilibria, and boundary conditions were still being designed and validated. A structure-of-arrays (SoA) layout is a known, deliberate open question: it should help the streaming step (contiguous per-direction access) and could help or hurt the collision step depending on the velocity set size, but hasn't been measured yet.
+- **Memory layout**: populations fields are currently stored array-of-structs (AoS), indexed node-major. This was the simplest layout to reason about while the solver, equilibria, and boundary conditions were still being designed and validated. A structure-of-arrays (SoA) layout is a known, deliberate open question: it should help the streaming step (contiguous per-direction access) and could help or hurt the collision step depending on the velocity set size, but hasn't been measured yet.
 
 ## Roadmap
 

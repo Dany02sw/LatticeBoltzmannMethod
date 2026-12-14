@@ -25,6 +25,8 @@ namespace sim::app {
         template <lbm::Dim D> inline constexpr setup::Physics<D> obstructed_duct_medium_re_physics{ .Re = lbm::Real(1000)  };
         template <lbm::Dim D> inline constexpr setup::Physics<D> obstructed_duct_high_re_physics{   .Re = lbm::Real(10000) };
 
+        inline constexpr lbm::Iteration obstructed_duct_default_max_it = lbm::Iteration(1e6);
+
         inline constexpr setup::PlateauSteadyStateRunSettings obstructed_duct_plateau_settings{
             .plateau_tol = lbm::Real(1e-2),
             .lookback    = lbm::Iteration(5),
@@ -36,7 +38,9 @@ namespace sim::app {
 
         // Local defaults: u = 1e-1 confirmed stable for this case (1e1 produces NaN).
         template <lbm::Dim D>
-        [[nodiscard]] constexpr setup::LatticeRunParams obstructedDuctRunParams(lbm::Iteration max_it) noexcept {
+        [[nodiscard]] constexpr setup::LatticeRunParams obstructedDuctRunParams(
+            lbm::Iteration max_it = obstructed_duct_default_max_it
+        ) noexcept {
             constexpr lbm::Coord n = (D == 3) ? lbm::Coord(64) : lbm::Coord(256);
             return setup::LatticeRunParams{ .n = n, .u = lbm::Real(1e-1), .max_it = max_it };
         }
@@ -69,7 +73,7 @@ namespace sim::app {
     void runObstructedDuctL1ForwardSteadyState(
         setup::Physics<VS::D>                physics    = detail::obstructed_duct_medium_re_physics<VS::D>,
         setup::PlateauSteadyStateRunSettings settings   = detail::obstructed_duct_plateau_settings,
-        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::L1>(physics, settings, run_params);
     } 
@@ -78,7 +82,7 @@ namespace sim::app {
     void runObstructedDuctL2ForwardSteadyState(
         setup::Physics<VS::D>                physics    = detail::obstructed_duct_medium_re_physics<VS::D>,
         setup::PlateauSteadyStateRunSettings settings   = detail::obstructed_duct_plateau_settings,
-        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::L2>(physics, settings, run_params);
     } 
@@ -87,7 +91,7 @@ namespace sim::app {
     void runObstructedDuctLInfForwardSteadyState(
         setup::Physics<VS::D>                physics    = detail::obstructed_duct_medium_re_physics<VS::D>,
         setup::PlateauSteadyStateRunSettings settings   = detail::obstructed_duct_plateau_settings,
-        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams              run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::LInf>(physics, settings, run_params);
     }
@@ -99,7 +103,7 @@ namespace sim::app {
     void runObstructedDuctL1ForwardUnsteady(
         setup::Physics<VS::D>   physics    = detail::obstructed_duct_high_re_physics<VS::D>,
         lbm::Iteration          save_every = detail::obstructed_duct_unsteady_save_every,
-        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::L1>(physics, save_every, run_params);
     } 
@@ -108,7 +112,7 @@ namespace sim::app {
     void runObstructedDuctL2ForwardUnsteady(
         setup::Physics<VS::D>   physics    = detail::obstructed_duct_high_re_physics<VS::D>,
         lbm::Iteration          save_every = detail::obstructed_duct_unsteady_save_every,
-        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::L2>(physics, save_every, run_params);
     } 
@@ -117,7 +121,7 @@ namespace sim::app {
     void runObstructedDuctLInfForwardUnsteady(
         setup::Physics<VS::D>   physics    = detail::obstructed_duct_high_re_physics<VS::D>,
         lbm::Iteration          save_every = detail::obstructed_duct_unsteady_save_every,
-        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>(lbm::Iteration(1e6))
+        setup::LatticeRunParams run_params = detail::obstructedDuctRunParams<VS::D>()
     ) {
         return runObstructedDuctForward<VS, lbm::postprocess::NormKind::LInf>(physics, save_every, run_params);
     } 

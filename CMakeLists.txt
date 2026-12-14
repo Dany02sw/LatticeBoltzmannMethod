@@ -15,7 +15,7 @@ include(SubdirectoriesUtilities)
 toolbox_setup_project()
 
 # ─── Library ─────────────────────────────────────────────────────────────────
-toolbox_add_project_library(lbm_core ${CMAKE_SOURCE_DIR}/include)
+toolbox_add_project_library(lbm_core ${CMAKE_CURRENT_SOURCE_DIR}/include)
 toolbox_link_parallelism(lbm_core)
 
 toolbox_enable_subdirectory(simulations)
