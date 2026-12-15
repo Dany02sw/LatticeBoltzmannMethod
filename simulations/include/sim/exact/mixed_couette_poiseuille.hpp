@@ -8,6 +8,7 @@
 #include <sim/exact/plane_poiseuille.hpp>
 #include <sim/exact/detail/axis_flow_solution.hpp>
 #include <sim/utils/axes_checks.hpp>
+#include <sim/features/mixed_couette_poiseuille.hpp>
 
 
 namespace sim::exact {
@@ -18,8 +19,8 @@ namespace sim::exact {
             explicit MixedCouettePoiseuilleExactSolution(
                 lbm::Real nu, lbm::Real rho_0, lbm::Real channel_amplitude, lbm::Real u_ref, lbm::Real p
             ) noexcept :
-                couette_{channel_amplitude, u_ref * (lbm::Real(1) - p)},
-                poiseuille_{nu, rho_0, channel_amplitude, p * u_ref} {
+                couette_{channel_amplitude, features::couetteVelocity(u_ref, p)},
+                poiseuille_{nu, rho_0, channel_amplitude, features::poiseuilleVelocity(u_ref, p)} {
                     static_assert(
                         utils::areDistinctAxes<D, FlowAxis, WallAxis>(),
                         "FlowAxis and WallAxis should be distinct axes in {0, 1, 2}."
