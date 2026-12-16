@@ -2,8 +2,9 @@
 
 #include <cstddef>
 
+#include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
-#include <lbm/grid/layout/cartesian_layout.hpp>
+#include <lbm/grid/concepts.hpp>
 
 #include <sim/setup/run_settings.hpp>
 #include <sim/setup/physics.hpp>
@@ -11,6 +12,7 @@
 #include <sim/cases/lid_cavity.hpp>
 #include <sim/runners/run_forward_steady_state.hpp>
 #include <sim/runners/run_forward_unsteady.hpp>
+#include <sim/app/detail/default_template_parameters.hpp>
 
 
 namespace sim::app {
@@ -38,14 +40,16 @@ namespace sim::app {
     }
 
 
-    template <lbm::velocity::VelocitySet VS>
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
     void runLidCavityForward(
         setup::Physics<VS::D> physics,
         setup::SteadyStateRunSettings settings,
         setup::LatticeRunParams run_params
     ) {
-        using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxis = 1;
         runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithLidCavityInstance<VS, L, WallAxis>{},
@@ -54,10 +58,14 @@ namespace sim::app {
     }
 
 
-    template <lbm::velocity::VelocitySet VS>
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
     void runLidCavityForward(LidCavityCase c) {
         const LidCavitySetup& lid_cavity_setup = lidCavitySetup(c);
-        runLidCavityForward<VS>(
+        runLidCavityForward<VS, L, WallAxis>(
             setup::Physics<VS::D>{ .Re = lid_cavity_setup.Re },
             setup::SteadyStateRunSettings{ .tol = lid_cavity_setup.tol, .check_every = lbm::Iteration(1e3), .log_every = lbm::Iteration(1e3) },
             setup::LatticeRunParams{ .n = lid_cavity_setup.n, .u = 1e-1, .max_it = lbm::Iteration(3e5) }
@@ -65,10 +73,14 @@ namespace sim::app {
     }
 
 
-    template <lbm::velocity::VelocitySet VS>
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
     void runLidCavitySuite() {
         for (std::size_t i = 0; i < lid_cavity_setups.size(); ++i)
-            runLidCavityForward<VS>(static_cast<LidCavityCase>(i));
+            runLidCavityForward<VS, L, WallAxis>(static_cast<LidCavityCase>(i));
     }
 
 
@@ -86,14 +98,16 @@ namespace sim::app {
 
     } // namespace detail
 
-    template <lbm::velocity::VelocitySet VS>
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
     void runLidCavityForwardUnsteady(
         setup::Physics<VS::D>   physics    = detail::lid_cavity_unsteady_physics<VS::D>,
         lbm::Iteration          save_every = detail::lid_cavity_unsteady_save_every,
         setup::LatticeRunParams run_params = detail::lid_cavity_unsteady_run_params
     ) {
-        using L = lbm::grid::CartesianLayout<VS::D>;
-        constexpr std::size_t WallAxis = 1;
         runners::runForwardUnsteady<VS, L>(
             physics, save_every, run_params,
             cases::WithLidCavityInstance<VS, L, WallAxis>{},
