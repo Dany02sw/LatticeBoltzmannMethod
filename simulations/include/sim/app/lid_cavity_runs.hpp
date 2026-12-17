@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <string_view>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -39,6 +40,8 @@ namespace sim::app {
         return lid_cavity_setups[std::size_t(c)];
     }
 
+    inline constexpr std::string_view lid_cavity_tag = "lid_cavity";
+
 
     template <
         lbm::velocity::VelocitySet VS,
@@ -53,7 +56,7 @@ namespace sim::app {
         runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithLidCavityInstance<VS, L, WallAxis>{},
-            "lid_cavity"
+            lid_cavity_tag
         );
     }
 
@@ -111,7 +114,7 @@ namespace sim::app {
         runners::runForwardUnsteady<VS, L>(
             physics, save_every, run_params,
             cases::WithLidCavityInstance<VS, L, WallAxis>{},
-            "lid_cavity"
+            lid_cavity_tag
         );
     }
 

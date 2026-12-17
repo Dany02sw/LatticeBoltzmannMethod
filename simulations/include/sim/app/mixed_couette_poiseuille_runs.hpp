@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <array>
+#include <format>
 
 #include <lbm/types.hpp>
 #include <lbm/velocity/concepts.hpp>
@@ -22,7 +23,7 @@
 
 namespace sim::app {
 
-    enum class MixedCouettePoiseuilleCase { PureCouette, QuarterPoiseuille, Half, QuarterCouette, PurePoiseuille, Count };
+    enum class MixedCouettePoiseuilleCase { PureCouette, QuarterPoiseuille, Half, ThreeQuarterPoiseuille, PurePoiseuille, Count };
 
     inline constexpr std::array<lbm::Real, 5> mixed_couette_poiseuille_proportions{
         { lbm::Real(0), lbm::Real(0.25), lbm::Real(0.5), lbm::Real(0.75), lbm::Real(1) }
@@ -78,8 +79,36 @@ namespace sim::app {
         runners::runForwardSteadyState<VS>(
             physics, settings, run_params,
             cases::WithMixedCouettePoiseuilleInstance<VS, L, WallAxis>{proportion},
-            "mixed_couette_poiseuille"
+            std::format("mixed_couette_poiseuille_p{}", proportion)
         );
+    }
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
+    void runMixedCouettePoiseuilleForward(
+        MixedCouettePoiseuilleCase    c,
+        setup::Physics<VS::D>         physics    = detail::forward_run_physics<VS::D>,
+        setup::SteadyStateRunSettings settings   = detail::forward_steady_state_run_settings,
+        setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D, detail::RunKind::SteadyState>()
+    ) {
+        runMixedCouettePoiseuilleForward<VS, L, WallAxis>(physics, settings, run_params, mixedCouettePoiseuilleProportion(c));
+    }
+
+    template <
+        lbm::velocity::VelocitySet VS,
+        lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
+        std::size_t WallAxis       = detail::default_wall_axis
+    >
+    void runMixedCouettePoiseuilleForwardSuite(
+        setup::Physics<VS::D>         physics    = detail::forward_run_physics<VS::D>,
+        setup::SteadyStateRunSettings settings   = detail::forward_steady_state_run_settings,
+        setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D, detail::RunKind::SteadyState>()
+    ) {
+        for (std::size_t c = 0; c < mixed_couette_poiseuille_proportions.size(); ++c)
+            runMixedCouettePoiseuilleForward<VS, L, WallAxis>(static_cast<MixedCouettePoiseuilleCase>(c), physics, settings, run_params);
     }
 
 

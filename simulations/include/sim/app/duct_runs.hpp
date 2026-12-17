@@ -28,7 +28,7 @@ namespace sim::app {
             lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits,
             lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
             std::size_t FlowAxis = detail::default_flow_axis,
-            std::size_t CoshAxis = detail::default_wall_axis,
+            std::size_t CoshAxis = detail::default_cosh_axis,
             std::size_t NTerms   = detail::default_fourier_n_terms 
         >
         auto run(

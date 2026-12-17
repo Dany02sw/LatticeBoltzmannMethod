@@ -7,6 +7,11 @@ lbm_add_simulation(hagen_poiseuille    poiseuille/hagen/main.cpp)
 lbm_add_simulation(couette_2d couette/main_2d.cpp)
 lbm_add_simulation(couette_3d couette/main_3d.cpp)
 
+lbm_add_simulation(mixed_couette_poiseuille_2d       mixed_couette_poiseuille/main_2d.cpp)
+lbm_add_simulation(mixed_couette_poiseuille_3d       mixed_couette_poiseuille/main_3d.cpp)
+lbm_add_simulation(mixed_couette_poiseuille_2d_suite mixed_couette_poiseuille/main_suite_2d.cpp)
+lbm_add_simulation(mixed_couette_poiseuille_3d_suite mixed_couette_poiseuille/main_suite_3d.cpp)
+
 lbm_add_simulation(lid_cavity_2d_re10_steady    lid_cavity/steady/main_2d_re10.cpp)
 lbm_add_simulation(lid_cavity_2d_re100_steady   lid_cavity/steady/main_2d_re100.cpp)
 lbm_add_simulation(lid_cavity_2d_re400_steady   lid_cavity/steady/main_2d_re400.cpp)

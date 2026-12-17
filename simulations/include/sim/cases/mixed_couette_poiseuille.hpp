@@ -83,7 +83,7 @@ namespace sim::cases {
 
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
-                    ref, WithMixedCouettePoiseuilleInstance<VS, L, WallAxis>{},
+                    ref, WithMixedCouettePoiseuilleInstance<VS, L, WallAxis>{p_},
                     [this] (const setup::LatticeInstanceParams& params, lbm::Real cell_measure) {
                         exact::MixedCouettePoiseuilleExactSolution<VS::D, flow_axis_, WallAxis> sol{
                             params.nu, step_.physics().rho_0, lbm::Real(params.n), params.u, p_

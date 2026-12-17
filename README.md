@@ -66,7 +66,7 @@ int main () {
 }
 ```
 
-Every case follows the same shape: pick a velocity set, pick a run entry point from `sim::app`, run. Physics (Reynolds number), lattice size, forcing velocity, and convergence settings all have sensible defaults and can be overridden explicitly where needed.
+Every case follows the same shape: pick a velocity set, pick a run entry point from `sim::app`, run. Physics (Reynolds number), lattice size, forcing velocity, and convergence settings all have sensible defaults and can be overridden explicitly where needed. See `sim/cases/` for the detailed case-specific implementation, or `sim/app/` for the corresponding run parameters.
 
 ## Performance
 
@@ -94,6 +94,27 @@ cmake --build --preset openmp/release --target obstructed_duct_2d_diamond_unstea
 ```
 
 Other presets (debug/release, serial/OpenMP) are listed with `cmake --list-presets`; the targets available for a given preset, with `cmake --build --preset <preset> --target help`.
+
+## Python tools - MRT Code Generation
+
+The python tools (`tools\python`) contain an mrt module, with tabulated SimPy mrt matrices and a chain to directly generate the code that should be implemented (WIP). The columns of the matrices are reordered accordingly to the pairwise direction ordering of the velocity sets implementation inside `lbm::velocity`.
+
+**Note**: the mrt developed lines still require careful implementation to avoid repeated expensive divisions.
+
+To setup the python project and generate an MRT C++ code, run:
+
+```
+tools\python\setup-venv.ps1             (or .\setup-venv.ps1 from tools\python)
+tools\python\.venv\Scripts\Activate.ps1 (or .venv\Scripts\Activate.ps1 from tools\python)
+lbm mrt gen-code d3q19
+```
+
+More detailed info can be obtained by running:
+
+```
+<command> --help
+```
+for instance `lbm mrt gen-code --help` to see available lattices and extra options of the command.
 
 ## Design notes
 
@@ -129,6 +150,7 @@ Other presets (debug/release, serial/OpenMP) are listed with `cmake --list-prese
 
 - [ ] Multiphase.
 - [ ] Coupled multiphysics: thermal-fluid, and fluid-circuit or fluid-thermo-electric coupling.
+- [ ] Physical-Lattice units converter.
 
 ### Simulations
 
