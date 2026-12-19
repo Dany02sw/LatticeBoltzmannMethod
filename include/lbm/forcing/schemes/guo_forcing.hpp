@@ -47,9 +47,7 @@ namespace lbm::forcing {
 
 
             static constexpr void correctVelocity(
-                Field<VS::D>& u,
-                Real one_over_rho_ref,
-                const Field<VS::D>& f_idx
+                Field<VS::D>& u, Real one_over_rho_ref, const Field<VS::D>& f_idx
             ) noexcept {
                 using tbx::linalg::operator+=;
                 const Real one_over_2rho = Real(0.5) * one_over_rho_ref;
@@ -58,8 +56,7 @@ namespace lbm::forcing {
 
 
             [[nodiscard]] static constexpr Real computeSourceTerm(
-                const Field<VS::D>& u, Real cu_over_cs2,
-                PopIndex q, const Field<VS::D>& f_idx
+                const Field<VS::D>& u, Real cu_over_cs2, PopIndex q, const Field<VS::D>& f_idx
             ) noexcept {
                 using tbx::linalg::operator-=;
                 const Real one_plus_cu_inv_cs2 = Real(1) + cu_over_cs2;

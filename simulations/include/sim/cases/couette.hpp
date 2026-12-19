@@ -13,16 +13,13 @@
 #include <sim/setup/physics.hpp>
 #include <sim/setup/lattice_instance_params.hpp>
 #include <sim/domain/axis/axis_side.hpp>
-#include <sim/domain/channel/couette.hpp>
-#include <sim/domain/utils/hypercube_factory.hpp>
 #include <sim/exact/couette.hpp>
 #include <sim/validation/concepts.hpp>
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/moving_wall_constant_velocity_factory.hpp>
-#include <sim/cases/detail/finish_steady_state_run.hpp>
-#include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/cases/detail/couette_domain_block.hpp>
+#include <sim/cases/detail/finish_rest_ic_steady_state_run.hpp>
 #include <sim/utils/resolve_axis.hpp>
 
 
@@ -30,7 +27,8 @@ namespace sim::cases {
 
     template <
         lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t WallAxis,
-        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>,
+        domain::axis::AxisSide MovingWallSide = domain::axis::AxisSide::Plus
     >
     struct WithCouetteInstance {
         template <typename F>
@@ -38,14 +36,10 @@ namespace sim::cases {
             const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
             const setup::LatticeInstanceParams& params, F&& continuation
         ) const {
-            constexpr domain::axis::AxisSide moving_wall_side = domain::axis::AxisSide::Plus;
-            auto u_wall_fn = detail::makeMovingWallConstantVelocity<VS, WallAxis>(params.u);
-            const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
-            auto dom = domain::channel::makeCouetteDomain<VS, L, WallAxis, moving_wall_side>(u_wall_fn, sizes);
-            const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
-            auto forcing = lbm::forcing::NoForcing<VS>{};
-            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
-            return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
+            auto dom = detail::couetteDomainBlock<VS, L, WallAxis, MovingWallSide>(params.n, params.u);
+            return detail::finishRestIcSteadyStateRun<VS, SolverFactory>(
+                dom, physics, params, settings, lbm::forcing::NoForcing<VS>{}, std::forward<F>(continuation)
+            );
         }
     };
 

@@ -14,7 +14,8 @@ namespace lbm::velocity {
         detail::LatticeWeights{
             .rest      = Real(1) / 4,
             .cartesian = Real(1) / 8 
-        }
+        },
+        Real(1) / 4
     >;
 
 

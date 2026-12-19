@@ -6,7 +6,6 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
-#include <lbm/forcing/schemes/no_forcing.hpp>
 #include <lbm/moments/initial_macro_state.hpp>
 #include <lbm/solver/factories/incompressible_srt_monophase_solver_factory.hpp>
 
@@ -22,7 +21,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_macro_state_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/finish_unsteady_run.hpp>
+#include <sim/cases/detail/finish_ic_unsteady_run.hpp>
 
 
 namespace sim::cases {
@@ -94,16 +93,18 @@ namespace sim::cases {
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
             auto dom = domain::box::makeTaylorGreenVortexDomain<VS, L>(sizes);
             const lbm::Real k = features::periodicDomainWaveNumber(params.n);
-            auto forcing = lbm::forcing::NoForcing<VS>{};
-            const auto run = [&](auto&& ic) {
-                auto inc_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
-                return detail::finishUnsteadyRun(inc_srt_solver, params, std::forward<F>(continuation));
-            };
             if constexpr (VS::D == 2) {
                 const exact::TaylorGreenVortex2DExactSolution<VS::D> sol{physics.rho_0, params.u, params.nu, VS::CS2, k};
-                return run(detail::makeTaylorGreenVortex2DInitialMacroState<VS>(sol));
+                return detail::finishIcUnsteadyRun<VS, SolverFactory>(
+                    dom, physics, params, detail::makeTaylorGreenVortex2DInitialMacroState<VS>(sol),
+                    std::forward<F>(continuation)
+                );
             } else if constexpr (VS::D == 3) {
-                return run(detail::makeTaylorGreenVortex3DInitialMacroState<VS>(physics.rho_0, params.u, k));
+                return detail::finishIcUnsteadyRun<VS, SolverFactory>(
+                    dom, physics, params,
+                    detail::makeTaylorGreenVortex3DInitialMacroState<VS>(physics.rho_0, params.u, k),
+                    std::forward<F>(continuation)
+                );
             }
         }
     };

@@ -21,8 +21,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/finish_steady_state_run.hpp>
-#include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/cases/detail/finish_rest_ic_steady_state_run.hpp>
 
 
 namespace sim::cases {
@@ -47,24 +46,23 @@ namespace sim::cases {
         ) const {
             const auto sizes = domain::utils::makeHypercube<VS::D>(params.n);
             auto dom = domain::channel::makeDuctDomain<VS, L, FlowAxis>(sizes);
-            const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
+            
             const lbm::Real half_n = detail::halfLength(params.n);
             const auto forcing_scheme = forcing::makeDuctForcing<VS, FlowAxis, NTerms>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, half_n, half_n, params.u
             );
-            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
-            return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
+
+            return detail::finishRestIcSteadyStateRun<VS, SolverFactory>(
+                dom, physics, params, settings, forcing_scheme, std::forward<F>(continuation)
+            );
         }
     };
 
     
     
     template <
-        lbm::velocity::VelocitySet VS,
-        lbm::grid::Layout<VS::D> L,
-        std::size_t FlowAxis,
-        std::size_t CoshAxis,
-        std::size_t NTerms,
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
+        std::size_t FlowAxis, std::size_t CoshAxis, std::size_t NTerms,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
         validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
@@ -98,11 +96,8 @@ namespace sim::cases {
 
 
     template <
-        lbm::velocity::VelocitySet VS,
-        lbm::grid::Layout<VS::D> L,
-        std::size_t FlowAxis,
-        std::size_t CoshAxis,
-        std::size_t NTerms,
+        lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L,
+        std::size_t FlowAxis, std::size_t CoshAxis, std::size_t NTerms,
         validation::RefinementsTraitsProvider Traits
     >
     struct DuctRefinementStepFactory {

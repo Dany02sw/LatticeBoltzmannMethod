@@ -22,8 +22,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_velocity_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/finish_steady_state_run.hpp>
-#include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/cases/detail/finish_rest_ic_steady_state_run.hpp>
 
 
 namespace sim::cases {
@@ -47,15 +46,18 @@ namespace sim::cases {
             const setup::Physics<VS::D>& physics, const setup::SteadyStateRunSettings& settings,
             const setup::LatticeInstanceParams& params, F&& continuation
         ) const {
-            constexpr features::PoiseuilleKind kind = features::PoiseuilleKind::Hagen;
             const lbm::Coord radius = detail::hagenRadius(params.n);
             auto dom = domain::pipe::makeHagenPoiseuilleDomain<VS, L, FlowAxis>(radius, params.n);
-            const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
+
+            
+            constexpr features::PoiseuilleKind kind = features::PoiseuilleKind::Hagen;
             const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, FlowAxis, kind>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(2 * radius), params.u
             );
-            auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
-            return detail::finishSteadyStateRun(dom, bgk_srt_solver, params, settings, std::forward<F>(continuation));
+
+            return detail::finishRestIcSteadyStateRun<VS, SolverFactory>(
+                dom, physics, params, settings, forcing_scheme, std::forward<F>(continuation)
+            );
         }
     };
 

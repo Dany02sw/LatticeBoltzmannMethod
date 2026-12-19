@@ -20,7 +20,7 @@
 #include <sim/cases/detail/monophase_refinement_step.hpp>
 #include <sim/cases/detail/finish_steady_state_run.hpp>
 #include <sim/cases/detail/finish_unsteady_run.hpp>
-#include <sim/cases/detail/rest_initial_macro_state_factory.hpp>
+#include <sim/cases/detail/finish_rest_ic_run.hpp>
 #include <sim/domain/utils/norm_ball_mask.hpp>
 #include <sim/utils/min_side_center.hpp>
 #include <sim/utils/resolve_axis.hpp>
@@ -32,9 +32,10 @@ namespace sim::cases {
     
         template <
             lbm::velocity::VelocitySet VS, lbm::grid::Layout<VS::D> L, std::size_t FlowAxis,
-            lbm::postprocess::NormKind NK, typename F, typename FinishRun,
+            lbm::postprocess::NormKind NK,
             typename SolverFactory =
-                lbm::solver::IncompressibleTrtMonophaseSolverFactory<VS, lbm::collision::MagicNumber::BestStability>  
+                lbm::solver::IncompressibleTrtMonophaseSolverFactory<VS, lbm::collision::MagicNumber::BestStability>,
+            typename F, typename FinishRun  
         >
         auto obstructedDuctCore(
             const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
@@ -49,12 +50,14 @@ namespace sim::cases {
                 if (d != FlowAxis) center[d] += radius / 4; // breaks mirror symmetry to seed vortex shedding 
             auto obst_owns = domain::utils::NormBall<VS::D, NK>{center, radius};
             auto dom = domain::channel::makeObstructedDuctDomain<VS, L, FlowAxis>(obst_owns, sizes);
-            const auto ic = detail::makeRestInitialMacroState<VS>(physics.rho_0);
-            const auto forcing_scheme = forcing::makePoiseuilleForcing<VS, FlowAxis, features::PoiseuilleKind::Plane>(
+            
+            const auto forcing = forcing::makePoiseuilleForcing<VS, FlowAxis, features::PoiseuilleKind::Plane>(
                 lbm::forcing::GuoForcingFactory<VS>{}, params.nu, physics.rho_0, lbm::Real(params.n), params.u
             );
-            auto solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, forcing_scheme);
-            return std::forward<FinishRun>(finish)(dom, solver, params, std::forward<F>(continuation));
+
+            return detail::finishRestIcRun<VS, SolverFactory>(
+                dom, physics, params, forcing, std::forward<FinishRun>(finish), std::forward<F>(continuation)
+            );
         }
     
     } // namespace detail
@@ -72,7 +75,7 @@ namespace sim::cases {
                 const setup::LatticeInstanceParams& params, F&& continuation,
                 lbm::Coord length_ratio = default_length_ratio_
             ) const {
-                return detail::obstructedDuctCore<VS, L, FlowAxis, NK>(
+                return detail::obstructedDuctCore<VS, L, FlowAxis, NK, SolverFactory>(
                     physics, params, std::forward<F>(continuation), length_ratio,
                     detail::FinishSteadyStateRun{settings}
                 );
@@ -83,7 +86,7 @@ namespace sim::cases {
                 const setup::Physics<VS::D>& physics, const setup::LatticeInstanceParams& params,
                 F&& continuation, lbm::Coord length_ratio = default_length_ratio_
             ) const {
-                return detail::obstructedDuctCore<VS, L, FlowAxis, NK>(
+                return detail::obstructedDuctCore<VS, L, FlowAxis, NK, SolverFactory>(
                     physics, params, std::forward<F>(continuation), length_ratio,
                     detail::FinishUnsteadyRun{}
                 );

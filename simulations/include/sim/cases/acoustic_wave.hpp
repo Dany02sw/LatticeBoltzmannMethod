@@ -7,7 +7,6 @@
 #include <lbm/velocity/concepts.hpp>
 #include <lbm/grid/concepts.hpp>
 #include <lbm/postprocess/errors/errors.hpp>
-#include <lbm/forcing/schemes/no_forcing.hpp>
 #include <lbm/moments/initial_macro_state.hpp>
 #include <lbm/solver/factories/bgk_srt_monophase_solver_factory.hpp>
 
@@ -22,7 +21,7 @@
 #include <sim/validation/lattice_domain_parameters.hpp>
 #include <sim/validation/errors/compute_macro_state_errors.hpp>
 #include <sim/cases/detail/monophase_refinement_step.hpp>
-#include <sim/cases/detail/finish_unsteady_run.hpp>
+#include <sim/cases/detail/finish_ic_unsteady_run.hpp>
 
 
 namespace sim::cases {
@@ -69,9 +68,9 @@ namespace sim::cases {
                 auto dom = domain::axis::makeAcousticWaveDomain<VS, L>(sizes);
                 const features::AcousticWaveParams wp{.delta_rho = delta_rho_, .k = features::periodicDomainWaveNumber(params.n)};
                 const auto ic = detail::makeAcousticWaveInitialMacroState<VS, WaveAxis>(physics.rho_0, wp);
-                auto forcing = lbm::forcing::NoForcing<VS>{};
-                auto bgk_srt_solver = SolverFactory::make(dom, physics.rho_0, params.nu, ic, std::move(forcing));
-                return detail::finishUnsteadyRun(bgk_srt_solver, params, std::forward<F>(continuation));
+                return detail::finishIcUnsteadyRun<VS, SolverFactory>(
+                    dom, physics, params, ic, std::forward<F>(continuation)
+                );
             }
 
         private:
