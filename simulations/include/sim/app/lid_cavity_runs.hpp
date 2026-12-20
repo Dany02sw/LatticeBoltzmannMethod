@@ -14,6 +14,7 @@
 #include <sim/runners/run_forward_steady_state.hpp>
 #include <sim/runners/run_forward_unsteady.hpp>
 #include <sim/app/detail/default_template_parameters.hpp>
+#include <sim/app/detail/run_suite.hpp>
 
 
 namespace sim::app {
@@ -82,8 +83,9 @@ namespace sim::app {
         std::size_t WallAxis       = detail::default_wall_axis
     >
     void runLidCavitySuite() {
-        for (std::size_t i = 0; i < lid_cavity_setups.size(); ++i)
-            runLidCavityForward<VS, L, WallAxis>(static_cast<LidCavityCase>(i));
+        detail::runSuite<LidCavityCase>(
+            [] (LidCavityCase c) { runLidCavityForward<VS, L, WallAxis>(c); }
+        );
     }
 
 

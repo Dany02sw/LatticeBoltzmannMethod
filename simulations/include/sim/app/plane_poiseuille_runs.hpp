@@ -65,4 +65,12 @@ namespace sim::app {
         );
     }
 
+
+    template <lbm::velocity::VelocitySet VS>
+    void runPlanePoiseuilleDefaultMain() {
+        runPlanePoiseuilleTests<VS>();
+        runPlanePoiseuilleForward<VS>();
+    }
+
+
 } // namespace sim::app

@@ -65,4 +65,11 @@ namespace sim::app {
         );
     }
 
+
+    template <lbm::velocity::VelocitySet VS>
+    void runCouetteDefaultMain() {
+        runCouetteTests<VS>();
+        runCouetteForward<VS>();
+    }
+
 } // namespace sim::app

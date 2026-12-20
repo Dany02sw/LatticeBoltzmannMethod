@@ -5,7 +5,6 @@
 
 int main () {
     using VS = lbm::velocity::D2Q9;
-    sim::app::runPlanePoiseuilleTests<VS>();
-    sim::app::runPlanePoiseuilleForward<VS>();
+    sim::app::runPlanePoiseuilleDefaultMain<VS>();
     return 0;
 }

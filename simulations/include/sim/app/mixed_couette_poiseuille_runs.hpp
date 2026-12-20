@@ -16,6 +16,7 @@
 #include <sim/app/detail/forward_run_constants.hpp>
 #include <sim/app/detail/default_template_parameters.hpp>
 #include <sim/app/detail/run_kind.hpp>
+#include <sim/app/detail/run_suite.hpp>
 #include <sim/validation/runners/run_monophase_convergence_test.hpp>
 #include <sim/runners/run_forward_steady_state.hpp>
 #include <sim/cases/mixed_couette_poiseuille.hpp>
@@ -23,6 +24,7 @@
 
 namespace sim::app {
 
+    // --- Problem setups --- 
     enum class MixedCouettePoiseuilleCase { PureCouette, QuarterPoiseuille, Half, ThreeQuarterPoiseuille, PurePoiseuille, Count };
 
     inline constexpr std::array<lbm::Real, 5> mixed_couette_poiseuille_proportions{
@@ -36,7 +38,19 @@ namespace sim::app {
     }
 
 
+    namespace detail {
+    
+        [[nodiscard]] constexpr setup::SteadyStateRunSettings mixedCouettePoiseuilleTestSettings(MixedCouettePoiseuilleCase c) noexcept {
+            if (c == MixedCouettePoiseuilleCase::PureCouette) return detail::conv_test_exact_settings;
+            else                                              return detail::conv_test_rates_settings;
+        }
+    
+    } // namespace detail
+    
 
+
+    // --- Runners ---
+    template <MixedCouettePoiseuilleCase C = MixedCouettePoiseuilleCase::Half>
     struct MixedCouettePoiseuilleConvergenceTest {
         template <
             lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits,
@@ -45,22 +59,28 @@ namespace sim::app {
         >
         auto run(
             setup::Physics<VS::D>         physics     = detail::conv_test_physics<VS::D>,
-            setup::SteadyStateRunSettings settings    = detail::conv_test_rates_settings,
-            lbm::Iteration                max_it_base = detail::conv_test_max_it_base,
-            lbm::Real                     proportion  = lbm::Real(0.5)
+            setup::SteadyStateRunSettings settings    = detail::mixedCouettePoiseuilleTestSettings(C),
+            lbm::Iteration                max_it_base = detail::conv_test_max_it_base
         ) {
             return validation::runMonophaseConvergenceTest<VS, Traits>(
                 physics, settings, max_it_base,
-                cases::MixedCouettePoiseuilleRefinementStepFactory<VS, L, WallAxis, Traits>{proportion}
+                cases::MixedCouettePoiseuilleRefinementStepFactory<VS, L, WallAxis, Traits>{
+                    mixedCouettePoiseuilleProportion(C)
+                }
             );
         }
     };
 
 
 
-    template <lbm::velocity::VelocitySet VS>
+    template <lbm::velocity::VelocitySet VS, MixedCouettePoiseuilleCase C = MixedCouettePoiseuilleCase::Half>
     auto runMixedCouettePoiseuilleTests() {
-        return detail::runDefaultConvergenceTestsGeneric<VS, MixedCouettePoiseuilleConvergenceTest>();
+        if constexpr (C == MixedCouettePoiseuilleCase::PureCouette) {
+            return detail::runDefaultConvergenceTestsGeneric<VS, MixedCouettePoiseuilleConvergenceTest<C>, lbm::Coord(4)>();
+        } else {
+            return detail::runDefaultConvergenceTestsGeneric<VS, MixedCouettePoiseuilleConvergenceTest<C>>();
+        }
+        
     }
 
     
@@ -97,6 +117,16 @@ namespace sim::app {
         runMixedCouettePoiseuilleForward<VS, L, WallAxis>(physics, settings, run_params, mixedCouettePoiseuilleProportion(c));
     }
 
+    
+
+    template <lbm::velocity::VelocitySet VS, MixedCouettePoiseuilleCase C>
+    void runMixedCouettePoiseuilleDefaultEntry() {
+        runMixedCouettePoiseuilleTests<VS, C>();
+        runMixedCouettePoiseuilleForward<VS>(C);
+    }
+
+    
+
     template <
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
@@ -107,8 +137,11 @@ namespace sim::app {
         setup::SteadyStateRunSettings settings   = detail::forward_steady_state_run_settings,
         setup::LatticeRunParams       run_params = detail::forwardRunParams<VS::D, detail::RunKind::SteadyState>()
     ) {
-        for (std::size_t c = 0; c < mixed_couette_poiseuille_proportions.size(); ++c)
-            runMixedCouettePoiseuilleForward<VS, L, WallAxis>(static_cast<MixedCouettePoiseuilleCase>(c), physics, settings, run_params);
+        detail::runSuite<MixedCouettePoiseuilleCase>(
+            [=](MixedCouettePoiseuilleCase c) {
+                runMixedCouettePoiseuilleForward<VS, L, WallAxis>(c, physics, settings, run_params);
+            }
+        );
     }
 
 
