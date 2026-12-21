@@ -5,7 +5,6 @@
 #include <span>
 #include <utility>
 
-#include <tbx/linalg/operators/elementwise/sum_in_place.hpp>
 #include <tbx/linalg/operators/elementwise/subtraction.hpp>
 #include <tbx/linalg/operators/elementwise/subtraction_in_place.hpp>
 #include <tbx/linalg/operators/elementwise/product.hpp>
@@ -13,6 +12,7 @@
 
 #include <lbm/types.hpp>
 #include <lbm/forcing/concepts.hpp>
+#include <lbm/forcing/schemes/detail/first_moment_correction.hpp>
 #include <lbm/velocity/hermite_constants.hpp>
 #include <lbm/velocity/concepts.hpp>
 
@@ -46,12 +46,8 @@ namespace lbm::forcing {
             }
 
 
-            static constexpr void correctVelocity(
-                Field<VS::D>& u, Real one_over_rho_ref, const Field<VS::D>& f_idx
-            ) noexcept {
-                using tbx::linalg::operator+=;
-                const Real one_over_2rho = Real(0.5) * one_over_rho_ref;
-                u += one_over_2rho * f_idx;
+            static constexpr void correctFirstMoment(Field<VS::D>& j, const Field<VS::D>& f_idx) noexcept {
+                detail::firstMomentCorrection(j, first_moment_correction_coeff_, f_idx);
             }
 
 
@@ -63,8 +59,7 @@ namespace lbm::forcing {
                 Field<VS::D> c_scaled_minus_u = one_plus_cu_inv_cs2 * VS::c[q];
                 c_scaled_minus_u -= u;
                 const Real source_term = w_over_cs2_[q] * tbx::linalg::inner(
-                    c_scaled_minus_u,
-                    f_idx
+                    c_scaled_minus_u, f_idx
                 );
 
                 return source_term;
@@ -84,6 +79,7 @@ namespace lbm::forcing {
             static constexpr WeightsSet<VS::Q> w_over_cs2_{
                 std::span<const Real, VS::Q>(VS::w.data(), VS::Q) * HC::one_over_cs2
             };
+            static constexpr Real first_moment_correction_coeff_ = Real(0.5);
 
     };
 

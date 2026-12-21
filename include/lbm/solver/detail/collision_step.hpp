@@ -24,22 +24,16 @@ namespace lbm::solver::detail {
     class CollisionStep {
         public:
             explicit CollisionStep(
-                EqPolicy eq_policy,
-                CollOp collisional_operator,
-                Force forcing_scheme,
-                grid::PopulationsBuffer<VS::Q>& populations,
-                grid::MacroStateBuffer<VS::D>& macro_state
+                EqPolicy eq_policy, CollOp collisional_operator, Force forcing_scheme,
+                grid::PopulationsBuffer<VS::Q>& populations, grid::MacroStateBuffer<VS::D>& macro_state
             ) :
-                eq_policy_{std::move(eq_policy)},
-                collisional_operator_{std::move(collisional_operator)},
-                forcing_scheme_{std::move(forcing_scheme)},
-                populations_{populations},
-                macro_state_{macro_state} {}
+                eq_policy_{std::move(eq_policy)}, collisional_operator_{std::move(collisional_operator)},
+                forcing_scheme_{std::move(forcing_scheme)}, populations_{populations}, macro_state_{macro_state} {}
 
 
             void collide(Index idx) noexcept {
                 const Field<VS::D> force            = forcing_scheme_.evalForceAtIndex(idx);
-                const moments::MacroState<VS::D> ms = computeDensityAndVelocity(idx, force);
+                const moments::MacroState<VS::D> ms = moments::computeMacroState<VS, Force>(populations_.f(idx), eq_policy_, force);
                 macro_state_.storeMacroState(idx, ms.rho, ms.u);
                 const Real eq_aux = equilibrium::evaluateAux<VS>(eq_policy_, ms.rho, ms.u);
                 collisional_operator_.template apply<Force>(populations_.f_new(idx), populations_.f(idx), ms, eq_aux, force, eq_policy_); 
@@ -48,13 +42,6 @@ namespace lbm::solver::detail {
 
             [[nodiscard]] Populations<VS::Q> computeInitialEquilibriumDistribution(Real rho_0, const Field<VS::D>& u_0) const noexcept {
                 return equilibrium::computeDistribution<VS>(eq_policy_, rho_0, u_0);
-            }
-
-
-            [[nodiscard]] moments::MacroState<VS::D> computeDensityAndVelocity(Index idx, const Field<VS::D>& force) const noexcept {
-                moments::MacroState<VS::D> ms = moments::computeMacroState<VS>(populations_.f(idx), eq_policy_);
-                forcing_scheme_.correctVelocity(ms.u, ms.one_over_rho_ref, force);
-                return ms;
             }
             
 

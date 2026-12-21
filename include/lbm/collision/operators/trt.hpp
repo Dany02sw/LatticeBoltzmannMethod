@@ -28,7 +28,7 @@ namespace lbm::collision {
         [[nodiscard]] consteval Real magicNumberValue(MagicNumber mn) noexcept {
             switch (mn) {
                 case MagicNumber::StraightWall:       return Real(3) / Real(16);
-                case MagicNumber::BestStability:      return Real(1) / Real (4);
+                case MagicNumber::BestStability:      return Real(1) / Real(4);
                 case MagicNumber::DiagonalWall:       return Real(3) / Real(8);
                 case MagicNumber::ScalarTransport:    return Real(1) / Real(6);
                 case MagicNumber::PorousMedia:        return Real(1) / Real(8);
@@ -76,12 +76,9 @@ namespace lbm::collision {
 
             template <forcing::ForcingScheme<VS> Forcing, equilibrium::EquilibriumPolicy EqPolicy>
             void apply(
-                std::span<Real, VS::Q> f_new,
-                std::span<const Real, VS::Q> f,
-                const moments::MacroState<VS::D>& ms,
-                Real eq_aux,
-                const Field<VS::D>& force,
-                const EqPolicy& eq_policy
+                std::span<Real, VS::Q> f_new, std::span<const Real, VS::Q> f,
+                const moments::MacroState<VS::D>& ms, Real eq_aux,
+                const Field<VS::D>& force, const EqPolicy& eq_policy
             ) const noexcept {
                 f_new[0] = detail::relaxRestWithForcing<VS, Forcing>(
                         f[0], omega_plus_, one_minus_half_omega_plus_, force,

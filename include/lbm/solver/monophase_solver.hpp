@@ -52,7 +52,7 @@ namespace lbm::solver {
                     domain_.populations(),
                     domain_.macroState()
                 },
-                parallel_run_{domain_.computationalVolume() > kParallelizeThreshold} {
+                parallel_run_{domain_.computationalVolume() > parallelize_threshold_} {
                     initializePopulations(initial_macro_state);
                     initializeMacroState(initial_macro_state);
                     tbx::io::print("Computational Volume: ", domain_.computationalVolume(), ".");
@@ -95,7 +95,7 @@ namespace lbm::solver {
 
 
         private:
-            inline static constexpr BufferSize kParallelizeThreshold = BufferSize(120000);
+            inline static constexpr BufferSize parallelize_threshold_ = BufferSize(120000);
             domain::Domain<VS, L, DynBCs>& domain_;
             detail::CollisionStep<VS, EqPolicy, Force, CollOp>  collision_step_;
             const bool parallel_run_;

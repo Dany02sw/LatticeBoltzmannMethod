@@ -9,18 +9,16 @@ namespace lbm::forcing {
     struct NoForcing {
         [[nodiscard]] static constexpr Field<VS::D> evalForceAtIndex(Index) noexcept { return{}; }
 
-        static constexpr void correctVelocity(Field<VS::D>&, Real, const Field<VS::D>&) noexcept {}
+        static constexpr void correctFirstMoment(Field<VS::D>&, const Field<VS::D>&) noexcept {}
 
         [[nodiscard]] static constexpr Real computeSourceTerm(
-            const Field<VS::D>&, Real,
-            PopIndex, const Field<VS::D>&
+            const Field<VS::D>&, Real, PopIndex, const Field<VS::D>&
         ) noexcept {
             return {};
         }
 
         [[nodiscard]] static constexpr Real computeSourceTerm0(
-            const Field<VS::D>&,
-            const Field<VS::D>&
+            const Field<VS::D>&, const Field<VS::D>&
         ) noexcept {
             return {};
         }
