@@ -42,6 +42,7 @@ On top of the core library sits a simulations suite: a set of flow cases, each w
 | Acoustic wave | 1D | exact solution (1D sanity check) |
 | Plane Poiseuille | 2D/3D | exact solution |
 | Couette | 2D/3D | exact solution |
+| Mixed Couette-Poiseuille | 2D/3D | exact solution |
 | Hagen-Poiseuille | 3D | exact solution |
 | Duct flow | 2D/3D | exact/reference solution (truncated Fourier series) |
 | Lid-driven cavity | 2D/3D | qualitative (not yet validated against reference data) |
@@ -154,7 +155,6 @@ for instance `lbm mrt gen-code --help` to see available lattices and extra optio
 
 ### Simulations
 
-- [ ] Mixed Couette-Poiseuille flow.
 - [ ] A Poisson-equation solve case, once a dedicated collision operator exists for it.
 - [ ] A simple porous-medium case.
 

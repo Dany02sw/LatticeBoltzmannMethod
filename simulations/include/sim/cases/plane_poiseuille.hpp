@@ -53,7 +53,8 @@ namespace sim::cases {
         std::size_t WallAxis,
         validation::RefinementsTraitsProvider Traits,
         validation::RefinementMapping<lbm::Real> NuP,
-        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP
+        validation::RefinementMapping<typename Traits::RefType, lbm::Iteration> MaxItP,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
     >
     class PlanePoiseuilleRefinementStep {
         public:
@@ -66,7 +67,7 @@ namespace sim::cases {
 
             [[nodiscard]] auto operator()(Traits::RefType ref) {
                 return step_(
-                    ref, WithPlanePoiseuilleInstance<VS, L, WallAxis>{},
+                    ref, WithPlanePoiseuilleInstance<VS, L, WallAxis, SolverFactory>{},
                     [this] (const setup::LatticeInstanceParams& p, lbm::Real cell_measure) {
                         exact::PlanePoiseuilleExactSolution<VS::D, flow_axis_, WallAxis> sol{p.nu, step_.physics().rho_0, lbm::Real(p.n), p.u};
                         return validation::ComputeVelocityErrors{std::move(sol), cell_measure};
@@ -86,7 +87,8 @@ namespace sim::cases {
         lbm::velocity::VelocitySet VS,
         lbm::grid::Layout<VS::D> L,
         std::size_t WallAxis,
-        validation::RefinementsTraitsProvider Traits
+        validation::RefinementsTraitsProvider Traits,
+        typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
     >
     struct PlanePoiseuilleRefinementStepFactory {
         template <
@@ -97,7 +99,7 @@ namespace sim::cases {
             setup::Physics<VS::D> physics, setup::SteadyStateRunSettings settings,
             NuP nu_policy, MaxItP max_it_policy
         ) noexcept {
-            return PlanePoiseuilleRefinementStep<VS, L, WallAxis, Traits, NuP, MaxItP>{
+            return PlanePoiseuilleRefinementStep<VS, L, WallAxis, Traits, NuP, MaxItP, SolverFactory>{
                 std::move(physics), std::move(settings),
                 std::move(nu_policy), std::move(max_it_policy)
             };

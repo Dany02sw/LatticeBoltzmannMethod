@@ -45,7 +45,7 @@ namespace sim::app {
 
     template <lbm::velocity::VelocitySet VS>
     auto runHagenPoiseuilleTests() {
-        return detail::runDefaultConvergenceTestsGeneric<VS, HagenPoiseuilleConvergenceTest>();
+        return detail::runDefaultConvergenceTestsGeneric<VS, HagenPoiseuilleConvergenceTest, lbm::Coord(4)>();
     }
 
 

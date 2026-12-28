@@ -39,4 +39,4 @@ namespace sim::app::detail {
         return runConvergenceTestsGeneric<VS, Case, GridTestTraits<N0, TS>, MachTestTraits<TS>>();
     } 
 
-} // namespace sim::app:;detail
+} // namespace sim::app::detail

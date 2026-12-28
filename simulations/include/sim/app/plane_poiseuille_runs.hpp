@@ -27,7 +27,8 @@ namespace sim::app {
         template <
             lbm::velocity::VelocitySet VS, validation::ConvergenceTestTraits Traits,
             lbm::grid::Layout<VS::D> L = detail::DefaultLayout<VS::D>,
-            std::size_t  WallAxis      = detail::default_wall_axis
+            std::size_t  WallAxis      = detail::default_wall_axis,
+            typename SolverFactory = lbm::solver::BgkSrtMonophaseSolverFactory<VS>
         >
         auto run(
             setup::Physics<VS::D>         physics     = detail::conv_test_physics<VS::D>,
@@ -36,7 +37,7 @@ namespace sim::app {
         ) {
             return validation::runMonophaseConvergenceTest<VS, Traits>(
                 physics, settings, max_it_base,
-                cases::PlanePoiseuilleRefinementStepFactory<VS, L, WallAxis, Traits>{}
+                cases::PlanePoiseuilleRefinementStepFactory<VS, L, WallAxis, Traits, SolverFactory>{}
             );
         }
     };

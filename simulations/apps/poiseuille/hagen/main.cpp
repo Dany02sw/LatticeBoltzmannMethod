@@ -4,7 +4,7 @@
 #include <sim/app/hagen_poiseuille_runs.hpp>
 
 int main () {
-    using VS = lbm::velocity::D3Q19;
+    using VS = lbm::velocity::D3Q27;
     sim::app::runHagenPoiseuilleTests<VS>();
     sim::app::runHagenPoiseuilleForward<VS>();
     return 0;

@@ -25,7 +25,7 @@ namespace sim::app {
         inline constexpr lbm::Iteration obstructed_duct_default_max_it = lbm::Iteration(1e6);
 
         inline constexpr setup::PlateauSteadyStateRunSettings obstructed_duct_plateau_settings{
-            .plateau_tol = lbm::Real(1e-2),
+            .plateau_tol = lbm::Real(1e-4),
             .lookback    = lbm::Iteration(5),
             .check_every = lbm::Iteration(1e4),
             .log_every   = lbm::Iteration(1e4)

@@ -58,3 +58,5 @@ lbm_add_simulation(obstructed_duct_2d_square_unsteady     obstructed_duct/unstea
 lbm_add_simulation(obstructed_duct_3d_sphere_unsteady     obstructed_duct/unsteady/main_3d_sphere.cpp)
 lbm_add_simulation(obstructed_duct_3d_octahedron_unsteady obstructed_duct/unsteady/main_3d_octahedron.cpp)
 lbm_add_simulation(obstructed_duct_3d_cube_unsteady       obstructed_duct/unsteady/main_3d_cube.cpp)
+
+lbm_add_simulation(report_reproduce report_reproduce/main.cpp)

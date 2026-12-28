@@ -22,6 +22,6 @@ namespace sim::app::detail {
     inline constexpr lbm::Real conv_test_target_phase = constants::real_pi * (lbm::Real(2) * N + lbm::Real(0.25));
 
     inline constexpr setup::SteadyStateRunSettings conv_test_rates_settings = defaultSteadyStateRunSettings(lbm::Real(1e-9));
-    inline constexpr setup::SteadyStateRunSettings conv_test_exact_settings = defaultSteadyStateRunSettings(lbm::Real(1e-12));
+    inline constexpr setup::SteadyStateRunSettings conv_test_exact_settings = defaultSteadyStateRunSettings(lbm::Real(5e-13));
 
 } // namespace sim::app::detail

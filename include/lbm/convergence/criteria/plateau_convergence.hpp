@@ -8,6 +8,7 @@
 #include <vector>
 #include <concepts>
 #include <stdexcept>
+#include <algorithm>
 
 #include <lbm/types.hpp>
 #include <lbm/convergence/concepts.hpp>
@@ -42,14 +43,16 @@ namespace lbm::convergence {
                 const Real reference = history_[cursor_];
                 history_[cursor_]    = error;
                 cursor_              = (cursor_ + 1) % history_.size();
+                min_error_           = std::min(min_error_, error);
 
                 if (n_checks_ < history_.size()) {
                     ++n_checks_;
                     return false;
                 }
 
-                const Real rate = std::abs(reference - error) / std::max(detail::eps, reference);
-                return rate < plateau_tol_;
+                const Real rate   = std::abs(reference - error) / std::max(detail::eps, reference);
+                const Real excess = (error - min_error_) / std::max(detail::eps, min_error_);
+                return rate < plateau_tol_ && excess < plateau_tol_;
             }
 
             [[nodiscard]] Real currentError() const noexcept { return criterion_.currentError(); }
@@ -61,6 +64,7 @@ namespace lbm::convergence {
             mutable std::vector<Real> history_;
             mutable std::size_t cursor_   = 0;
             mutable std::size_t n_checks_ = 0;
+            mutable Real min_error_ = std::numeric_limits<Real>::max();
 
             [[nodiscard]] static std::size_t lookbackInit(Iteration lookback) {
                 if (lookback <= 0)

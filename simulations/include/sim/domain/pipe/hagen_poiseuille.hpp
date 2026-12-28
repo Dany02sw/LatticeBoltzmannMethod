@@ -12,7 +12,7 @@
 #include <lbm/domain/domain.hpp>
 
 #include <sim/domain/axis/axis_bcs_factories.hpp>
-#include <sim/domain/utils/cylinder_mask.hpp>
+#include <sim/domain/utils/norm_ball_mask.hpp>
 #include <sim/utils/cross_section_center.hpp>
 
 
